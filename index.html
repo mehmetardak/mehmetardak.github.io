@@ -56,7 +56,7 @@ a:hover{color:var(--red)}
 @keyframes ping{70%{box-shadow:0 0 0 8px #6fe0a000}100%{box-shadow:0 0 0 0 #6fe0a000}}
 @keyframes float{50%{transform:translateY(-8px)}}
 .msg[hidden]{display:grid;opacity:0;transform:translateY(12px);visibility:hidden;animation:none}
-.hero .say{transition:opacity .5s}.hero.playing .say{opacity:.18}
+.hero .say{transition:opacity .35s}.hero.flying .say{opacity:.32;transition:opacity .6s .15s}
 @media(prefers-reduced-motion:reduce){.msg,.playbtn::after,.msg .tag::before{animation:none}}
 .hud{position:absolute;right:max(18px,4.5vw);bottom:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end;font-size:14px;color:var(--cloud)}
 .hud .n{display:flex;align-items:baseline;gap:6px}.hud .n b{font-size:26px;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums}
@@ -665,7 +665,7 @@ g.strokeStyle='#ffffffaa';g.lineWidth=1.3;for(let i=0;i<8;i++){const ln=26+i*7,s
  {const fy=H-26,fx=W*.03,fw=Math.min(120,W*.3);g.fillStyle='#f4f8fb55';g.fillRect(fx,fy,fw,8);g.fillStyle=s.fuel>25?'#f4f8fb':'#d8352a';g.fillRect(fx,fy,fw*s.fuel/100,8);g.fillStyle='#f4f8fb';g.font='600 10px Bricolage Grotesque,system-ui';g.textAlign='left';g.fillText('Fuel',fx,fy-5)}
  const np=pads[cur+1];if(np&&np.x>camX+W){g.fillStyle='#1a2433';g.beginPath();g.moveTo(W-14,np.y);g.lineTo(W-28,np.y-8);g.lineTo(W-28,np.y+8);g.fill()}}
 function loop(t){const dt=Math.min(.033,(t-lastT)/1000||0);lastT=t;requestAnimationFrame(loop);if(!vis||state!=='fly'||document.hidden)sfx.thrust(false);if(!vis)return;
- idleX+=dt*(state==='fly'?3:22);heroEl.classList.toggle('playing',state==='fly');cv.classList.toggle('live',state==='fly');if(state==='fly')step(dt);if(state==='crash')crashT+=dt;shake=Math.max(0,shake-dt);if(toast&&(toast.l-=dt)<=0)toast=null;
+ idleX+=dt*(state==='fly'?3:22);heroEl.classList.toggle('playing',state==='fly');heroEl.classList.toggle('flying',state==='fly'&&!s.on);cv.classList.toggle('live',state==='fly');if(state==='fly')step(dt);if(state==='crash')crashT+=dt;shake=Math.max(0,shake-dt);if(toast&&(toast.l-=dt)<=0)toast=null;
  parts=parts.filter(q=>(q.l-=dt)>0);parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=110*dt;q.vx*=.98});
  const target=s.x-W*camF();camX+=(target-camX)*Math.min(1,dt*2.5);camY+=(Math.min(0,s.y-110)-camY)*Math.min(1,dt*3);draw(t)}
 requestAnimationFrame(loop);
