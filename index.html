@@ -270,7 +270,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin
     </div>
     <div>
       <dl><dt>My role</dt><dd>Game design, VR interaction, 3D prototype</dd><dt>Built with</dt><dd>Unity, hand tracking, Quest 3</dd><dt>Campaign</dt><dd>Five islands, 1.6 m to 2.4 m wide</dd></dl>
-      <div class="go"><a class="btn fig" data-fig="overlook" href="#" target="_blank" rel="noopener">Click through it in Figma</a></div>
+      <div class="go"><a class="btn fig" data-fig="overlook" href="#" target="_blank" rel="noopener">Click through the prototype</a></div>
     </div>
   </div>
   <div class="ov3d" id="ov3d"><iframe title="Overlook campaign: five floating islands in 3D. Drag sideways or use the slider." data-src="proto/overlook-campaign.html"></iframe><span class="ld">Loading the islands…</span></div>
@@ -292,8 +292,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin
         <p><b>A live voice read.</b> Stress, hesitation and pace shown while the agent negotiates.</p>
         <p><b>Asks once.</b> It calls every shop in range, books the best offer and gives you 15 minutes to cancel.</p>
       </div>
-      <dl class="facts2"><dt>My role</dt><dd>Concept, service design, UI, prototype</dd><dt>Focus</dt><dd>Critical design, map and proximity UX</dd><dt>Screens</dt><dd>11 in the Figma prototype</dd></dl>
-      <div class="go"><a class="btn fig" data-fig="undertone" href="#" target="_blank" rel="noopener">Click through it in Figma</a></div>
+      <dl class="facts2"><dt>My role</dt><dd>Concept, service design, UI, prototype</dd><dt>Focus</dt><dd>Critical design, map and proximity UX</dd><dt>Screens</dt><dd>11 in the clickable prototype</dd></dl>
+      <div class="go"><a class="btn fig" data-fig="undertone" href="#" target="_blank" rel="noopener">Click through the prototype</a></div>
     </div>
     <div class="stage" data-app="undertone"></div>
   </div>
@@ -309,8 +309,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin
         <p><b>A universe you keep.</b> A log of every planet formed, weekly stats and mission patches.</p>
         <p><b>Focus together.</b> Crew mode, plus new planet species to unlock with stardust.</p>
       </div>
-      <dl class="facts2"><dt>My role</dt><dd>UX/UI, gamification, interaction design</dd><dt>Platform</dt><dd>iOS</dd><dt>Screens</dt><dd>14 in the Figma prototype</dd></dl>
-      <div class="go"><a class="btn fig" data-fig="planntio" href="#" target="_blank" rel="noopener">Click through it in Figma</a></div>
+      <dl class="facts2"><dt>My role</dt><dd>UX/UI, gamification, interaction design</dd><dt>Platform</dt><dd>iOS</dd><dt>Screens</dt><dd>14 in the clickable prototype</dd></dl>
+      <div class="go"><a class="btn fig" data-fig="planntio" href="#" target="_blank" rel="noopener">Click through the prototype</a></div>
     </div>
     <div class="stage" data-app="planntio"></div>
   </div>
@@ -326,8 +326,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin
         <p><b>Rewards worth waiting for.</b> Unlock places like the Riverside Café and the Town Library.</p>
         <p><b>Calm by design.</b> A soft night palette and slow city life instead of loud streak alerts.</p>
       </div>
-      <dl class="facts2"><dt>My role</dt><dd>UX/UI, habit design, pixel art direction</dd><dt>Platform</dt><dd>iOS</dd><dt>Screens</dt><dd>10 in the Figma prototype</dd></dl>
-      <div class="go"><a class="btn fig" data-fig="buildify" href="#" target="_blank" rel="noopener">Click through it in Figma</a></div>
+      <dl class="facts2"><dt>My role</dt><dd>UX/UI, habit design, pixel art direction</dd><dt>Platform</dt><dd>iOS</dd><dt>Screens</dt><dd>10 in the clickable prototype</dd></dl>
+      <div class="go"><a class="btn fig" data-fig="buildify" href="#" target="_blank" rel="noopener">Click through the prototype</a></div>
     </div>
     <div class="stage" data-app="buildify"></div>
   </div>
@@ -343,8 +343,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin
         <p><b>Paid, plus public money, plus climate cost</b> in one simple breakdown. A €65 electricity bill really costs about €133.</p>
         <p><b>Calm, not gamified.</b> Black and white, three tabs: Costs, Reduce, Together.</p>
       </div>
-      <dl class="facts2"><dt>My role</dt><dd>Research, systems mapping, journey mapping, prototype</dd><dt>Team</dt><dd>Group 4, Design for Impact</dd><dt>Screens</dt><dd>9 in the Figma prototype</dd></dl>
-      <div class="go"><a class="btn fig" data-fig="truecost" href="#" target="_blank" rel="noopener">Click through it in Figma</a></div>
+      <dl class="facts2"><dt>My role</dt><dd>Research, systems mapping, journey mapping, prototype</dd><dt>Team</dt><dd>Group 4, Design for Impact</dd><dt>Screens</dt><dd>9 in the clickable prototype</dd></dl>
+      <div class="go"><a class="btn fig" data-fig="truecost" href="#" target="_blank" rel="noopener">Click through the prototype</a></div>
     </div>
     <div class="stage" data-app="truecost"></div>
   </div>
@@ -428,7 +428,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Figma prototype links */
 const FK='Au19JSp7M5zCgiON3r9GcL';
 const FIG={overlook:'2:7',planntio:'2:86',buildify:'2:168',undertone:'2:223',truecost:'2:276'};
-$$('a.fig').forEach(a=>{const n=FIG[a.dataset.fig];a.href=`https://www.figma.com/proto/${FK}/Arda-Koksal-Portfolio-Prototypes?node-id=${n.replace(':','-')}&starting-point-node-id=${encodeURIComponent(n)}&scaling=scale-down&content-scaling=fixed&hide-ui=1`});
+$$('a.fig').forEach(a=>{a.href='proto/view.html#'+a.dataset.fig;a.removeAttribute('target')});
 
 /* living stages: phone cycles key screens, ghosts fan out with scroll, the phone tilts toward the pointer */
 const APPS={
