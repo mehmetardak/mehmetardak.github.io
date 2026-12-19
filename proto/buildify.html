@@ -1,0 +1,5436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buildify prototype</title>
+<meta name="claude:search" content="A working phone prototype of a cozy pixel-art productivity app. Start a focus session, watch a building go up as the timer runs, then see it added to your growing night-time city.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #0A0E20; font-family: Nunito, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+
+  @keyframes pulse {
+    0%   { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.04); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50%      { opacity: 1; }
+  }
+  @keyframes bird-fly {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    5%   { opacity: 1; }
+    95%  { opacity: 1; }
+    100% { transform: translate(440px, -20px); opacity: 0; }
+  }
+  @keyframes smoke-rise {
+    0%   { transform: translate(0, 0) scale(0.5); opacity: 0; }
+    20%  { opacity: 0.7; }
+    100% { transform: translate(-6px, -32px) scale(1.6); opacity: 0; }
+  }
+  @keyframes car-right {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(var(--dist, 460px)); }
+  }
+  @keyframes car-left {
+    0%   { transform: translateX(0) scaleX(-1); }
+    100% { transform: translateX(calc(-1 * var(--dist, 460px))) scaleX(-1); }
+  }
+  @keyframes pop-in {
+    0%   { transform: scale(0.4); opacity: 0; }
+    60%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: scale(0.5); opacity: 0.3; }
+    50%      { transform: scale(1.2); opacity: 1; }
+  }
+  @keyframes confetti {
+    0%   { transform: translateY(0) translateX(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(900px) translateX(var(--drift, 0)) rotate(720deg); opacity: 0; }
+  }
+  @keyframes float-up {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    52%      { opacity: 1; }
+    53%      { opacity: 0.4; }
+    55%      { opacity: 1; }
+  }
+
+  /* Scrollbar styling for collection */
+  ::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+<style>html,body,#root{height:100%;overflow:hidden}.fit{height:100%;position:relative}.dev{position:absolute;left:50%;top:50%;width:402px;height:874px;transform:translate(-50%,-50%) scale(var(--s,1))}</style>
+<script>try{if(top!==self)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script><style>.emb,.emb body,.emb #root{background:transparent!important}</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports: IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({
+  dark = false,
+  time = '9:41'
+}) {
+  const c = dark ? '#fff' : '#000';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 154,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '21px 24px 19px',
+      boxSizing: 'border-box',
+      position: 'relative',
+      zIndex: 20,
+      width: '100%'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 22,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingTop: 1.5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: '-apple-system, "SF Pro", system-ui',
+      fontWeight: 590,
+      fontSize: 17,
+      lineHeight: '22px',
+      color: c
+    }
+  }, time)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 22,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 7,
+      paddingTop: 1,
+      paddingRight: 1
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "19",
+    height: "12",
+    viewBox: "0 0 19 12"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "7.5",
+    width: "3.2",
+    height: "4.5",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4.8",
+    y: "5",
+    width: "3.2",
+    height: "7",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "9.6",
+    y: "2.5",
+    width: "3.2",
+    height: "9.5",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "14.4",
+    y: "0",
+    width: "3.2",
+    height: "12",
+    rx: "0.7",
+    fill: c
+  })), /*#__PURE__*/React.createElement("svg", {
+    width: "17",
+    height: "12",
+    viewBox: "0 0 17 12"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z",
+    fill: c
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z",
+    fill: c
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "8.5",
+    cy: "10.5",
+    r: "1.5",
+    fill: c
+  })), /*#__PURE__*/React.createElement("svg", {
+    width: "27",
+    height: "13",
+    viewBox: "0 0 27 13"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0.5",
+    y: "0.5",
+    width: "23",
+    height: "12",
+    rx: "3.5",
+    stroke: c,
+    strokeOpacity: "0.35",
+    fill: "none"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "2",
+    width: "20",
+    height: "9",
+    rx: "2",
+    fill: c
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z",
+    fill: c,
+    fillOpacity: "0.4"
+  }))));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({
+  children,
+  dark = false,
+  style = {}
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 44,
+      minWidth: 44,
+      borderRadius: 9999,
+      position: 'relative',
+      overflow: 'hidden',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: dark ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)' : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 9999,
+      backdropFilter: 'blur(12px) saturate(180%)',
+      WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+      background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 9999,
+      boxShadow: dark ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)' : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+      border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      zIndex: 1,
+      display: 'flex',
+      alignItems: 'center',
+      padding: '0 4px'
+    }
+  }, children));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({
+  title = 'Title',
+  dark = false,
+  trailingIcon = true
+}) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = content => /*#__PURE__*/React.createElement(IOSGlassPill, {
+    dark: dark
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 36,
+      height: 36,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, content));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
+      paddingTop: 62,
+      paddingBottom: 10,
+      position: 'relative',
+      zIndex: 5
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 16px'
+    }
+  }, pillIcon(/*#__PURE__*/React.createElement("svg", {
+    width: "12",
+    height: "20",
+    viewBox: "0 0 12 20",
+    fill: "none",
+    style: {
+      marginLeft: -1
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M10 2L2 10l8 8",
+    stroke: muted,
+    strokeWidth: "2.5",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }))), trailingIcon && pillIcon(/*#__PURE__*/React.createElement("svg", {
+    width: "22",
+    height: "6",
+    viewBox: "0 0 22 6"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "3",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "11",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "19",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 34,
+      fontWeight: 700,
+      lineHeight: '41px',
+      color: text,
+      letterSpacing: 0.4
+    }
+  }, title));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({
+  title,
+  detail,
+  icon,
+  chevron = true,
+  isLast = false,
+  dark = false
+}) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      minHeight: 52,
+      padding: '0 16px',
+      position: 'relative',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 17,
+      letterSpacing: -0.43
+    }
+  }, icon && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: 7,
+      background: icon,
+      marginRight: 12,
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      color: text
+    }
+  }, title), detail && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: sec,
+      marginRight: 6
+    }
+  }, detail), chevron && /*#__PURE__*/React.createElement("svg", {
+    width: "8",
+    height: "14",
+    viewBox: "0 0 8 14",
+    style: {
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M1 1l6 6-6 6",
+    stroke: ter,
+    strokeWidth: "2",
+    fill: "none",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), !isLast && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      right: 0,
+      left: icon ? 58 : 16,
+      height: 0.5,
+      background: sep
+    }
+  }));
+}
+function IOSList({
+  header,
+  children,
+  dark = false
+}) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return /*#__PURE__*/React.createElement("div", null, header && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 13,
+      color: hc,
+      textTransform: 'uppercase',
+      padding: '8px 36px 6px',
+      letterSpacing: -0.08
+    }
+  }, header), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: bg,
+      borderRadius: 26,
+      margin: '0 16px',
+      overflow: 'hidden'
+    }
+  }, children));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children,
+  width = 402,
+  height = 874,
+  dark = false,
+  title,
+  keyboard = false
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      width,
+      height,
+      borderRadius: 48,
+      overflow: 'hidden',
+      position: 'relative',
+      background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 11,
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: 126,
+      height: 37,
+      borderRadius: 24,
+      background: '#000',
+      zIndex: 50
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10
+    }
+  }, /*#__PURE__*/React.createElement(IOSStatusBar, {
+    dark: dark
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column'
+    }
+  }, title !== undefined && /*#__PURE__*/React.createElement(IOSNavBar, {
+    title: title,
+    dark: dark
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      overflow: 'auto'
+    }
+  }, children), keyboard && /*#__PURE__*/React.createElement(IOSKeyboard, {
+    dark: dark
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      zIndex: 60,
+      height: 34,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'flex-end',
+      paddingBottom: 8,
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 139,
+      height: 5,
+      borderRadius: 100,
+      background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)'
+    }
+  })));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({
+  dark = false
+}) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: /*#__PURE__*/React.createElement("svg", {
+      width: "19",
+      height: "17",
+      viewBox: "0 0 19 17"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z",
+      fill: glyph
+    })),
+    del: /*#__PURE__*/React.createElement("svg", {
+      width: "23",
+      height: "17",
+      viewBox: "0 0 23 17"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z",
+      fill: "none",
+      stroke: glyph,
+      strokeWidth: "1.6",
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M10 5l7 7M17 5l-7 7",
+      stroke: glyph,
+      strokeWidth: "1.6",
+      strokeLinecap: "round"
+    })),
+    ret: /*#__PURE__*/React.createElement("svg", {
+      width: "20",
+      height: "14",
+      viewBox: "0 0 20 14"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M18 1v6H4m0 0l4-4M4 7l4 4",
+      fill: "none",
+      stroke: "#fff",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))
+  };
+  const key = (content, {
+    w,
+    flex,
+    ret,
+    fs = 25,
+    k
+  } = {}) => /*#__PURE__*/React.createElement("div", {
+    key: k,
+    style: {
+      height: 42,
+      borderRadius: 8.5,
+      flex: flex ? 1 : undefined,
+      width: w,
+      minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs,
+      fontWeight: 458,
+      color: ret ? '#fff' : glyph
+    }
+  }, content);
+  const row = (keys, pad = 0) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6.5,
+      justifyContent: 'center',
+      padding: `0 ${pad}px`
+    }
+  }, keys.map(l => key(l, {
+    flex: true,
+    k: l
+  })));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      zIndex: 15,
+      borderRadius: 27,
+      overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      boxShadow: dark ? '0 -2px 20px rgba(0,0,0,0.09)' : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 27,
+      backdropFilter: 'blur(12px) saturate(180%)',
+      WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+      background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 27,
+      boxShadow: dark ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)' : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+      border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      pointerEvents: 'none'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 20,
+      alignItems: 'center',
+      padding: '8px 22px 13px',
+      width: '100%',
+      boxSizing: 'border-box',
+      position: 'relative'
+    }
+  }, ['"The"', 'the', 'to'].map((w, i) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 1,
+      height: 25,
+      background: '#ccc',
+      opacity: 0.3
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      textAlign: 'center',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 17,
+      color: sugg,
+      letterSpacing: -0.43,
+      lineHeight: '22px'
+    }
+  }, w)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 13,
+      padding: '0 6.5px',
+      width: '100%',
+      boxSizing: 'border-box',
+      position: 'relative'
+    }
+  }, row(['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p']), row(['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], 20), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 14.25,
+      alignItems: 'center'
+    }
+  }, key(icons.shift, {
+    w: 45,
+    k: 'shift'
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6.5,
+      flex: 1
+    }
+  }, ['z', 'x', 'c', 'v', 'b', 'n', 'm'].map(l => key(l, {
+    flex: true,
+    k: l
+  }))), key(icons.del, {
+    w: 45,
+    k: 'del'
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      alignItems: 'center'
+    }
+  }, key('ABC', {
+    w: 92.25,
+    fs: 18,
+    k: 'abc'
+  }), key('', {
+    flex: true,
+    k: 'space'
+  }), key(icons.ret, {
+    w: 92.25,
+    ret: true,
+    k: 'ret'
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 56,
+      width: '100%',
+      position: 'relative'
+    }
+  }));
+}
+Object.assign(window, {
+  IOSDevice,
+  IOSStatusBar,
+  IOSNavBar,
+  IOSGlassPill,
+  IOSList,
+  IOSListRow,
+  IOSKeyboard
+});
+</script>
+<script>
+// city-art.jsx — pixel-isometric building art primitives
+// All buildings are composed of crisp colored rectangles (shape-rendering: crispEdges)
+// so the aesthetic stays pixel-art consistent at any scale.
+
+const PALETTE = {
+  night: '#0F1535',
+  nightDeep: '#070B22',
+  nightMid: '#1B2452',
+  nightSoft: '#2A3470',
+  amber: '#FFB454',
+  amberLit: '#FFD27A',
+  amberDeep: '#E08A2C',
+  cream: '#FFF4E0',
+  mint: '#A8E6CF',
+  mintDeep: '#6FC9A6',
+  lavender: '#C9B8FF',
+  lavenderDeep: '#9985E0',
+  brick: '#C16E5A',
+  brickDark: '#8A4A3A',
+  roof: '#5C4B8A',
+  roofDark: '#3D3160',
+  ground: '#2D3760',
+  groundDark: '#1A2148',
+  star: '#FFF4E0'
+};
+
+// A small isometric building. Renders as crisp pixel rects via SVG.
+// kind: 'apartment' | 'cafe' | 'tower' | 'house' | 'shop' | 'park' | 'library' | 'station'
+function PixelBuilding({
+  kind = 'apartment',
+  lit = true,
+  scale = 1,
+  glow = true,
+  size = 80
+}) {
+  const W = size;
+  const H = size * 1.2;
+  const litWindow = lit ? PALETTE.amberLit : PALETTE.nightSoft;
+  const litWindow2 = lit ? PALETTE.amber : PALETTE.nightSoft;
+  const filter = glow && lit ? `drop-shadow(0 0 ${4 * scale}px ${PALETTE.amber}80)` : 'none';
+  const base = {
+    apartment: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 40",
+      width: W,
+      height: H,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "6",
+      width: "20",
+      height: "3",
+      fill: PALETTE.roofDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "7",
+      y: "4",
+      width: "18",
+      height: "2",
+      fill: PALETTE.roof
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "9",
+      width: "20",
+      height: "26",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "9",
+      width: "2",
+      height: "26",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "24",
+      y: "9",
+      width: "2",
+      height: "26",
+      fill: PALETTE.brickDark
+    }), [12, 17, 22, 27].map((y, i) => /*#__PURE__*/React.createElement("g", {
+      key: i
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "9",
+      y: y,
+      width: "3",
+      height: "3",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: y,
+      width: "3",
+      height: "3",
+      fill: i === 1 ? litWindow2 : i === 2 ? PALETTE.nightSoft : litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "19",
+      y: y,
+      width: "3",
+      height: "3",
+      fill: litWindow
+    }))), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "32",
+      width: "4",
+      height: "4",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "32",
+      width: "4",
+      height: "1",
+      fill: PALETTE.amber
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "36",
+      width: "24",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    cafe: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 30",
+      width: W,
+      height: H * 0.75,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "10",
+      width: "24",
+      height: "2",
+      fill: PALETTE.mintDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "8",
+      width: "24",
+      height: "2",
+      fill: PALETTE.mint
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "6",
+      width: "20",
+      height: "2",
+      fill: PALETTE.mint
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "12",
+      y: "3",
+      width: "8",
+      height: "3",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "13",
+      y: "4",
+      width: "1",
+      height: "1",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "15",
+      y: "4",
+      width: "1",
+      height: "1",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "17",
+      y: "4",
+      width: "1",
+      height: "1",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "12",
+      width: "24",
+      height: "14",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "12",
+      width: "2",
+      height: "14",
+      fill: PALETTE.brickDark,
+      opacity: "0.3"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "7",
+      y: "14",
+      width: "8",
+      height: "8",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "11",
+      y: "14",
+      width: "1",
+      height: "8",
+      fill: PALETTE.amberDeep,
+      opacity: "0.4"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "7",
+      y: "18",
+      width: "8",
+      height: "1",
+      fill: PALETTE.amberDeep,
+      opacity: "0.4"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "14",
+      width: "6",
+      height: "12",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "19",
+      y: "15",
+      width: "4",
+      height: "6",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "22",
+      y: "20",
+      width: "1",
+      height: "1",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "26",
+      width: "24",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    tower: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 50",
+      width: W,
+      height: H * 1.25,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "15",
+      y: "2",
+      width: "2",
+      height: "4",
+      fill: PALETTE.amberLit
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "6",
+      width: "4",
+      height: "3",
+      fill: PALETTE.roof
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "10",
+      y: "9",
+      width: "12",
+      height: "3",
+      fill: PALETTE.roofDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "12",
+      width: "16",
+      height: "32",
+      fill: PALETTE.nightMid
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "12",
+      width: "2",
+      height: "32",
+      fill: PALETTE.nightDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "22",
+      y: "12",
+      width: "2",
+      height: "32",
+      fill: PALETTE.nightDeep
+    }), [14, 18, 22, 26, 30, 34, 38].map((y, i) => /*#__PURE__*/React.createElement("g", {
+      key: i
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "11",
+      y: y,
+      width: "2",
+      height: "2",
+      fill: i % 2 === 0 ? litWindow : PALETTE.nightSoft
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "15",
+      y: y,
+      width: "2",
+      height: "2",
+      fill: litWindow2
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "19",
+      y: y,
+      width: "2",
+      height: "2",
+      fill: i === 3 ? PALETTE.nightSoft : litWindow
+    }))), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "40",
+      width: "4",
+      height: "4",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "44",
+      width: "20",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    house: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 28",
+      width: W,
+      height: H * 0.7,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "2",
+      width: "3",
+      height: "5",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "4",
+      width: "4",
+      height: "2",
+      fill: PALETTE.roof
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "11",
+      y: "6",
+      width: "10",
+      height: "2",
+      fill: PALETTE.roof
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "8",
+      width: "16",
+      height: "2",
+      fill: PALETTE.roof
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "10",
+      width: "20",
+      height: "2",
+      fill: PALETTE.roofDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "7",
+      y: "12",
+      width: "18",
+      height: "12",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "7",
+      y: "12",
+      width: "2",
+      height: "12",
+      fill: PALETTE.brickDark,
+      opacity: "0.2"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "10",
+      y: "15",
+      width: "4",
+      height: "4",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "12",
+      y: "15",
+      width: "1",
+      height: "4",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "10",
+      y: "17",
+      width: "4",
+      height: "1",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "15",
+      width: "4",
+      height: "4",
+      fill: litWindow2
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "15",
+      width: "1",
+      height: "4",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "17",
+      width: "4",
+      height: "1",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "20",
+      width: "4",
+      height: "4",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "24",
+      width: "20",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    shop: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 32",
+      width: W,
+      height: H * 0.8,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "4",
+      width: "20",
+      height: "3",
+      fill: PALETTE.lavenderDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "7",
+      width: "20",
+      height: "2",
+      fill: PALETTE.lavender
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "9",
+      width: "24",
+      height: "18",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "9",
+      width: "2",
+      height: "18",
+      fill: PALETTE.brickDark,
+      opacity: "0.2"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "11",
+      width: "14",
+      height: "14",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "12",
+      y: "11",
+      width: "1",
+      height: "14",
+      fill: PALETTE.amberDeep,
+      opacity: "0.5"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "17",
+      width: "14",
+      height: "1",
+      fill: PALETTE.amberDeep,
+      opacity: "0.5"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "13",
+      width: "2",
+      height: "2",
+      fill: PALETTE.mint
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "13",
+      width: "2",
+      height: "2",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "20",
+      width: "2",
+      height: "2",
+      fill: PALETTE.lavender
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "20",
+      width: "2",
+      height: "2",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "22",
+      y: "13",
+      width: "4",
+      height: "12",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "23",
+      y: "15",
+      width: "2",
+      height: "3",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "27",
+      width: "24",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    library: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 36 36",
+      width: W * 1.1,
+      height: H * 0.9,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "12",
+      y: "4",
+      width: "12",
+      height: "2",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "9",
+      y: "6",
+      width: "18",
+      height: "2",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "8",
+      width: "24",
+      height: "2",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "10",
+      width: "28",
+      height: "3",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "13",
+      width: "28",
+      height: "16",
+      fill: PALETTE.cream
+    }), [6, 11, 16, 21, 26].map((x, i) => /*#__PURE__*/React.createElement("rect", {
+      key: i,
+      x: x,
+      y: "14",
+      width: "2",
+      height: "14",
+      fill: PALETTE.brickDark,
+      opacity: "0.25"
+    })), /*#__PURE__*/React.createElement("rect", {
+      x: "2",
+      y: "29",
+      width: "32",
+      height: "2",
+      fill: PALETTE.cream,
+      opacity: "0.85"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "0",
+      y: "31",
+      width: "36",
+      height: "2",
+      fill: PALETTE.cream,
+      opacity: "0.7"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "15",
+      y: "20",
+      width: "6",
+      height: "9",
+      fill: PALETTE.amberDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "16",
+      y: "22",
+      width: "4",
+      height: "4",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "2",
+      y: "33",
+      width: "32",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    park: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 32 24",
+      width: W,
+      height: H * 0.6,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter: glow ? `drop-shadow(0 0 3px ${PALETTE.mint}60)` : 'none'
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "4",
+      width: "6",
+      height: "2",
+      fill: PALETTE.mintDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "6",
+      width: "10",
+      height: "6",
+      fill: PALETTE.mint
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: "12",
+      width: "6",
+      height: "2",
+      fill: PALETTE.mintDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "8",
+      y: "14",
+      width: "2",
+      height: "3",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "2",
+      width: "8",
+      height: "2",
+      fill: PALETTE.mintDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "4",
+      width: "12",
+      height: "8",
+      fill: PALETTE.mint
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "12",
+      width: "8",
+      height: "2",
+      fill: PALETTE.mintDeep
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "23",
+      y: "14",
+      width: "2",
+      height: "3",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "15",
+      y: "10",
+      width: "2",
+      height: "8",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: "8",
+      width: "4",
+      height: "2",
+      fill: PALETTE.amberLit
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "2",
+      y: "18",
+      width: "28",
+      height: "2",
+      fill: PALETTE.cream,
+      opacity: "0.5"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "2",
+      y: "20",
+      width: "28",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    })),
+    station: /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 40 32",
+      width: W * 1.25,
+      height: H * 0.8,
+      style: {
+        shapeRendering: 'crispEdges',
+        filter
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "17",
+      y: "2",
+      width: "6",
+      height: "3",
+      fill: PALETTE.roofDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "16",
+      y: "5",
+      width: "8",
+      height: "6",
+      fill: PALETTE.cream
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "6",
+      width: "4",
+      height: "4",
+      fill: litWindow
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "19",
+      y: "7",
+      width: "1",
+      height: "2",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "7",
+      width: "2",
+      height: "1",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "11",
+      width: "32",
+      height: "2",
+      fill: PALETTE.roofDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "4",
+      y: "13",
+      width: "32",
+      height: "14",
+      fill: PALETTE.brick
+    }), [6, 14, 22, 30].map((x, i) => /*#__PURE__*/React.createElement("g", {
+      key: i
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: x,
+      y: "15",
+      width: "4",
+      height: "1",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: x,
+      y: "16",
+      width: "4",
+      height: "8",
+      fill: litWindow2
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: x + 1,
+      y: "16",
+      width: "2",
+      height: "6",
+      fill: PALETTE.amberDeep,
+      opacity: "0.3"
+    }))), /*#__PURE__*/React.createElement("rect", {
+      x: "2",
+      y: "27",
+      width: "36",
+      height: "2",
+      fill: PALETTE.groundDark,
+      opacity: "0.6"
+    }))
+  };
+  return base[kind] || base.apartment;
+}
+
+// Tiny stars for the night sky
+function StarField({
+  count = 40,
+  width = 400,
+  height = 200,
+  seed = 1
+}) {
+  // deterministic pseudo-random
+  const rand = i => {
+    const x = Math.sin(i * 9301 + seed * 49297) * 233280;
+    return x - Math.floor(x);
+  };
+  const stars = [];
+  for (let i = 0; i < count; i++) {
+    const x = Math.floor(rand(i) * width);
+    const y = Math.floor(rand(i + 100) * height);
+    const big = rand(i + 200) > 0.85;
+    const twinkle = rand(i + 300) > 0.7;
+    stars.push({
+      x,
+      y,
+      big,
+      twinkle,
+      delay: rand(i + 400) * 4
+    });
+  }
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    width: width,
+    height: height,
+    style: {
+      position: 'absolute',
+      inset: 0,
+      shapeRendering: 'crispEdges',
+      pointerEvents: 'none'
+    }
+  }, stars.map((s, i) => /*#__PURE__*/React.createElement("rect", {
+    key: i,
+    x: s.x,
+    y: s.y,
+    width: s.big ? 2 : 1,
+    height: s.big ? 2 : 1,
+    fill: PALETTE.cream,
+    opacity: s.big ? 0.9 : 0.6,
+    style: s.twinkle ? {
+      animation: `twinkle 3s ${s.delay}s ease-in-out infinite`
+    } : {}
+  })));
+}
+
+// Cute pixel cloud (used pale at night)
+function PixelCloud({
+  x = 0,
+  y = 0,
+  scale = 1,
+  opacity = 0.3
+}) {
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 10",
+    width: 48 * scale,
+    height: 20 * scale,
+    style: {
+      position: 'absolute',
+      left: x,
+      top: y,
+      shapeRendering: 'crispEdges',
+      opacity
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "2",
+    width: "14",
+    height: "4",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "4",
+    width: "20",
+    height: "4",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "0",
+    width: "6",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "14",
+    y: "0",
+    width: "4",
+    height: "2",
+    fill: PALETTE.cream
+  }));
+}
+
+// A tiny pixel bird that flaps
+function PixelBird({
+  x = 0,
+  y = 0,
+  delay = 0
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: x,
+      top: y,
+      animation: `bird-fly 14s ${delay}s linear infinite`
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 4",
+    width: "16",
+    height: "8",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "1",
+    width: "2",
+    height: "1",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "2",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "1",
+    width: "2",
+    height: "1",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "5",
+    y: "2",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "1",
+    width: "2",
+    height: "1",
+    fill: PALETTE.cream
+  })));
+}
+
+// Smoke puffs from chimneys
+function SmokePuff({
+  x,
+  y,
+  delay = 0
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: x,
+      top: y,
+      width: 4,
+      height: 4,
+      borderRadius: 2,
+      background: '#ffffff',
+      animation: `smoke-rise 3.5s ${delay}s ease-out infinite`,
+      pointerEvents: 'none'
+    }
+  });
+}
+
+// Tiny moving car (just a 6×3 pixel sprite)
+function PixelCar({
+  x = 0,
+  y = 0,
+  color = '#FFB454',
+  delay = 0,
+  dir = 1,
+  distance = 200
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: x,
+      top: y,
+      animation: `car-${dir > 0 ? 'right' : 'left'} 11s ${delay}s linear infinite`,
+      ['--dist']: `${distance}px`
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 10 5",
+    width: "20",
+    height: "10",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "1",
+    y: "1",
+    width: "8",
+    height: "3",
+    fill: color
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "0",
+    width: "5",
+    height: "1",
+    fill: color
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "1",
+    width: "2",
+    height: "1",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "2",
+    width: "1",
+    height: "1",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "2",
+    width: "1",
+    height: "1",
+    fill: PALETTE.brick
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "1",
+    y: "4",
+    width: "2",
+    height: "1",
+    fill: PALETTE.nightDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "7",
+    y: "4",
+    width: "2",
+    height: "1",
+    fill: PALETTE.nightDeep
+  })));
+}
+Object.assign(window, {
+  PixelBuilding,
+  StarField,
+  PixelCloud,
+  PixelBird,
+  SmokePuff,
+  PixelCar,
+  PALETTE
+});
+</script>
+<script>
+// Live demo state shared by every Buildify screen
+const BFS = window.BFS = {
+  catalog: [{
+    kind: 'house',
+    name: 'Cottage',
+    lvl: 1,
+    unlocked: true,
+    xp: 50,
+    lit: true,
+    desc: 'Small, warm and first on the street.'
+  }, {
+    kind: 'shop',
+    name: 'Corner Store',
+    lvl: 2,
+    unlocked: true,
+    xp: 180,
+    lit: true,
+    short: 'Corner Store',
+    desc: 'Open late for anyone still focusing.'
+  }, {
+    kind: 'apartment',
+    name: 'Brick Apartments',
+    lvl: 3,
+    unlocked: true,
+    xp: 240,
+    lit: true,
+    short: 'Brick Apts',
+    desc: 'Twelve windows, twelve people working quietly.'
+  }, {
+    kind: 'park',
+    name: 'Linden Park',
+    lvl: 3,
+    unlocked: true,
+    xp: 320,
+    lit: false,
+    desc: 'A green pause between blocks.'
+  }, {
+    kind: 'library',
+    name: 'Town Library',
+    lvl: 4,
+    unlocked: true,
+    xp: 480,
+    lit: true,
+    desc: 'Quiet floors, long tables, good light.'
+  }, {
+    kind: 'cafe',
+    name: 'Riverside Café',
+    lvl: 2,
+    unlocked: false,
+    xp: 120,
+    lit: true,
+    desc: 'A cozy spot for the morning crowd. The lights are already on.'
+  }, {
+    kind: 'tower',
+    name: 'Clocktower',
+    lvl: 5,
+    unlocked: false,
+    xp: 720,
+    lit: true,
+    desc: 'Your city now keeps its own time.'
+  }, {
+    kind: 'station',
+    name: 'Old Station',
+    lvl: 5,
+    unlocked: false,
+    xp: 960,
+    lit: true,
+    desc: 'Trains bring new citizens to Riverside.'
+  }, {
+    kind: 'apartment',
+    name: 'High-rise',
+    lvl: 6,
+    unlocked: false,
+    xp: 1200,
+    lit: true,
+    desc: 'The skyline finally has a peak.'
+  }],
+  level: 7,
+  xp: 280,
+  streak: 4,
+  todayMins: 85,
+  goal: 120,
+  focusMins: 47 * 60 + 32,
+  recent: [],
+  day: 23,
+  mins: 25,
+  tag: '📚 Deep work',
+  toast: null,
+  subs: new Set()
+};
+function bfsSet(p) {
+  Object.assign(BFS, p);
+  BFS.subs.forEach(f => f());
+}
+function useBFS() {
+  const [, f] = React.useReducer(x => x + 1, 0);
+  React.useEffect(() => {
+    BFS.subs.add(f);
+    return () => BFS.subs.delete(f);
+  }, []);
+  return BFS;
+}
+function bfsToast(msg) {
+  bfsSet({
+    toast: {
+      msg,
+      id: Date.now()
+    }
+  });
+}
+</script>
+<script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+// screens.jsx — the five CityFocus screens
+
+const NAV_ITEMS = [{
+  id: 'home',
+  label: 'City',
+  icon: 'home'
+}, {
+  id: 'collection',
+  label: 'Buildings',
+  icon: 'collection'
+}, {
+  id: 'progress',
+  label: 'Progress',
+  icon: 'stats'
+}, {
+  id: 'profile',
+  label: 'Profile',
+  icon: 'profile'
+}];
+function NavIcon({
+  kind,
+  active
+}) {
+  const c = active ? PALETTE.amberLit : 'rgba(255,244,224,0.45)';
+  const s = {
+    shapeRendering: 'crispEdges'
+  };
+  if (kind === 'home') return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "22",
+    height: "22",
+    style: s
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "7",
+    y: "2",
+    width: "2",
+    height: "2",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "5",
+    y: "4",
+    width: "6",
+    height: "2",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "6",
+    width: "10",
+    height: "2",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "8",
+    width: "8",
+    height: "6",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "7",
+    y: "11",
+    width: "2",
+    height: "3",
+    fill: PALETTE.night
+  }));
+  if (kind === 'collection') return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "22",
+    height: "22",
+    style: s
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "3",
+    width: "4",
+    height: "11",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "7",
+    y: "6",
+    width: "3",
+    height: "8",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "11",
+    y: "2",
+    width: "3",
+    height: "12",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "5",
+    width: "2",
+    height: "1",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "8",
+    width: "2",
+    height: "1",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "12",
+    y: "5",
+    width: "1",
+    height: "1",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "12",
+    y: "8",
+    width: "1",
+    height: "1",
+    fill: PALETTE.night
+  }));
+  if (kind === 'stats') return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "22",
+    height: "22",
+    style: s
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "11",
+    width: "3",
+    height: "3",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "8",
+    width: "3",
+    height: "6",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "10",
+    y: "4",
+    width: "3",
+    height: "10",
+    fill: c
+  }));
+  if (kind === 'profile') return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "22",
+    height: "22",
+    style: s
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "3",
+    width: "4",
+    height: "4",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "9",
+    width: "10",
+    height: "5",
+    fill: c
+  }));
+  return null;
+}
+function TabBar({
+  active,
+  onChange
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 26,
+      left: 16,
+      right: 16,
+      height: 64,
+      borderRadius: 22,
+      background: 'rgba(15, 21, 53, 0.78)',
+      backdropFilter: 'blur(20px) saturate(160%)',
+      WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+      border: '1px solid rgba(201, 184, 255, 0.18)',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      zIndex: 30
+    }
+  }, NAV_ITEMS.map(item => /*#__PURE__*/React.createElement("button", {
+    key: item.id,
+    onClick: () => onChange(item.id),
+    style: {
+      flex: 1,
+      height: '100%',
+      background: 'transparent',
+      border: 'none',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 3,
+      cursor: 'pointer',
+      color: active === item.id ? PALETTE.amberLit : 'rgba(255,244,224,0.5)',
+      fontFamily: 'Nunito, sans-serif',
+      fontWeight: 700,
+      fontSize: 10,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase'
+    }
+  }, /*#__PURE__*/React.createElement(NavIcon, {
+    kind: item.icon,
+    active: active === item.id
+  }), item.label)));
+}
+
+// Reusable night sky background
+function NightSky({
+  children,
+  dense = false
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: `radial-gradient(ellipse at 50% 100%, ${PALETTE.nightMid} 0%, ${PALETTE.night} 50%, ${PALETTE.nightDeep} 100%)`,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(StarField, {
+    count: dense ? 70 : 50,
+    width: 402,
+    height: 874,
+    seed: 3
+  }), /*#__PURE__*/React.createElement(PixelCloud, {
+    x: 30,
+    y: 140,
+    scale: 1.2,
+    opacity: 0.18
+  }), /*#__PURE__*/React.createElement(PixelCloud, {
+    x: 260,
+    y: 210,
+    scale: 0.9,
+    opacity: 0.14
+  }), /*#__PURE__*/React.createElement(PixelCloud, {
+    x: 120,
+    y: 310,
+    scale: 1.4,
+    opacity: 0.1
+  }), children);
+}
+
+// ─── HOME / CITY VIEW ───────────────────────────────────────────────
+function HomeScreen({
+  onStartFocus,
+  level = 7,
+  streak = 4,
+  todayMins = 85,
+  goalMins = 120
+}) {
+  const goalPct = Math.min(100, todayMins / goalMins * 100);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, {
+    dense: true
+  }, /*#__PURE__*/React.createElement(PixelBird, {
+    x: -30,
+    y: 170,
+    delay: 0
+  }), /*#__PURE__*/React.createElement(PixelBird, {
+    x: -40,
+    y: 185,
+    delay: 2
+  }), /*#__PURE__*/React.createElement(PixelBird, {
+    x: -50,
+    y: 178,
+    delay: 2.4
+  }), /*#__PURE__*/React.createElement(PixelBird, {
+    x: -30,
+    y: 260,
+    delay: 6
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 110,
+      height: 380,
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 130,
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      gap: -8,
+      opacity: 0.55,
+      filter: 'blur(0.3px)'
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "apartment",
+    size: 42,
+    glow: false
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "tower",
+    size: 50,
+    glow: false
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "apartment",
+    size: 38,
+    glow: false
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "house",
+    size: 40,
+    glow: false
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "tower",
+    size: 44,
+    glow: false
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "apartment",
+    size: 36,
+    glow: false
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: -10,
+      right: -10,
+      bottom: 60,
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      gap: 0
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "house",
+    size: 64
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "cafe",
+    size: 70
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "tower",
+    size: 72
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "library",
+    size: 70
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "apartment",
+    size: 64
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "shop",
+    size: 66
+  })), /*#__PURE__*/React.createElement(SmokePuff, {
+    x: 86,
+    y: 230,
+    delay: 0
+  }), /*#__PURE__*/React.createElement(SmokePuff, {
+    x: 86,
+    y: 230,
+    delay: 1.5
+  }), /*#__PURE__*/React.createElement(SmokePuff, {
+    x: 88,
+    y: 232,
+    delay: 3
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: -20,
+      right: -20,
+      bottom: 0,
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      gap: -2
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "park",
+    size: 70
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "apartment",
+    size: 86
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "cafe",
+    size: 88
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "house",
+    size: 80
+  }), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: "park",
+    size: 70
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 8,
+      height: 12,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(PixelCar, {
+    x: -30,
+    y: 0,
+    color: PALETTE.amber,
+    delay: 0,
+    dir: 1,
+    distance: 460
+  }), /*#__PURE__*/React.createElement(PixelCar, {
+    x: -30,
+    y: 0,
+    color: PALETTE.mint,
+    delay: 4,
+    dir: 1,
+    distance: 460
+  }), /*#__PURE__*/React.createElement(PixelCar, {
+    x: 420,
+    y: 0,
+    color: PALETTE.lavender,
+    delay: 2,
+    dir: -1,
+    distance: 460
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 16,
+      right: 16,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700
+    }
+  }, "Good evening"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 26,
+      fontWeight: 800,
+      marginTop: 2,
+      color: PALETTE.cream
+    }
+  }, "Riverside"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement(Pill, {
+    icon: "level",
+    label: `Lvl ${level}`
+  }), /*#__PURE__*/React.createElement(Pill, {
+    icon: "flame",
+    label: `${streak}-day streak`
+  }))), /*#__PURE__*/React.createElement("button", {
+    style: iconBtn
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 16 16",
+    width: "20",
+    height: "20",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "2",
+    width: "4",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "4",
+    width: "8",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "6",
+    width: "10",
+    height: "6",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "12",
+    width: "4",
+    height: "2",
+    fill: PALETTE.cream
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 158,
+      left: 16,
+      right: 16,
+      padding: '12px 14px',
+      borderRadius: 18,
+      background: 'rgba(15,21,53,0.55)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      border: '1px solid rgba(201,184,255,0.2)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'baseline'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      letterSpacing: 1.2,
+      textTransform: 'uppercase',
+      color: PALETTE.lavender,
+      fontWeight: 700
+    }
+  }, "Today's goal"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: 'rgba(255,244,224,0.7)'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: PALETTE.cream
+    }
+  }, todayMins), " / ", goalMins, " min")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 8,
+      marginTop: 8,
+      borderRadius: 4,
+      background: 'rgba(255,244,224,0.1)',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${goalPct}%`,
+      height: '100%',
+      background: `linear-gradient(90deg, ${PALETTE.amberDeep} 0%, ${PALETTE.amberLit} 100%)`,
+      borderRadius: 4,
+      boxShadow: `0 0 12px ${PALETTE.amber}80`
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 110,
+      display: 'flex',
+      justifyContent: 'center',
+      zIndex: 5
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onStartFocus,
+    style: {
+      padding: '0',
+      border: 'none',
+      background: 'transparent',
+      cursor: 'pointer',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 124,
+      height: 124,
+      borderRadius: '50%',
+      background: `radial-gradient(circle at 35% 30%, ${PALETTE.amberLit}, ${PALETTE.amberDeep})`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: `0 0 50px ${PALETTE.amber}80, inset 0 -6px 0 rgba(0,0,0,0.18), inset 0 4px 0 rgba(255,255,255,0.35)`,
+      border: `3px solid ${PALETTE.cream}`,
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "56",
+    height: "56",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "2",
+    width: "16",
+    height: "2",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "18",
+    y: "4",
+    width: "2",
+    height: "2",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "11",
+    y: "4",
+    width: "2",
+    height: "14",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "18",
+    width: "6",
+    height: "2",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "8",
+    y: "20",
+    width: "8",
+    height: "2",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "18",
+    y: "6",
+    width: "1",
+    height: "6",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "17",
+    y: "12",
+    width: "3",
+    height: "2",
+    fill: PALETTE.night
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: -6,
+      borderRadius: '50%',
+      border: `2px solid ${PALETTE.amberLit}`,
+      animation: 'pulse 2.4s ease-out infinite',
+      opacity: 0
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      padding: '8px 18px',
+      borderRadius: 999,
+      background: PALETTE.cream,
+      color: PALETTE.night,
+      fontWeight: 800,
+      fontSize: 14,
+      letterSpacing: 0.4,
+      boxShadow: '0 4px 14px rgba(0,0,0,0.4)'
+    }
+  }, "Start Focus")))));
+}
+function Pill({
+  icon,
+  label
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 5,
+      padding: '4px 10px',
+      borderRadius: 999,
+      background: 'rgba(15,21,53,0.6)',
+      backdropFilter: 'blur(10px)',
+      WebkitBackdropFilter: 'blur(10px)',
+      border: '1px solid rgba(255,244,224,0.18)',
+      fontSize: 12,
+      fontWeight: 700,
+      color: PALETTE.cream
+    }
+  }, icon === 'level' && /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 10 10",
+    width: "12",
+    height: "12",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "0",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "2",
+    width: "6",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "4",
+    width: "10",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "6",
+    width: "6",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "8",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  })), icon === 'flame' && /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 10 10",
+    width: "12",
+    height: "12",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "0",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "2",
+    width: "4",
+    height: "2",
+    fill: PALETTE.amber
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "4",
+    width: "6",
+    height: "4",
+    fill: PALETTE.amberDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "8",
+    width: "4",
+    height: "2",
+    fill: PALETTE.amber
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "5",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  })), label);
+}
+const iconBtn = {
+  width: 38,
+  height: 38,
+  borderRadius: 12,
+  background: 'rgba(15,21,53,0.6)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(255,244,224,0.15)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer'
+};
+
+// ─── FOCUS TIMER ─────────────────────────────────────────────────────
+function FocusScreen({
+  onCancel,
+  onComplete,
+  totalMins = 25,
+  building = 'Riverside Café',
+  initialElapsed = 0
+}) {
+  const [elapsed, setElapsed] = React.useState(initialElapsed); // seconds
+  const [paused, setPaused] = React.useState(false);
+  const total = totalMins * 60;
+  const remain = Math.max(0, total - elapsed);
+  const pct = Math.min(1, elapsed / total);
+  React.useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setElapsed(e => Math.min(total, e + (window.DEMO_SPEED || 1) * 0.05)), 50);
+    return () => clearInterval(id);
+  }, [total, paused]);
+  React.useEffect(() => {
+    if (remain === 0) onComplete && onComplete();
+  }, [remain]);
+  const rs = Math.ceil(remain);
+  const mm = String(Math.floor(rs / 60)).padStart(2, '0');
+  const ss = String(rs % 60).padStart(2, '0');
+
+  // Ring math
+  const R = 130;
+  const C = 2 * Math.PI * R;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 200,
+      background: `linear-gradient(to top, ${PALETTE.nightDeep} 0%, transparent 100%)`
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 16,
+      right: 16,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onCancel,
+    style: {
+      ...iconBtn,
+      width: 'auto',
+      whiteSpace: 'nowrap',
+      height: 36,
+      borderRadius: 18,
+      padding: '0 14px',
+      display: 'flex',
+      gap: 6,
+      fontSize: 13,
+      color: PALETTE.cream,
+      fontWeight: 700,
+      fontFamily: 'Nunito'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 10 10",
+    width: "10",
+    height: "10",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "2",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "2",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "6",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "6",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  })), "Give up"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'right'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.5)',
+      fontWeight: 700
+    }
+  }, "Constructing"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800,
+      color: PALETTE.amberLit
+    }
+  }, building))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 170,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 300,
+      height: 300
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: -20,
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${PALETTE.amber}26 0%, transparent 70%)`,
+      animation: 'breathe 5s ease-in-out infinite'
+    }
+  }), /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 300 300",
+    width: "300",
+    height: "300",
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "ringGrad",
+    x1: "0",
+    y1: "0",
+    x2: "1",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "0%",
+    stopColor: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "100%",
+    stopColor: PALETTE.lavender
+  }))), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: R,
+    fill: "none",
+    stroke: "rgba(255,244,224,0.1)",
+    strokeWidth: "6"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: R,
+    fill: "none",
+    stroke: "url(#ringGrad)",
+    strokeWidth: "8",
+    strokeDasharray: C,
+    strokeDashoffset: C * (1 - pct),
+    strokeLinecap: "round",
+    transform: "rotate(-90 150 150)",
+    style: {
+      filter: `drop-shadow(0 0 8px ${PALETTE.amber}80)`,
+      transition: 'stroke-dashoffset 0.6s linear'
+    }
+  }), Array.from({
+    length: 60
+  }).map((_, i) => {
+    const a = i / 60 * Math.PI * 2 - Math.PI / 2;
+    const x1 = 150 + Math.cos(a) * (R - 16);
+    const y1 = 150 + Math.sin(a) * (R - 16);
+    const x2 = 150 + Math.cos(a) * (R - (i % 5 === 0 ? 24 : 20));
+    const y2 = 150 + Math.sin(a) * (R - (i % 5 === 0 ? 24 : 20));
+    return /*#__PURE__*/React.createElement("line", {
+      key: i,
+      x1: x1,
+      y1: y1,
+      x2: x2,
+      y2: y2,
+      stroke: "rgba(255,244,224,0.3)",
+      strokeWidth: i % 5 === 0 ? 1.5 : 0.7
+    });
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'column'
+    }
+  }, /*#__PURE__*/React.createElement(ConstructingBuilding, {
+    pct: pct
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      fontFamily: 'Nunito',
+      fontSize: 56,
+      fontWeight: 800,
+      color: PALETTE.cream,
+      letterSpacing: -1,
+      lineHeight: 1,
+      fontVariantNumeric: 'tabular-nums',
+      textShadow: `0 2px 12px ${PALETTE.night}`
+    }
+  }, mm, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: PALETTE.lavender,
+      opacity: 0.9
+    }
+  }, ":"), ss), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700,
+      marginTop: 2
+    }
+  }, Math.round(pct * 100), "% complete")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 220,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 8
+    }
+  }, [window.BFS && BFS.tag || '📚 Deep work', '⏩ Demo × ' + (window.DEMO_SPEED || 1)].map((t, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      padding: '6px 12px',
+      borderRadius: 999,
+      background: 'rgba(15,21,53,0.55)',
+      border: '1px solid rgba(201,184,255,0.2)',
+      fontSize: 12,
+      fontWeight: 700,
+      color: PALETTE.cream
+    }
+  }, t))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 130,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setPaused(p => !p),
+    "aria-label": paused ? 'Resume' : 'Pause',
+    style: {
+      width: 64,
+      height: 64,
+      borderRadius: '50%',
+      background: PALETTE.cream,
+      color: PALETTE.night,
+      border: 'none',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: '0 8px 24px rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.1)'
+    }
+  }, paused ? /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 8",
+    width: "22",
+    height: "22",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "1",
+    width: "2",
+    height: "6",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "2",
+    width: "1",
+    height: "4",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "5",
+    y: "3",
+    width: "1",
+    height: "2",
+    fill: PALETTE.night
+  })) : /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 8",
+    width: "22",
+    height: "22",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "1",
+    y: "1",
+    width: "2",
+    height: "6",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "5",
+    y: "1",
+    width: "2",
+    height: "6",
+    fill: PALETTE.night
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 78,
+      left: 0,
+      right: 0,
+      textAlign: 'center',
+      fontSize: 11,
+      color: 'rgba(255,244,224,0.45)',
+      letterSpacing: 0.4,
+      fontWeight: 600
+    }
+  }, paused ? 'Paused · tap play to keep building' : 'Leaving the app will stop construction')));
+}
+
+// Building visual that "constructs" upward as pct goes 0→1
+function ConstructingBuilding({
+  pct
+}) {
+  // 5 floors. Each floor reveals at 20% increments.
+  const floors = 5;
+  const visible = pct * floors;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 80,
+      height: 110,
+      marginBottom: -10
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 32 44",
+    width: "80",
+    height: "110",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "40",
+    width: "28",
+    height: "2",
+    fill: PALETTE.groundDark
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "36",
+    width: "20",
+    height: "4",
+    fill: PALETTE.brickDark
+  }), Array.from({
+    length: floors
+  }).map((_, i) => {
+    const yTop = 36 - (i + 1) * 6;
+    const reveal = Math.max(0, Math.min(1, visible - i));
+    if (reveal <= 0) return null;
+    const litProb = [0, 1, 0, 1, 1][i];
+    return /*#__PURE__*/React.createElement("g", {
+      key: i,
+      style: {
+        opacity: reveal
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: yTop,
+      width: "20",
+      height: "6",
+      fill: PALETTE.brick
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: yTop,
+      width: "2",
+      height: "6",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "24",
+      y: yTop,
+      width: "2",
+      height: "6",
+      fill: PALETTE.brickDark
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "10",
+      y: yTop + 2,
+      width: "3",
+      height: "3",
+      fill: litProb ? PALETTE.amberLit : PALETTE.nightSoft
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "14",
+      y: yTop + 2,
+      width: "3",
+      height: "3",
+      fill: PALETTE.nightSoft
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "19",
+      y: yTop + 2,
+      width: "3",
+      height: "3",
+      fill: litProb ? PALETTE.amber : PALETTE.nightSoft
+    }));
+  }), pct < 1 && /*#__PURE__*/React.createElement("g", {
+    opacity: 1 - pct
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "6",
+    width: "1",
+    height: "34",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "27",
+    y: "6",
+    width: "1",
+    height: "34",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "12",
+    width: "24",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.7"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "22",
+    width: "24",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.7"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "32",
+    width: "24",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.7"
+  }), [8, 14, 20, 26].map((x, i) => /*#__PURE__*/React.createElement("g", {
+    key: i
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: x,
+    y: "8",
+    width: "1",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: x + 1,
+    y: "9",
+    width: "1",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: x + 2,
+    y: "10",
+    width: "1",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.6"
+  }))))));
+}
+
+// ─── GOAL COMPLETE ───────────────────────────────────────────────────
+function CompleteScreen({
+  onContinue,
+  onShare,
+  building = 'Riverside Café',
+  kind = 'cafe',
+  desc = 'A cozy spot for the morning crowd. The lights are already on.',
+  level = 7,
+  xp = 240,
+  mins = 25
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: 200,
+      height: 360,
+      background: `radial-gradient(ellipse at 50% 50%, ${PALETTE.amber}33 0%, transparent 60%)`,
+      animation: 'breathe 3.5s ease-in-out infinite',
+      pointerEvents: 'none'
+    }
+  }), /*#__PURE__*/React.createElement(Confetti, null), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 100,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 2,
+      color: PALETTE.lavender,
+      textTransform: 'uppercase',
+      fontWeight: 800
+    }
+  }, "+ New addition"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 28,
+      fontWeight: 800,
+      marginTop: 6,
+      color: PALETTE.cream,
+      lineHeight: 1.1
+    }
+  }, building, /*#__PURE__*/React.createElement("br", null), "unlocked!"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      marginTop: 8,
+      color: 'rgba(255,244,224,0.65)',
+      maxWidth: 280,
+      marginInline: 'auto'
+    }
+  }, desc)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 268,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'flex-end',
+      height: 200,
+      animation: 'pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 24,
+      width: 240,
+      height: 28,
+      borderRadius: '50%',
+      background: `radial-gradient(ellipse, ${PALETTE.amber}55 0%, transparent 70%)`,
+      filter: 'blur(4px)'
+    }
+  }), [{
+    x: 30,
+    y: 20,
+    d: 0
+  }, {
+    x: 220,
+    y: 40,
+    d: 0.5
+  }, {
+    x: 40,
+    y: 110,
+    d: 1.0
+  }, {
+    x: 230,
+    y: 130,
+    d: 0.8
+  }, {
+    x: 130,
+    y: -10,
+    d: 0.3
+  }, {
+    x: 100,
+    y: 160,
+    d: 1.4
+  }].map((s, i) => /*#__PURE__*/React.createElement(Sparkle, _extends({
+    key: i
+  }, s))), /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: kind,
+    size: 150
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 220,
+      left: 28,
+      right: 28,
+      padding: 16,
+      borderRadius: 22,
+      background: 'rgba(15,21,53,0.7)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      border: '1px solid rgba(201,184,255,0.22)',
+      display: 'flex',
+      justifyContent: 'space-around',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Stat, {
+    value: `+${xp}`,
+    label: "XP earned",
+    color: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 1,
+      background: 'rgba(255,244,224,0.12)'
+    }
+  }), /*#__PURE__*/React.createElement(Stat, {
+    value: `${mins}m`,
+    label: "Focused",
+    color: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 1,
+      background: 'rgba(255,244,224,0.12)'
+    }
+  }), /*#__PURE__*/React.createElement(Stat, {
+    value: `Lvl ${level}`,
+    label: "Citizen rank",
+    color: PALETTE.lavender
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 130,
+      left: 28,
+      right: 28,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onContinue,
+    style: {
+      height: 56,
+      borderRadius: 28,
+      border: 'none',
+      cursor: 'pointer',
+      background: PALETTE.cream,
+      color: PALETTE.night,
+      fontFamily: 'Nunito',
+      fontWeight: 800,
+      fontSize: 16,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.4)'
+    }
+  }, "Place in city"), /*#__PURE__*/React.createElement("button", {
+    style: {
+      height: 44,
+      borderRadius: 22,
+      cursor: 'pointer',
+      background: 'transparent',
+      color: PALETTE.cream,
+      border: '1px solid rgba(255,244,224,0.25)',
+      fontFamily: 'Nunito',
+      fontWeight: 700,
+      fontSize: 14
+    }
+  }, "Share with friends"))));
+}
+function Stat({
+  value,
+  label,
+  color
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color,
+      lineHeight: 1
+    }
+  }, value), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      marginTop: 4,
+      color: 'rgba(255,244,224,0.5)',
+      letterSpacing: 1,
+      textTransform: 'uppercase',
+      fontWeight: 700
+    }
+  }, label));
+}
+function Sparkle({
+  x,
+  y,
+  d
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: x,
+      top: y,
+      animation: `sparkle 2s ${d}s ease-in-out infinite`
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 8",
+    width: "14",
+    height: "14",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "0",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "6",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  })));
+}
+function Confetti() {
+  const colors = [PALETTE.amberLit, PALETTE.mint, PALETTE.lavender, PALETTE.cream, PALETTE.amber];
+  const pieces = Array.from({
+    length: 28
+  }).map((_, i) => ({
+    x: i * 53 % 380 + 10,
+    delay: i * 0.17 % 3,
+    color: colors[i % colors.length],
+    size: 4 + i % 3 * 2,
+    drift: i * 13 % 60 - 30
+  }));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      pointerEvents: 'none',
+      overflow: 'hidden'
+    }
+  }, pieces.map((p, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      position: 'absolute',
+      left: p.x,
+      top: -10,
+      width: p.size,
+      height: p.size,
+      background: p.color,
+      animation: `confetti 4s ${p.delay}s linear infinite`,
+      ['--drift']: `${p.drift}px`
+    }
+  })));
+}
+
+// ─── COLLECTION ─────────────────────────────────────────────────────
+function CollectionScreen() {
+  const [cat, setCat] = React.useState('All');
+  const CATS = {
+    house: 'Residential',
+    apartment: 'Residential',
+    cafe: 'Commercial',
+    shop: 'Commercial',
+    park: 'Civic',
+    library: 'Civic',
+    tower: 'Civic',
+    station: 'Civic'
+  };
+  const all = BFS.catalog;
+  const chip = c => {
+    const list = c === 'All' ? all : all.filter(b => CATS[b.kind] === c);
+    return `${c} ${list.filter(b => b.unlocked).length}/${list.length}`;
+  };
+  const _unused = [{
+    kind: 'house',
+    name: 'Cottage',
+    lvl: 1,
+    unlocked: true,
+    xp: 50,
+    lit: true
+  }, {
+    kind: 'cafe',
+    name: 'Riverside Café',
+    lvl: 2,
+    unlocked: true,
+    xp: 120,
+    lit: true
+  }, {
+    kind: 'shop',
+    name: 'Corner Store',
+    lvl: 2,
+    unlocked: true,
+    xp: 180,
+    lit: true
+  }, {
+    kind: 'apartment',
+    name: 'Brick Apartments',
+    lvl: 3,
+    unlocked: true,
+    xp: 240,
+    lit: true
+  }, {
+    kind: 'park',
+    name: 'Linden Park',
+    lvl: 3,
+    unlocked: true,
+    xp: 320,
+    lit: false
+  }, {
+    kind: 'library',
+    name: 'Town Library',
+    lvl: 4,
+    unlocked: true,
+    xp: 480,
+    lit: true
+  }, {
+    kind: 'tower',
+    name: 'Clocktower',
+    lvl: 5,
+    unlocked: false,
+    xp: 720,
+    lit: true
+  }, {
+    kind: 'station',
+    name: 'Old Station',
+    lvl: 5,
+    unlocked: false,
+    xp: 960,
+    lit: true
+  }, {
+    kind: 'apartment',
+    name: 'High-rise',
+    lvl: 6,
+    unlocked: false,
+    xp: 1200,
+    lit: true
+  }];
+  const buildings = cat === 'All' ? all : all.filter(b => CATS[b.kind] === cat);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 16,
+      right: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700
+    }
+  }, "Collection"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 28,
+      fontWeight: 800,
+      marginTop: 2
+    }
+  }, "Your buildings"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      marginTop: 8,
+      flexWrap: 'wrap'
+    }
+  }, ['All', 'Residential', 'Civic', 'Commercial'].map((c, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: () => setCat(c),
+    style: {
+      cursor: 'pointer',
+      padding: '6px 12px',
+      borderRadius: 999,
+      background: c === cat ? PALETTE.amberLit : 'rgba(15,21,53,0.6)',
+      color: c === cat ? PALETTE.night : PALETTE.cream,
+      fontSize: 11,
+      fontWeight: 800,
+      border: c === cat ? 'none' : '1px solid rgba(255,244,224,0.15)'
+    }
+  }, chip(c))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 200,
+      left: 16,
+      right: 16,
+      bottom: 110,
+      overflowY: 'auto',
+      alignContent: 'start',
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 10
+    }
+  }, buildings.map((b, i) => /*#__PURE__*/React.createElement(BuildingTile, _extends({
+    key: i
+  }, b))))));
+}
+function BuildingTile({
+  kind,
+  name,
+  lvl,
+  unlocked,
+  xp,
+  lit
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderRadius: 18,
+      padding: 12,
+      background: 'rgba(15,21,53,0.6)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      border: '1px solid rgba(201,184,255,0.18)',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8,
+      position: 'relative',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 100,
+      borderRadius: 12,
+      background: unlocked ? `linear-gradient(180deg, ${PALETTE.nightMid} 0%, ${PALETTE.night} 100%)` : `linear-gradient(180deg, ${PALETTE.nightDeep} 0%, #050818 100%)`,
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      position: 'relative',
+      overflow: 'hidden',
+      filter: unlocked ? 'none' : 'brightness(0.45) saturate(0.4)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      filter: unlocked ? 'none' : 'brightness(0)'
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: kind,
+    size: 64,
+    lit: lit && unlocked,
+    glow: unlocked && lit
+  })), /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 100 50",
+    width: "100%",
+    height: "50",
+    style: {
+      position: 'absolute',
+      top: 6,
+      left: 0,
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "10",
+    y: "6",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.5"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "40",
+    y: "14",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.7"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "76",
+    y: "4",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "92",
+    y: "20",
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.5"
+  })), !unlocked && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 12 14",
+    width: "32",
+    height: "38",
+    style: {
+      shapeRendering: 'crispEdges',
+      filter: `drop-shadow(0 2px 0 ${PALETTE.nightDeep})`
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "0",
+    width: "6",
+    height: "1",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "1",
+    width: "1",
+    height: "5",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "1",
+    width: "1",
+    height: "5",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "1",
+    width: "1",
+    height: "3",
+    fill: PALETTE.cream,
+    opacity: "0.5"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "6",
+    width: "12",
+    height: "8",
+    fill: PALETTE.lavender
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "5",
+    y: "9",
+    width: "2",
+    height: "3",
+    fill: PALETTE.nightDeep
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'baseline'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 800,
+      color: unlocked ? PALETTE.cream : 'rgba(255,244,224,0.4)'
+    }
+  }, unlocked ? name : '???'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      fontWeight: 700,
+      color: PALETTE.lavender,
+      letterSpacing: 0.6
+    }
+  }, "LV", lvl)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: 'rgba(255,244,224,0.55)',
+      marginTop: 2
+    }
+  }, unlocked ? `${xp} xp earned` : `Reach Lv${lvl} to unlock`)));
+}
+
+// ─── ONBOARDING ─────────────────────────────────────────────────────
+function OnboardingScreen({
+  onStart
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 92,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '6px 14px',
+      borderRadius: 999,
+      background: 'rgba(15,21,53,0.55)',
+      border: '1px solid rgba(201,184,255,0.22)',
+      fontSize: 11,
+      letterSpacing: 2,
+      textTransform: 'uppercase',
+      fontWeight: 800,
+      color: PALETTE.lavender
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 8",
+    width: "10",
+    height: "10",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "0",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "6",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "6",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "3",
+    width: "2",
+    height: "2",
+    fill: PALETTE.cream
+  })), "CityFocus")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 230,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(EmptyPlot, null)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 220,
+      left: 32,
+      right: 32,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      lineHeight: 1.15,
+      color: PALETTE.cream,
+      textWrap: 'pretty'
+    }
+  }, "Every minute", /*#__PURE__*/React.createElement("br", null), "of ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: PALETTE.amberLit
+    }
+  }, "focus"), /*#__PURE__*/React.createElement("br", null), "builds your city."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      marginTop: 14,
+      color: 'rgba(255,244,224,0.62)',
+      maxWidth: 300,
+      marginInline: 'auto',
+      lineHeight: 1.45
+    }
+  }, "Plant a seed of attention. Watch your skyline grow.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 178,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 6
+    }
+  }, [0, 1, 2].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: i === 0 ? 22 : 6,
+      height: 6,
+      borderRadius: 3,
+      background: i === 0 ? PALETTE.amberLit : 'rgba(255,244,224,0.25)',
+      transition: 'all 0.3s'
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 100,
+      left: 28,
+      right: 28
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onStart,
+    style: {
+      width: '100%',
+      height: 56,
+      borderRadius: 28,
+      border: 'none',
+      cursor: 'pointer',
+      background: PALETTE.cream,
+      color: PALETTE.night,
+      fontFamily: 'Nunito',
+      fontWeight: 800,
+      fontSize: 16,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.45)'
+    }
+  }, "Break ground"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      marginTop: 14,
+      fontSize: 13,
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 600
+    }
+  }, "Already have a city? ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: PALETTE.lavender,
+      fontWeight: 800
+    }
+  }, "Sign in")))));
+}
+function EmptyPlot() {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 240,
+      height: 200
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 120 100",
+    width: "240",
+    height: "200",
+    style: {
+      shapeRendering: 'crispEdges',
+      filter: `drop-shadow(0 8px 30px ${PALETTE.amber}30)`
+    }
+  }, /*#__PURE__*/React.createElement("polygon", {
+    points: "60,20 110,45 60,70 10,45",
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "55",
+    y: "34",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "70",
+    y: "42",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "40",
+    y: "46",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "80",
+    y: "50",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "50",
+    y: "54",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "65",
+    y: "58",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: "10,45 60,70 60,82 10,57",
+    fill: PALETTE.groundDark
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: "60,70 110,45 110,57 60,82",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "59",
+    y: "40",
+    width: "2",
+    height: "6",
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "57",
+    y: "38",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "61",
+    y: "38",
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "59",
+    y: "36",
+    width: "2",
+    height: "2",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "78",
+    y: "34",
+    width: "10",
+    height: "6",
+    fill: PALETTE.amberDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "78",
+    y: "34",
+    width: "10",
+    height: "1",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "80",
+    y: "36",
+    width: "6",
+    height: "2",
+    fill: PALETTE.cream
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "82",
+    y: "40",
+    width: "2",
+    height: "6",
+    fill: PALETTE.brickDark
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement(Sparkle, {
+    x: 30,
+    y: 30,
+    d: 0
+  }), /*#__PURE__*/React.createElement(Sparkle, {
+    x: 195,
+    y: 50,
+    d: 0.7
+  }), /*#__PURE__*/React.createElement(Sparkle, {
+    x: 50,
+    y: 140,
+    d: 1.4
+  })));
+}
+Object.assign(window, {
+  HomeScreen,
+  FocusScreen,
+  CompleteScreen,
+  CollectionScreen,
+  OnboardingScreen,
+  TabBar
+});
+</script>
+<script>
+// progress-screen.jsx — City Progress: top-down isometric collected city
+
+// Isometric building drawn from above-3/4 angle.
+// Each building has 3 faces: top, left wall, right wall — pure pixel rects.
+function IsoBuilding({
+  kind,
+  lit = true,
+  scale = 1
+}) {
+  const W = 60 * scale;
+  const recipes = {
+    house: {
+      width: 4,
+      depth: 4,
+      height: 3,
+      wallL: PALETTE.brick,
+      wallR: '#a85c4a',
+      roof: PALETTE.roof,
+      roofTop: '#7e6aa8',
+      windows: 'small'
+    },
+    cafe: {
+      width: 4,
+      depth: 5,
+      height: 3,
+      wallL: PALETTE.cream,
+      wallR: '#d6c9a5',
+      roof: PALETTE.mint,
+      roofTop: PALETTE.mintDeep,
+      windows: 'big'
+    },
+    shop: {
+      width: 4,
+      depth: 4,
+      height: 3,
+      wallL: '#d77a45',
+      wallR: '#a35829',
+      roof: PALETTE.lavender,
+      roofTop: PALETTE.lavenderDeep,
+      windows: 'big'
+    },
+    apartment: {
+      width: 4,
+      depth: 4,
+      height: 6,
+      wallL: '#5fa9a3',
+      wallR: '#3d827d',
+      roof: '#2c5e5a',
+      roofTop: '#1c3e3c',
+      windows: 'grid'
+    },
+    library: {
+      width: 5,
+      depth: 5,
+      height: 4,
+      wallL: '#c8c0a8',
+      wallR: '#9a9070',
+      roof: '#5c4b8a',
+      roofTop: '#3d3160',
+      windows: 'columns'
+    },
+    park: {
+      width: 5,
+      depth: 5,
+      height: 0,
+      wallL: PALETTE.mint,
+      wallR: PALETTE.mintDeep,
+      roof: PALETTE.mint,
+      roofTop: PALETTE.mintDeep,
+      windows: 'park'
+    },
+    tower: {
+      width: 4,
+      depth: 4,
+      height: 9,
+      wallL: '#6b85c5',
+      wallR: '#3e5896',
+      roof: '#2c3f70',
+      roofTop: '#1c2a55',
+      windows: 'grid'
+    }
+  };
+  const r = recipes[kind] || recipes.house;
+  const lit1 = lit ? PALETTE.amberLit : '#2a3470';
+  const lit2 = lit ? PALETTE.amber : '#1f2960';
+
+  // Iso projection: x→ (right+down), y→ (left+down). Tile = 6px wide / 3px tall in source units.
+  const TW = 6,
+    TH = 3,
+    FH = 4; // tile width, tile depth-shift, floor height
+  const w = r.width,
+    d = r.depth,
+    h = r.height;
+  // Compute SVG canvas
+  const totalW = (w + d) * TW + 6;
+  const totalH = (w + d) * TH + h * FH + 8;
+
+  // Anchor: top-back corner
+  const ox = d * TW + 2;
+  const oy = 2;
+
+  // top corners
+  const topBack = [ox, oy];
+  const topRight = [ox + w * TW, oy + w * TH];
+  const topFront = [ox + w * TW - d * TW, oy + w * TH + d * TH];
+  const topLeft = [ox - d * TW, oy + d * TH];
+  // bottom corners (just lower by h*FH)
+  const dropY = h * FH;
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: `0 0 ${totalW} ${totalH}`,
+    width: totalW * scale * 0.9,
+    height: totalH * scale * 0.9,
+    style: {
+      shapeRendering: 'crispEdges',
+      overflow: 'visible',
+      filter: lit && h > 0 ? `drop-shadow(0 2px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 8px ${PALETTE.amber}55)` : 'drop-shadow(0 2px 0 rgba(0,0,0,0.4))'
+    }
+  }, kind === 'park' ? /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("polygon", {
+    points: `${topBack[0]},${topBack[1]} ${topRight[0]},${topRight[1]} ${topFront[0]},${topFront[1]} ${topLeft[0]},${topLeft[1]}`,
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 4,
+    y: oy + 4,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 12,
+    y: oy + 6,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 20,
+    y: oy + 10,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox - 4,
+    y: oy + 10,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 8,
+    y: oy + 14,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  }), /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+    x: ox + 4,
+    y: oy + 8,
+    width: "4",
+    height: "4",
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 5,
+    y: oy + 6,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  })), /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+    x: ox + 16,
+    y: oy + 14,
+    width: "4",
+    height: "4",
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox + 17,
+    y: oy + 12,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  })), /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+    x: ox - 6,
+    y: oy + 14,
+    width: "4",
+    height: "4",
+    fill: PALETTE.mintDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: ox - 5,
+    y: oy + 12,
+    width: "2",
+    height: "2",
+    fill: PALETTE.mint
+  })), /*#__PURE__*/React.createElement("rect", {
+    x: ox - 1,
+    y: oy + 1,
+    width: "2",
+    height: d * TH + w * TH - 2,
+    fill: PALETTE.cream,
+    opacity: "0.4",
+    transform: `skewY(${Math.atan2(TH, TW) * 180 / Math.PI})`
+  })) : /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topRight[0]},${topRight[1]}
+            ${topFront[0]},${topFront[1]}
+            ${topFront[0]},${topFront[1] + dropY}
+            ${topRight[0]},${topRight[1] + dropY}
+          `,
+    fill: r.wallR
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topRight[0]},${topRight[1]}
+            ${topFront[0]},${topFront[1]}
+            ${topFront[0]},${topFront[1] + 2}
+            ${topRight[0]},${topRight[1] + 2}
+          `,
+    fill: "rgba(0,0,0,0.18)"
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topLeft[0]},${topLeft[1]}
+            ${topFront[0]},${topFront[1]}
+            ${topFront[0]},${topFront[1] + dropY}
+            ${topLeft[0]},${topLeft[1] + dropY}
+          `,
+    fill: r.wallL
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topLeft[0]},${topLeft[1]}
+            ${topFront[0]},${topFront[1]}
+            ${topFront[0]},${topFront[1] + 2}
+            ${topLeft[0]},${topLeft[1] + 2}
+          `,
+    fill: "rgba(255,255,255,0.15)"
+  }), h > 0 && Array.from({
+    length: h
+  }).map((_, fl) => {
+    const yTop = topLeft[1] + fl * FH + 1;
+    const yBot = yTop + FH - 2;
+    return Array.from({
+      length: r.width
+    }).map((__, col) => {
+      const colT = col / r.width;
+      // interpolate along left wall
+      const x1 = topLeft[0] + (topFront[0] - topLeft[0]) * (col / r.width) + 1;
+      const y1 = topLeft[1] + (topFront[1] - topLeft[1]) * (col / r.width) + fl * FH + 1;
+      const lit = (col + fl) % 2 === 0;
+      return /*#__PURE__*/React.createElement("rect", {
+        key: `L${fl}-${col}`,
+        x: x1,
+        y: y1 + 1,
+        width: "2",
+        height: "2",
+        fill: lit ? lit1 : '#2a3470'
+      });
+    });
+  }), h > 0 && Array.from({
+    length: h
+  }).map((_, fl) => {
+    return Array.from({
+      length: r.depth
+    }).map((__, col) => {
+      const x1 = topRight[0] + (topFront[0] - topRight[0]) * (col / r.depth) + 1;
+      const y1 = topRight[1] + (topFront[1] - topRight[1]) * (col / r.depth) + fl * FH + 1;
+      const lit = (col + fl) % 2 === 1;
+      return /*#__PURE__*/React.createElement("rect", {
+        key: `R${fl}-${col}`,
+        x: x1,
+        y: y1 + 1,
+        width: "2",
+        height: "2",
+        fill: lit ? lit2 : '#1f2960'
+      });
+    });
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topBack[0]},${topBack[1]}
+            ${topRight[0]},${topRight[1]}
+            ${topFront[0]},${topFront[1]}
+            ${topLeft[0]},${topLeft[1]}
+          `,
+    fill: r.roof
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: `
+            ${topBack[0] + TW * 0.5},${topBack[1] + TH * 0.5}
+            ${topRight[0] - TW * 0.5},${topRight[1] - TH * 0.5}
+            ${topFront[0]},${topFront[1] - TH}
+            ${topLeft[0] + TW * 0.5},${topLeft[1] + TH * 0.5}
+          `,
+    fill: r.roofTop,
+    opacity: "0.5"
+  }), kind === 'house' && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+    x: topBack[0] - 1,
+    y: topBack[1] - 4,
+    width: "3",
+    height: "5",
+    fill: r.wallR
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: topBack[0] - 1,
+    y: topBack[1] - 4,
+    width: "3",
+    height: "1",
+    fill: "rgba(0,0,0,0.3)"
+  })), kind === 'tower' && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+    x: topBack[0] + (topFront[0] - topBack[0]) * 0.5 - 1,
+    y: topBack[1] + (topFront[1] - topBack[1]) * 0.5 - 6,
+    width: "2",
+    height: "6",
+    fill: PALETTE.amberLit
+  })), kind === 'cafe' && /*#__PURE__*/React.createElement("polygon", {
+    points: `
+              ${topLeft[0]},${topLeft[1] + dropY - 4}
+              ${topFront[0]},${topFront[1] + dropY - 4}
+              ${topFront[0] + 2},${topFront[1] + dropY - 1}
+              ${topLeft[0] + 2},${topLeft[1] + dropY - 1}
+            `,
+    fill: PALETTE.mint
+  })));
+}
+
+// Top-down city panel — buildings placed on a 4-col grid with roads between blocks.
+function CityPanorama({
+  buildings
+}) {
+  // Layout: 3 columns × N rows. Roads = gaps between cells.
+  const cols = 3;
+  const cellW = 95;
+  const cellH = 78;
+  const padX = 36;
+  const padY = 20;
+  const rows = Math.ceil(buildings.length / cols);
+  // Make a 2x3 = 6 grid; if fewer buildings, empty plots fill
+  const totalCells = Math.max(buildings.length, rows * cols);
+  const totalW = padX * 2 + cols * cellW;
+  const totalH = padY * 2 + rows * cellH + 30;
+
+  // Build the cells
+  const cells = [];
+  for (let i = 0; i < totalCells; i++) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    cells.push({
+      r,
+      c,
+      b: buildings[i]
+    });
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: totalW,
+      height: totalH,
+      margin: '0 auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 18,
+      background: `linear-gradient(180deg, #1d2a4a 0%, #0f1535 100%)`,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: `0 0 ${totalW} ${totalH}`,
+    width: "100%",
+    height: "100%",
+    style: {
+      position: 'absolute',
+      inset: 0,
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("pattern", {
+    id: "dashH",
+    x: "0",
+    y: "0",
+    width: "10",
+    height: "2",
+    patternUnits: "userSpaceOnUse"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "0",
+    width: "6",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.55"
+  })), /*#__PURE__*/React.createElement("pattern", {
+    id: "dashV",
+    x: "0",
+    y: "0",
+    width: "2",
+    height: "10",
+    patternUnits: "userSpaceOnUse"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "0",
+    width: "1",
+    height: "6",
+    fill: PALETTE.cream,
+    opacity: "0.55"
+  }))), Array.from({
+    length: rows + 1
+  }).map((_, i) => {
+    const y = padY - 14 + i * cellH;
+    return /*#__PURE__*/React.createElement("g", {
+      key: `h${i}`
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: y,
+      width: totalW - 12,
+      height: "14",
+      fill: "#2a335c"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "6",
+      y: y + 6,
+      width: totalW - 12,
+      height: "2",
+      fill: "url(#dashH)"
+    }));
+  }), Array.from({
+    length: cols + 1
+  }).map((_, i) => {
+    const x = padX - 14 + i * cellW;
+    return /*#__PURE__*/React.createElement("g", {
+      key: `v${i}`
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: x,
+      y: "6",
+      width: "14",
+      height: totalH - 12,
+      fill: "#2a335c"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: x + 6,
+      y: "6",
+      width: "2",
+      height: totalH - 12,
+      fill: "url(#dashV)"
+    }));
+  }), [[20, 12], [totalW - 30, 22], [60, 30], [totalW - 70, 50]].map(([x, y], i) => /*#__PURE__*/React.createElement("rect", {
+    key: `s${i}`,
+    x: x,
+    y: y,
+    width: "1",
+    height: "1",
+    fill: PALETTE.cream,
+    opacity: "0.5"
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 6,
+      right: 6,
+      top: padY - 14 + cellH - 14,
+      height: 14,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(PixelCar, {
+    x: -30,
+    y: 2,
+    color: PALETTE.amber,
+    delay: 0,
+    dir: 1,
+    distance: totalW + 60
+  }), /*#__PURE__*/React.createElement(PixelCar, {
+    x: -30,
+    y: 2,
+    color: PALETTE.lavender,
+    delay: 5.5,
+    dir: 1,
+    distance: totalW + 60
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: 6,
+      right: 6,
+      top: padY - 14 + 2 * cellH - 14,
+      height: 14,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(PixelCar, {
+    x: totalW + 30,
+    y: 2,
+    color: PALETTE.mint,
+    delay: 2,
+    dir: -1,
+    distance: totalW + 60
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      left: padX,
+      top: padY,
+      width: cols * cellW,
+      height: rows * cellH
+    }
+  }, cells.map((cell, i) => {
+    const left = cell.c * cellW;
+    const top = cell.r * cellH;
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        position: 'absolute',
+        left,
+        top,
+        width: cellW - 14,
+        height: cellH - 14,
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        paddingBottom: 4
+      }
+    }, cell.b ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center'
+      }
+    }, /*#__PURE__*/React.createElement(IsoBuilding, {
+      kind: cell.b.kind,
+      lit: cell.b.lit,
+      scale: 1
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        bottom: -10,
+        fontSize: 8,
+        letterSpacing: 0.4,
+        fontWeight: 800,
+        color: PALETTE.cream,
+        background: 'rgba(15,21,53,0.85)',
+        padding: '2px 5px',
+        borderRadius: 4,
+        border: '1px solid rgba(201,184,255,0.3)',
+        whiteSpace: 'nowrap'
+      }
+    }, cell.b.name)) :
+    /*#__PURE__*/
+    // empty plot
+    React.createElement(EmptyLot, null));
+  })));
+}
+function EmptyLot() {
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 60 30",
+    width: "60",
+    height: "30",
+    style: {
+      shapeRendering: 'crispEdges',
+      opacity: 0.7
+    }
+  }, /*#__PURE__*/React.createElement("polygon", {
+    points: "30,4 56,17 30,30 4,17",
+    fill: "#3a4870"
+  }), [[8, 16], [14, 13], [20, 10], [26, 7], [34, 7], [40, 10], [46, 13], [52, 16]].map(([x, y], i) => /*#__PURE__*/React.createElement("rect", {
+    key: i,
+    x: x,
+    y: y,
+    width: "2",
+    height: "1",
+    fill: PALETTE.amberLit,
+    opacity: "0.6"
+  })), /*#__PURE__*/React.createElement("rect", {
+    x: "26",
+    y: "14",
+    width: "8",
+    height: "5",
+    fill: PALETTE.amberDeep
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "26",
+    y: "14",
+    width: "8",
+    height: "1",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "29",
+    y: "19",
+    width: "2",
+    height: "3",
+    fill: PALETTE.brickDark
+  }));
+}
+function ProgressScreen() {
+  const built = BFS.catalog.filter(b => b.unlocked);
+  const stats = {
+    buildings: built.length,
+    totalBuildings: BFS.catalog.length,
+    focusHours: Math.floor(BFS.focusMins / 60),
+    focusMins: BFS.focusMins % 60,
+    longestStreak: Math.max(12, BFS.streak),
+    cityLevel: BFS.level,
+    xpToNext: BFS.xp,
+    xpForNext: 600,
+    plantedDate: 'Mar 12'
+  };
+  const collected = built.map(b => ({
+    kind: b.kind,
+    name: b.short || b.name,
+    lit: b.lit !== false
+  }));
+  const _unused = [{
+    kind: 'house',
+    name: 'Cottage',
+    lit: true
+  }, {
+    kind: 'park',
+    name: 'Linden Park',
+    lit: false
+  }, {
+    kind: 'cafe',
+    name: 'Riverside Café',
+    lit: true
+  }, {
+    kind: 'shop',
+    name: 'Corner Store',
+    lit: true
+  }, {
+    kind: 'apartment',
+    name: 'Brick Apts',
+    lit: true
+  }, {
+    kind: 'library',
+    name: 'Town Library',
+    lit: true
+  }];
+  const xpPct = stats.xpToNext / stats.xpForNext * 100;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 16,
+      right: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700
+    }
+  }, "Your city, from above"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-end'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 28,
+      fontWeight: 800,
+      marginTop: 2
+    }
+  }, "Riverside"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700,
+      marginBottom: 4
+    }
+  }, "since ", stats.plantedDate))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 130,
+      left: 14,
+      right: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderRadius: 20,
+      overflow: 'hidden',
+      border: '1px solid rgba(201,184,255,0.18)',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
+      background: '#0f1535'
+    }
+  }, /*#__PURE__*/React.createElement(CityPanorama, {
+    buildings: collected
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 10,
+      left: 10,
+      padding: '5px 10px',
+      borderRadius: 999,
+      background: 'rgba(15,21,53,0.85)',
+      border: '1px solid rgba(255,244,224,0.18)',
+      fontSize: 11,
+      fontWeight: 800,
+      color: PALETTE.cream,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 8 8",
+    width: "10",
+    height: "10",
+    style: {
+      shapeRendering: 'crispEdges'
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "0",
+    width: "4",
+    height: "8",
+    fill: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "2",
+    width: "2",
+    height: "2",
+    fill: PALETTE.night
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3",
+    y: "5",
+    width: "2",
+    height: "2",
+    fill: PALETTE.night
+  })), stats.buildings, "/", stats.totalBuildings, " buildings"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 10,
+      right: 10,
+      padding: '5px 10px',
+      borderRadius: 999,
+      background: 'rgba(15,21,53,0.85)',
+      border: '1px solid rgba(255,244,224,0.18)',
+      fontSize: 10,
+      fontWeight: 700,
+      color: 'rgba(255,244,224,0.7)',
+      letterSpacing: 0.6
+    }
+  }, "LV ", stats.cityLevel)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 472,
+      left: 16,
+      right: 16,
+      padding: 12,
+      borderRadius: 18,
+      background: `linear-gradient(135deg, rgba(255,180,84,0.18) 0%, rgba(201,184,255,0.16) 100%)`,
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      border: '1px solid rgba(255,244,224,0.18)',
+      display: 'flex',
+      gap: 10,
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      flexShrink: 0,
+      background: `radial-gradient(circle at 35% 30%, ${PALETTE.amberLit}, ${PALETTE.amberDeep})`,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: PALETTE.night,
+      fontWeight: 900,
+      boxShadow: `0 4px 12px ${PALETTE.amber}55, inset 0 -2px 0 rgba(0,0,0,0.18), inset 0 2px 0 rgba(255,255,255,0.4)`,
+      border: `2px solid ${PALETTE.cream}`
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 7,
+      letterSpacing: 0.8,
+      marginTop: 3
+    }
+  }, "LV"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 17,
+      lineHeight: 1,
+      marginTop: -1
+    }
+  }, stats.cityLevel)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 800
+    }
+  }, "Mayor of Riverside"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: 'rgba(255,244,224,0.65)',
+      marginTop: 1
+    }
+  }, stats.xpForNext - stats.xpToNext, " xp to ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: PALETTE.amberLit
+    }
+  }, "Lv ", stats.cityLevel + 1)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 5,
+      marginTop: 6,
+      borderRadius: 3,
+      background: 'rgba(255,244,224,0.12)',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${xpPct}%`,
+      height: '100%',
+      background: `linear-gradient(90deg, ${PALETTE.amberDeep}, ${PALETTE.amberLit})`,
+      boxShadow: `0 0 8px ${PALETTE.amber}80`
+    }
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 552,
+      left: 16,
+      right: 16,
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(StatTile, {
+    value: `${stats.focusHours}h`,
+    sub: `${stats.focusMins}m`,
+    label: "Focused",
+    accent: PALETTE.mint
+  }), /*#__PURE__*/React.createElement(StatTile, {
+    value: stats.longestStreak,
+    label: "Best streak",
+    accent: PALETTE.amberLit
+  }), /*#__PURE__*/React.createElement(StatTile, {
+    value: `${stats.buildings}`,
+    sub: `/${stats.totalBuildings}`,
+    label: "Built",
+    accent: PALETTE.lavender
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 638,
+      left: 16,
+      right: 16,
+      bottom: 110,
+      padding: '10px 12px',
+      borderRadius: 18,
+      background: 'rgba(15,21,53,0.55)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      border: '1px solid rgba(201,184,255,0.18)',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+      color: PALETTE.lavender,
+      fontWeight: 800
+    }
+  }, "Recent additions"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: 'rgba(255,244,224,0.5)',
+      fontWeight: 700
+    }
+  }, "view all \u2192")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      overflowX: 'auto'
+    }
+  }, [...BFS.recent, {
+    name: 'Library',
+    kind: 'library',
+    day: 'Day 22'
+  }, {
+    name: 'Apts',
+    kind: 'apartment',
+    day: 'Day 15'
+  }, {
+    name: 'Store',
+    kind: 'shop',
+    day: 'Day 11'
+  }, {
+    name: 'Café',
+    kind: 'cafe',
+    day: 'Day 7'
+  }].slice(0, 4).map((b, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      flexShrink: 0,
+      width: 78,
+      padding: '8px 6px 6px',
+      borderRadius: 12,
+      background: 'rgba(15,21,53,0.7)',
+      border: '1px solid rgba(255,244,224,0.1)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 36,
+      display: 'flex',
+      alignItems: 'flex-end'
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: b.kind,
+    size: 36
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 800,
+      color: PALETTE.cream,
+      marginTop: 3
+    }
+  }, b.name), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 8,
+      color: 'rgba(255,244,224,0.5)',
+      fontWeight: 700,
+      letterSpacing: 0.4
+    }
+  }, b.day)))))));
+}
+function StatTile({
+  value,
+  sub,
+  label,
+  accent
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '10px 8px',
+      borderRadius: 16,
+      background: 'rgba(15,21,53,0.6)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      border: '1px solid rgba(201,184,255,0.18)',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      fontWeight: 800,
+      color: accent,
+      lineHeight: 1,
+      fontVariantNumeric: 'tabular-nums'
+    }
+  }, value, sub && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700
+    }
+  }, sub)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      marginTop: 5,
+      color: 'rgba(255,244,224,0.55)',
+      letterSpacing: 1,
+      textTransform: 'uppercase',
+      fontWeight: 700
+    }
+  }, label));
+}
+Object.assign(window, {
+  ProgressScreen,
+  IsoBuilding,
+  CityPanorama
+});
+</script>
+<script>
+function nextBuilding() {
+  return BFS.catalog.find(b => !b.unlocked) || null;
+}
+function Toast() {
+  useBFS();
+  const t = BFS.toast;
+  React.useEffect(() => {
+    if (!t) return;
+    const id = setTimeout(() => bfsSet({
+      toast: null
+    }), 2600);
+    return () => clearTimeout(id);
+  }, [t && t.id]);
+  if (!t) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    key: t.id,
+    style: {
+      position: 'absolute',
+      top: 58,
+      left: 18,
+      right: 18,
+      zIndex: 90,
+      padding: '12px 16px',
+      borderRadius: 16,
+      background: 'rgba(15,21,53,0.95)',
+      border: '1px solid rgba(255,197,107,0.45)',
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif',
+      fontWeight: 800,
+      fontSize: 13,
+      textAlign: 'center',
+      boxShadow: '0 12px 30px rgba(0,0,0,0.5)',
+      animation: 'bfIn .35s ease-out'
+    }
+  }, t.msg);
+}
+function Sheet({
+  children,
+  onClose
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: onClose,
+    style: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: 60,
+      background: 'rgba(5,8,24,0.55)',
+      display: 'flex',
+      alignItems: 'flex-end',
+      animation: 'bfFade .25s'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    style: {
+      width: '100%',
+      padding: '22px 20px 40px',
+      borderRadius: '28px 28px 0 0',
+      background: PALETTE.nightMid || '#1b2150',
+      border: '1px solid rgba(201,184,255,0.2)',
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif',
+      animation: 'bfUp .35s cubic-bezier(.2,.8,.2,1)'
+    }
+  }, children));
+}
+const pill = on => ({
+  flex: 1,
+  padding: '12px 0',
+  borderRadius: 14,
+  border: on ? 'none' : '1px solid rgba(255,244,224,0.18)',
+  background: on ? PALETTE.amberLit : 'rgba(15,21,53,0.6)',
+  color: on ? PALETTE.night : PALETTE.cream,
+  fontWeight: 900,
+  fontSize: 15,
+  cursor: 'pointer',
+  fontFamily: 'Nunito, sans-serif'
+});
+const bigBtn = {
+  width: '100%',
+  marginTop: 18,
+  padding: '15px 0',
+  borderRadius: 18,
+  border: 'none',
+  background: PALETTE.cream,
+  color: PALETTE.night,
+  fontWeight: 900,
+  fontSize: 16,
+  cursor: 'pointer',
+  fontFamily: 'Nunito, sans-serif',
+  boxShadow: '0 8px 24px rgba(0,0,0,.35)'
+};
+function PlanSheet({
+  onStart,
+  onClose
+}) {
+  useBFS();
+  const nb = nextBuilding();
+  return /*#__PURE__*/React.createElement(Sheet, {
+    onClose: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: PALETTE.lavender,
+      fontWeight: 800
+    }
+  }, "Plan your session"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 14,
+      alignItems: 'center',
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 70,
+      height: 70,
+      borderRadius: 16,
+      background: 'rgba(5,8,24,.5)',
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(PixelBuilding, {
+    kind: nb ? nb.kind : 'house',
+    size: 56
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: 'rgba(255,244,224,.6)',
+      fontWeight: 700
+    }
+  }, nb ? 'You will build' : 'All buildings unlocked'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      fontWeight: 900
+    }
+  }, nb ? nb.name : 'Upgrade your city'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: PALETTE.amberLit,
+      fontWeight: 800
+    }
+  }, "+", Math.round(BFS.mins * 9.6), " XP"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 800,
+      marginTop: 18,
+      color: 'rgba(255,244,224,.7)'
+    }
+  }, "Focus length"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 8
+    }
+  }, [15, 25, 50].map(m => /*#__PURE__*/React.createElement("button", {
+    key: m,
+    style: pill(BFS.mins === m),
+    onClick: () => bfsSet({
+      mins: m
+    })
+  }, m, " min"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 800,
+      marginTop: 14,
+      color: 'rgba(255,244,224,.7)'
+    }
+  }, "Focus on"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 8
+    }
+  }, ['📚 Deep work', '✏️ Study', '🎨 Create'].map(t => /*#__PURE__*/React.createElement("button", {
+    key: t,
+    style: {
+      ...pill(BFS.tag === t),
+      fontSize: 13
+    },
+    onClick: () => bfsSet({
+      tag: t
+    })
+  }, t))), /*#__PURE__*/React.createElement("button", {
+    style: bigBtn,
+    onClick: onStart
+  }, "Start building"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      fontSize: 11,
+      marginTop: 10,
+      color: 'rgba(255,244,224,.5)',
+      fontWeight: 700
+    }
+  }, "Demo: time runs ", window.DEMO_SPEED, "\xD7 faster"));
+}
+function ProfileScreen() {
+  useBFS();
+  const built = BFS.catalog.filter(b => b.unlocked).length;
+  const row = (label, detail, onClick) => /*#__PURE__*/React.createElement("div", {
+    onClick: onClick,
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '14px 16px',
+      borderTop: '1px solid rgba(255,244,224,.08)',
+      cursor: onClick ? 'pointer' : 'default',
+      fontWeight: 800,
+      fontSize: 14
+    }
+  }, /*#__PURE__*/React.createElement("span", null, label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: PALETTE.amberLit
+    }
+  }, detail, " ", onClick ? '›' : ''));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      color: PALETTE.cream,
+      fontFamily: 'Nunito, sans-serif'
+    }
+  }, /*#__PURE__*/React.createElement(NightSky, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 16,
+      right: 16,
+      bottom: 110,
+      overflowY: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+      color: 'rgba(255,244,224,0.55)',
+      fontWeight: 700
+    }
+  }, "Profile"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 64,
+      height: 64,
+      borderRadius: 18,
+      background: PALETTE.amberLit,
+      color: PALETTE.night,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontWeight: 900,
+      fontSize: 24
+    }
+  }, "AK"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 900
+    }
+  }, "Mayor Arda"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: 'rgba(255,244,224,.6)',
+      fontWeight: 700
+    }
+  }, "Riverside \xB7 Lvl ", BFS.level))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 8,
+      marginTop: 18
+    }
+  }, [[built + '/9', 'Built'], [BFS.streak + 'd', 'Streak'], [Math.floor(BFS.focusMins / 60) + 'h', 'Focused']].map(([v, l]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      padding: '14px 10px',
+      borderRadius: 16,
+      background: 'rgba(15,21,53,.6)',
+      border: '1px solid rgba(201,184,255,.18)',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 900
+    }
+  }, v), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: 'rgba(255,244,224,.6)',
+      fontWeight: 800
+    }
+  }, l)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 18,
+      borderRadius: 18,
+      background: 'rgba(15,21,53,.6)',
+      border: '1px solid rgba(201,184,255,.18)',
+      overflow: 'hidden'
+    }
+  }, row('Daily goal', BFS.goal + ' min', () => {
+    const o = [60, 120, 180];
+    bfsSet({
+      goal: o[(o.indexOf(BFS.goal) + 1) % 3]
+    });
+  }), row('Demo timer speed', '× ' + window.DEMO_SPEED, () => {
+    const o = [60, 240, 600];
+    window.DEMO_SPEED = o[(o.indexOf(window.DEMO_SPEED) + 1) % 3];
+    bfsToast(`A 25 min session now takes about ${Math.round(1500 / window.DEMO_SPEED)} s`);
+  }), row('Invite a friend', '', () => bfsToast('Invite link copied: buildify.app/riverside'))))));
+}
+function Flow() {
+  useBFS();
+  const q = new URLSearchParams(location.search);
+  if (!window.DEMO_SPEED) window.DEMO_SPEED = Number(q.get('speed')) || 240;
+  const [screen, setScreen] = React.useState(q.get('start') || 'onboarding');
+  const [sheet, setSheet] = React.useState(null);
+  const [job, setJob] = React.useState(() => ({
+    b: nextBuilding(),
+    mins: 25,
+    xp: 240
+  }));
+  React.useEffect(() => {
+    const fit = () => {
+      const s = Math.min(innerWidth / 402, innerHeight / 874, 1.25);
+      document.documentElement.style.setProperty('--s', s);
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, []);
+  const start = () => {
+    const nb = nextBuilding();
+    setJob({
+      b: nb,
+      mins: BFS.mins,
+      xp: Math.round(BFS.mins * 9.6)
+    });
+    setSheet(null);
+    setScreen('focus');
+  };
+  const complete = () => setScreen('complete');
+  const place = () => {
+    const b = job.b;
+    let {
+      xp,
+      level
+    } = BFS;
+    xp += job.xp;
+    let up = false;
+    while (xp >= 600) {
+      xp -= 600;
+      level++;
+      up = true;
+    }
+    const today = BFS.todayMins + job.mins,
+      streak = BFS.todayMins < BFS.goal && today >= BFS.goal ? BFS.streak + 1 : BFS.streak;
+    const catalog = BFS.catalog.map(c => c === b ? {
+      ...c,
+      unlocked: true
+    } : c);
+    const recent = b ? [{
+      name: (b.short || b.name).split(' ')[0],
+      kind: b.kind,
+      day: 'Today'
+    }, ...BFS.recent] : BFS.recent;
+    bfsSet({
+      catalog,
+      xp,
+      level,
+      todayMins: today,
+      streak,
+      focusMins: BFS.focusMins + job.mins,
+      recent
+    });
+    bfsToast(up ? `Level up! Riverside is now level ${level}` : b ? `${b.name} placed in Riverside` : 'Your city grew a little brighter');
+    setScreen('progress');
+  };
+  const giveUp = () => {
+    setSheet(null);
+    setScreen('home');
+    bfsToast('Construction stopped. The site was cleared.');
+  };
+  const b = job && job.b;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fit"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "dev"
+  }, /*#__PURE__*/React.createElement(IOSDevice, {
+    dark: true
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, screen === 'onboarding' && /*#__PURE__*/React.createElement(OnboardingScreen, {
+    onStart: () => setScreen('home')
+  }), screen === 'home' && /*#__PURE__*/React.createElement(HomeScreen, {
+    level: BFS.level,
+    streak: BFS.streak,
+    todayMins: BFS.todayMins,
+    goalMins: BFS.goal,
+    onStartFocus: () => setSheet('plan')
+  }), screen === 'focus' && /*#__PURE__*/React.createElement(FocusScreen, {
+    key: job && job.mins + (b ? b.name : ''),
+    totalMins: job.mins,
+    building: b ? b.name : 'City upgrade',
+    initialElapsed: 0,
+    onCancel: () => setSheet('quit'),
+    onComplete: complete
+  }), screen === 'complete' && /*#__PURE__*/React.createElement(CompleteScreen, {
+    building: b ? b.name : 'City upgrade',
+    kind: b ? b.kind : 'tower',
+    desc: b ? b.desc : 'Every building gets a little brighter.',
+    level: BFS.level,
+    xp: job.xp,
+    mins: job.mins,
+    onContinue: place
+  }), screen === 'collection' && /*#__PURE__*/React.createElement(CollectionScreen, null), screen === 'progress' && /*#__PURE__*/React.createElement(ProgressScreen, null), screen === 'profile' && /*#__PURE__*/React.createElement(ProfileScreen, null), ['home', 'collection', 'progress', 'profile'].includes(screen) && /*#__PURE__*/React.createElement(TabBar, {
+    active: screen,
+    onChange: id => setScreen(id)
+  }), sheet === 'plan' && /*#__PURE__*/React.createElement(PlanSheet, {
+    onStart: start,
+    onClose: () => setSheet(null)
+  }), sheet === 'quit' && /*#__PURE__*/React.createElement(Sheet, {
+    onClose: () => setSheet(null)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      fontWeight: 900
+    }
+  }, "Stop construction?"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: 'rgba(255,244,224,.7)',
+      marginTop: 6,
+      fontWeight: 700
+    }
+  }, "If you give up now, ", b ? b.name : 'this building', " won't be finished and the site will be cleared."), /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...bigBtn,
+      background: '#ff8a6b'
+    },
+    onClick: giveUp
+  }, "Give up"), /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...bigBtn,
+      marginTop: 10,
+      background: 'transparent',
+      color: PALETTE.cream,
+      border: '1px solid rgba(255,244,224,.25)',
+      boxShadow: 'none'
+    },
+    onClick: () => setSheet(null)
+  }, "Keep building")), /*#__PURE__*/React.createElement(Toast, null)))));
+}
+{
+  const st = document.createElement('style');
+  st.textContent = '@keyframes bfIn{from{opacity:0;transform:translateY(-10px)}}@keyframes bfFade{from{opacity:0}}@keyframes bfUp{from{transform:translateY(100%)}}';
+  document.head.appendChild(st);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(Flow, null));
+</script>
+</body></html>

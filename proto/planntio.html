@@ -1,0 +1,5523 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planntio prototype</title>
+<meta name="claude:search" content="A working phone prototype of a focus app where each focus session forms a planet. Pick a planet and mission, start a timed session, watch milestones appear, and finish or quit early to see the planet collapse into a black hole.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body, #root { margin: 0; padding: 0; height: 100%; background: #04060f; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: #e8ebff; }
+  * { box-sizing: border-box; }
+
+  @keyframes stellarTwinkle {
+    0%, 100% { opacity: 0.25; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+  @keyframes stellarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes stellarPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+  @keyframes stellarDrift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-20px); }
+  }
+
+  /* hide scrollbars on phone screens */
+  .design-canvas *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .design-canvas * { scrollbar-width: none; }
+</style>
+<style>html,body,#root{height:100%;overflow:hidden}.fit{height:100%;position:relative}.dev{position:absolute;left:50%;top:50%;width:402px;height:874px;transform:translate(-50%,-50%) scale(var(--s,1))}</style>
+<script>try{if(top!==self)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script><style>.emb,.emb body,.emb #root{background:transparent!important}</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports: IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({
+  dark = false,
+  time = '9:41'
+}) {
+  const c = dark ? '#fff' : '#000';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 154,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '21px 24px 19px',
+      boxSizing: 'border-box',
+      position: 'relative',
+      zIndex: 20,
+      width: '100%'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 22,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingTop: 1.5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: '-apple-system, "SF Pro", system-ui',
+      fontWeight: 590,
+      fontSize: 17,
+      lineHeight: '22px',
+      color: c
+    }
+  }, time)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 22,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 7,
+      paddingTop: 1,
+      paddingRight: 1
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "19",
+    height: "12",
+    viewBox: "0 0 19 12"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0",
+    y: "7.5",
+    width: "3.2",
+    height: "4.5",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4.8",
+    y: "5",
+    width: "3.2",
+    height: "7",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "9.6",
+    y: "2.5",
+    width: "3.2",
+    height: "9.5",
+    rx: "0.7",
+    fill: c
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "14.4",
+    y: "0",
+    width: "3.2",
+    height: "12",
+    rx: "0.7",
+    fill: c
+  })), /*#__PURE__*/React.createElement("svg", {
+    width: "17",
+    height: "12",
+    viewBox: "0 0 17 12"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z",
+    fill: c
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z",
+    fill: c
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "8.5",
+    cy: "10.5",
+    r: "1.5",
+    fill: c
+  })), /*#__PURE__*/React.createElement("svg", {
+    width: "27",
+    height: "13",
+    viewBox: "0 0 27 13"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "0.5",
+    y: "0.5",
+    width: "23",
+    height: "12",
+    rx: "3.5",
+    stroke: c,
+    strokeOpacity: "0.35",
+    fill: "none"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "2",
+    y: "2",
+    width: "20",
+    height: "9",
+    rx: "2",
+    fill: c
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z",
+    fill: c,
+    fillOpacity: "0.4"
+  }))));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({
+  children,
+  dark = false,
+  style = {}
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 44,
+      minWidth: 44,
+      borderRadius: 9999,
+      position: 'relative',
+      overflow: 'hidden',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: dark ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)' : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 9999,
+      backdropFilter: 'blur(12px) saturate(180%)',
+      WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+      background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 9999,
+      boxShadow: dark ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)' : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+      border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      zIndex: 1,
+      display: 'flex',
+      alignItems: 'center',
+      padding: '0 4px'
+    }
+  }, children));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({
+  title = 'Title',
+  dark = false,
+  trailingIcon = true
+}) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = content => /*#__PURE__*/React.createElement(IOSGlassPill, {
+    dark: dark
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 36,
+      height: 36,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, content));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
+      paddingTop: 62,
+      paddingBottom: 10,
+      position: 'relative',
+      zIndex: 5
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 16px'
+    }
+  }, pillIcon(/*#__PURE__*/React.createElement("svg", {
+    width: "12",
+    height: "20",
+    viewBox: "0 0 12 20",
+    fill: "none",
+    style: {
+      marginLeft: -1
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M10 2L2 10l8 8",
+    stroke: muted,
+    strokeWidth: "2.5",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }))), trailingIcon && pillIcon(/*#__PURE__*/React.createElement("svg", {
+    width: "22",
+    height: "6",
+    viewBox: "0 0 22 6"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "3",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "11",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "19",
+    cy: "3",
+    r: "2.5",
+    fill: muted
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 34,
+      fontWeight: 700,
+      lineHeight: '41px',
+      color: text,
+      letterSpacing: 0.4
+    }
+  }, title));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({
+  title,
+  detail,
+  icon,
+  chevron = true,
+  isLast = false,
+  dark = false
+}) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      minHeight: 52,
+      padding: '0 16px',
+      position: 'relative',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 17,
+      letterSpacing: -0.43
+    }
+  }, icon && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: 7,
+      background: icon,
+      marginRight: 12,
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      color: text
+    }
+  }, title), detail && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: sec,
+      marginRight: 6
+    }
+  }, detail), chevron && /*#__PURE__*/React.createElement("svg", {
+    width: "8",
+    height: "14",
+    viewBox: "0 0 8 14",
+    style: {
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M1 1l6 6-6 6",
+    stroke: ter,
+    strokeWidth: "2",
+    fill: "none",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  })), !isLast && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      right: 0,
+      left: icon ? 58 : 16,
+      height: 0.5,
+      background: sep
+    }
+  }));
+}
+function IOSList({
+  header,
+  children,
+  dark = false
+}) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return /*#__PURE__*/React.createElement("div", null, header && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 13,
+      color: hc,
+      textTransform: 'uppercase',
+      padding: '8px 36px 6px',
+      letterSpacing: -0.08
+    }
+  }, header), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: bg,
+      borderRadius: 26,
+      margin: '0 16px',
+      overflow: 'hidden'
+    }
+  }, children));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children,
+  width = 402,
+  height = 874,
+  dark = false,
+  title,
+  keyboard = false
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      width,
+      height,
+      borderRadius: 48,
+      overflow: 'hidden',
+      position: 'relative',
+      background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 11,
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: 126,
+      height: 37,
+      borderRadius: 24,
+      background: '#000',
+      zIndex: 50
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10
+    }
+  }, /*#__PURE__*/React.createElement(IOSStatusBar, {
+    dark: dark
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column'
+    }
+  }, title !== undefined && /*#__PURE__*/React.createElement(IOSNavBar, {
+    title: title,
+    dark: dark
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      overflow: 'auto'
+    }
+  }, children), keyboard && /*#__PURE__*/React.createElement(IOSKeyboard, {
+    dark: dark
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      zIndex: 60,
+      height: 34,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'flex-end',
+      paddingBottom: 8,
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 139,
+      height: 5,
+      borderRadius: 100,
+      background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)'
+    }
+  })));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({
+  dark = false
+}) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: /*#__PURE__*/React.createElement("svg", {
+      width: "19",
+      height: "17",
+      viewBox: "0 0 19 17"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z",
+      fill: glyph
+    })),
+    del: /*#__PURE__*/React.createElement("svg", {
+      width: "23",
+      height: "17",
+      viewBox: "0 0 23 17"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z",
+      fill: "none",
+      stroke: glyph,
+      strokeWidth: "1.6",
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M10 5l7 7M17 5l-7 7",
+      stroke: glyph,
+      strokeWidth: "1.6",
+      strokeLinecap: "round"
+    })),
+    ret: /*#__PURE__*/React.createElement("svg", {
+      width: "20",
+      height: "14",
+      viewBox: "0 0 20 14"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M18 1v6H4m0 0l4-4M4 7l4 4",
+      fill: "none",
+      stroke: "#fff",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))
+  };
+  const key = (content, {
+    w,
+    flex,
+    ret,
+    fs = 25,
+    k
+  } = {}) => /*#__PURE__*/React.createElement("div", {
+    key: k,
+    style: {
+      height: 42,
+      borderRadius: 8.5,
+      flex: flex ? 1 : undefined,
+      width: w,
+      minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs,
+      fontWeight: 458,
+      color: ret ? '#fff' : glyph
+    }
+  }, content);
+  const row = (keys, pad = 0) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6.5,
+      justifyContent: 'center',
+      padding: `0 ${pad}px`
+    }
+  }, keys.map(l => key(l, {
+    flex: true,
+    k: l
+  })));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      zIndex: 15,
+      borderRadius: 27,
+      overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      boxShadow: dark ? '0 -2px 20px rgba(0,0,0,0.09)' : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 27,
+      backdropFilter: 'blur(12px) saturate(180%)',
+      WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+      background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: 27,
+      boxShadow: dark ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)' : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+      border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      pointerEvents: 'none'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 20,
+      alignItems: 'center',
+      padding: '8px 22px 13px',
+      width: '100%',
+      boxSizing: 'border-box',
+      position: 'relative'
+    }
+  }, ['"The"', 'the', 'to'].map((w, i) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 1,
+      height: 25,
+      background: '#ccc',
+      opacity: 0.3
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      textAlign: 'center',
+      fontFamily: '-apple-system, system-ui',
+      fontSize: 17,
+      color: sugg,
+      letterSpacing: -0.43,
+      lineHeight: '22px'
+    }
+  }, w)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 13,
+      padding: '0 6.5px',
+      width: '100%',
+      boxSizing: 'border-box',
+      position: 'relative'
+    }
+  }, row(['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p']), row(['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], 20), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 14.25,
+      alignItems: 'center'
+    }
+  }, key(icons.shift, {
+    w: 45,
+    k: 'shift'
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6.5,
+      flex: 1
+    }
+  }, ['z', 'x', 'c', 'v', 'b', 'n', 'm'].map(l => key(l, {
+    flex: true,
+    k: l
+  }))), key(icons.del, {
+    w: 45,
+    k: 'del'
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      alignItems: 'center'
+    }
+  }, key('ABC', {
+    w: 92.25,
+    fs: 18,
+    k: 'abc'
+  }), key('', {
+    flex: true,
+    k: 'space'
+  }), key(icons.ret, {
+    w: 92.25,
+    ret: true,
+    k: 'ret'
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 56,
+      width: '100%',
+      position: 'relative'
+    }
+  }));
+}
+Object.assign(window, {
+  IOSDevice,
+  IOSStatusBar,
+  IOSNavBar,
+  IOSGlassPill,
+  IOSList,
+  IOSListRow,
+  IOSKeyboard
+});
+</script>
+<script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+// ─────────────────────────────────────────────────────────────
+// Stellar shared: design tokens, starfield, planet renderer,
+// black-hole, common UI primitives.
+// ─────────────────────────────────────────────────────────────
+
+const STELLAR_TOKENS = {
+  bg: '#04060f',
+  bg2: '#080b1c',
+  surface: '#0e1230',
+  elev: '#161b3f',
+  line: 'rgba(160,178,255,0.10)',
+  text: '#e8ebff',
+  dim: '#8b94c7',
+  muted: '#5a628f',
+  cyan: '#7be3ff',
+  violet: '#a78bff',
+  magenta: '#ff8ad6',
+  amber: '#ffcd6b',
+  danger: '#ff7a7a',
+  good: '#7eecb5'
+};
+const FONTS = {
+  display: '"Space Grotesk", system-ui, sans-serif',
+  body: '"Inter", system-ui, sans-serif',
+  mono: '"JetBrains Mono", ui-monospace, monospace'
+};
+
+// Tiny deterministic PRNG so star positions / planet textures are stable
+// across renders. mulberry32.
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s |= 0;
+    s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Starfield — slow drift, twinkle. Static at scale unless `animate`.
+// ─────────────────────────────────────────────────────────────
+function Starfield({
+  seed = 7,
+  count = 90,
+  animate = true,
+  density = 1,
+  nebula = true,
+  style = {}
+}) {
+  const stars = React.useMemo(() => {
+    const r = rng(seed);
+    return Array.from({
+      length: Math.floor(count * density)
+    }, (_, i) => ({
+      x: r() * 100,
+      y: r() * 100,
+      s: 0.4 + r() * 1.6,
+      o: 0.25 + r() * 0.75,
+      d: 2 + r() * 6,
+      delay: r() * 5,
+      tint: r() > 0.85 ? STELLAR_TOKENS.cyan : r() > 0.7 ? STELLAR_TOKENS.violet : '#fff'
+    }));
+  }, [seed, count, density]);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      overflow: 'hidden',
+      background: STELLAR_TOKENS.bg,
+      pointerEvents: 'none',
+      ...style
+    }
+  }, nebula && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: '70%',
+      height: '70%',
+      left: '-10%',
+      top: '5%',
+      background: 'radial-gradient(circle, rgba(123,227,255,0.10), transparent 65%)',
+      filter: 'blur(20px)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: '70%',
+      height: '70%',
+      right: '-15%',
+      bottom: '0%',
+      background: 'radial-gradient(circle, rgba(167,139,255,0.13), transparent 65%)',
+      filter: 'blur(24px)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: '40%',
+      height: '40%',
+      right: '20%',
+      top: '30%',
+      background: 'radial-gradient(circle, rgba(255,138,214,0.05), transparent 65%)',
+      filter: 'blur(20px)'
+    }
+  })), stars.map((st, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      position: 'absolute',
+      left: st.x + '%',
+      top: st.y + '%',
+      width: st.s,
+      height: st.s,
+      borderRadius: '50%',
+      background: st.tint,
+      opacity: st.o,
+      boxShadow: st.s > 1.2 ? `0 0 ${st.s * 2}px ${st.tint}` : 'none',
+      animation: animate ? `stellarTwinkle ${st.d}s ease-in-out ${st.delay}s infinite` : 'none'
+    }
+  })));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Planet — 6 growth stages, multiple species.
+//   progress: 0..1
+//   species: 'verdant' | 'cinder' | 'mistral' | 'halcyon' | 'aurora' | 'tempest'
+//   size: diameter in px
+// ─────────────────────────────────────────────────────────────
+const SPECIES = {
+  verdant: {
+    name: 'Verdant',
+    classification: 'M-class',
+    surface: 'radial-gradient(circle at 32% 30%, #aef0c0, #4fb37e 40%, #1d5b48 80%)',
+    atmosphere: 'rgba(126,236,181,0.35)',
+    glow: '#7eecb5',
+    core: 'radial-gradient(circle at 40% 35%, #ffb46e, #d95a3a 60%, #5a1e1e)'
+  },
+  cinder: {
+    name: 'Cinder',
+    classification: 'Y-class',
+    surface: 'radial-gradient(circle at 32% 30%, #ffb88a, #c2532e 45%, #4a1414 90%)',
+    atmosphere: 'rgba(255,138,138,0.25)',
+    glow: '#ff7a7a',
+    core: 'radial-gradient(circle at 40% 35%, #ffd28a, #ff6a3a 50%, #6b1414)'
+  },
+  mistral: {
+    name: 'Mistral',
+    classification: 'J-class',
+    surface: 'linear-gradient(180deg, #d8d3a8 0%, #b89770 25%, #d4c896 50%, #95764e 75%, #d8d3a8 100%)',
+    atmosphere: 'rgba(255,205,107,0.30)',
+    glow: '#ffcd6b',
+    core: 'radial-gradient(circle at 40% 35%, #ffd28a, #c87d3a 50%, #5a3214)'
+  },
+  halcyon: {
+    name: 'Halcyon',
+    classification: 'I-class',
+    surface: 'radial-gradient(circle at 32% 30%, #e8f4ff, #8db4d8 50%, #324a6e 90%)',
+    atmosphere: 'rgba(123,227,255,0.35)',
+    glow: '#7be3ff',
+    core: 'radial-gradient(circle at 40% 35%, #c8e0ff, #5688bf 50%, #1a2a4a)'
+  },
+  aurora: {
+    name: 'Aurora',
+    classification: 'X-class',
+    surface: 'radial-gradient(circle at 32% 30%, #f0c8ff, #a878d8 45%, #4a2a7a 90%)',
+    atmosphere: 'rgba(167,139,255,0.40)',
+    glow: '#a78bff',
+    core: 'radial-gradient(circle at 40% 35%, #f0c8ff, #a878d8 50%, #2a1452)',
+    rings: true
+  },
+  tempest: {
+    name: 'Tempest',
+    classification: 'G-class',
+    surface: 'radial-gradient(circle at 32% 30%, #b8d8ff, #5078b8 45%, #1a2848 90%)',
+    atmosphere: 'rgba(184,216,255,0.30)',
+    glow: '#9fb8ff',
+    core: 'radial-gradient(circle at 40% 35%, #c8e0ff, #5078b8 50%, #1a2848)'
+  }
+};
+function Planet({
+  progress = 1,
+  species = 'verdant',
+  size = 200,
+  label = false,
+  rotate = 0
+}) {
+  const sp = SPECIES[species] || SPECIES.verdant;
+  const p = Math.max(0, Math.min(1, progress));
+
+  // stage thresholds
+  const dustOpacity = p < 0.18 ? 1 : Math.max(0, 1 - (p - 0.18) * 8);
+  const coreScale = p < 0.08 ? 0 : Math.min(1, (p - 0.08) * 3);
+  const coreSize = p < 0.4 ? Math.min(1, (p - 0.08) * 2) : 1;
+  const surfaceOpac = p < 0.45 ? 0 : Math.min(1, (p - 0.45) * 4);
+  const atmosphereOpc = p < 0.7 ? 0 : Math.min(1, (p - 0.7) * 4);
+  const ringsOpac = p < 0.85 ? 0 : Math.min(1, (p - 0.85) * 7);
+  const planetSize = size * (0.3 + 0.7 * Math.min(1, p * 1.5));
+  const showCore = p >= 0.08 && p < 0.55;
+  const showSurface = p >= 0.45;
+
+  // Particles for dust cloud (early stages)
+  const particles = React.useMemo(() => {
+    const r = rng(101);
+    return Array.from({
+      length: 18
+    }, () => ({
+      x: 30 + r() * 40,
+      y: 30 + r() * 40,
+      dx: (r() - 0.5) * 50,
+      dy: (r() - 0.5) * 50,
+      s: 1 + r() * 2,
+      o: 0.3 + r() * 0.5
+    }));
+  }, []);
+
+  // Surface noise overlays for texture
+  const blotches = React.useMemo(() => {
+    const r = rng(species.charCodeAt(0) * 31);
+    return Array.from({
+      length: 6
+    }, () => ({
+      x: 10 + r() * 70,
+      y: 10 + r() * 70,
+      s: 20 + r() * 35,
+      o: 0.15 + r() * 0.2
+    }));
+  }, [species]);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: size,
+      height: size,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: planetSize * 1.8,
+      height: planetSize * 1.8,
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${sp.glow}22, transparent 60%)`,
+      opacity: 0.5 + p * 0.5,
+      filter: 'blur(8px)',
+      transition: 'all 0.8s ease'
+    }
+  }), dustOpacity > 0.05 && particles.map((pt, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      position: 'absolute',
+      width: pt.s,
+      height: pt.s,
+      borderRadius: '50%',
+      background: '#c8d4ff',
+      opacity: pt.o * dustOpacity,
+      transform: `translate(${pt.dx * (1 - p * 2)}px, ${pt.dy * (1 - p * 2)}px)`,
+      left: pt.x + '%',
+      top: pt.y + '%',
+      boxShadow: `0 0 4px #c8d4ff`,
+      transition: 'all 0.5s ease'
+    }
+  })), sp.rings && ringsOpac > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: planetSize * 1.8,
+      height: planetSize * 0.5,
+      borderRadius: '50%',
+      border: `2px solid ${sp.glow}`,
+      opacity: ringsOpac * 0.6,
+      transform: 'rotate(-18deg)',
+      boxShadow: `inset 0 0 8px ${sp.glow}66`
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: planetSize,
+      height: planetSize,
+      borderRadius: '50%',
+      background: STELLAR_TOKENS.bg2,
+      boxShadow: 'inset -6px -8px 18px rgba(0,0,0,0.6)',
+      transition: 'width 0.8s ease, height 0.8s ease',
+      overflow: 'hidden'
+    }
+  }, showCore && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: sp.core,
+      opacity: 1 - surfaceOpac,
+      transform: `scale(${coreSize})`,
+      transformOrigin: 'center',
+      transition: 'all 0.5s ease',
+      borderRadius: '50%'
+    }
+  }), showSurface && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: sp.surface,
+      opacity: surfaceOpac,
+      borderRadius: '50%',
+      transition: 'opacity 0.5s ease'
+    }
+  }, blotches.map((b, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      position: 'absolute',
+      left: b.x + '%',
+      top: b.y + '%',
+      width: b.s + '%',
+      height: b.s + '%',
+      borderRadius: '50%',
+      background: 'rgba(0,0,0,0.4)',
+      opacity: b.o,
+      filter: 'blur(4px)'
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: '12%',
+      left: '20%',
+      width: '40%',
+      height: '30%',
+      borderRadius: '50%',
+      background: 'radial-gradient(ellipse, rgba(255,255,255,0.35), transparent 60%)',
+      opacity: showSurface ? surfaceOpac * 0.6 : showCore ? 0.4 : 0,
+      transition: 'opacity 0.5s ease'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: '50%',
+      background: 'radial-gradient(circle at 80% 80%, rgba(0,0,0,0.6), transparent 55%)',
+      opacity: planetSize > size * 0.4 ? 0.7 : 0
+    }
+  })), atmosphereOpc > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: planetSize * 1.08,
+      height: planetSize * 1.08,
+      borderRadius: '50%',
+      border: `1.5px solid ${sp.atmosphere}`,
+      opacity: atmosphereOpc * 0.8,
+      boxShadow: `0 0 20px ${sp.atmosphere}, inset 0 0 12px ${sp.atmosphere}`
+    }
+  }), label && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: -28,
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      color: STELLAR_TOKENS.dim,
+      letterSpacing: 1.5,
+      textTransform: 'uppercase'
+    }
+  }, sp.name, " \xB7 ", sp.classification));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Black hole — failure state
+// ─────────────────────────────────────────────────────────────
+function BlackHole({
+  size = 200,
+  intensity = 1
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: size,
+      height: size,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: size,
+      height: size * 0.4,
+      borderRadius: '50%',
+      background: 'conic-gradient(from 0deg, #ff7a3a, #ffcd6b, #a78bff, #7be3ff, #ff7a3a)',
+      filter: 'blur(4px)',
+      opacity: 0.85 * intensity,
+      transform: 'rotate(-10deg)',
+      animation: 'stellarSpin 6s linear infinite'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: size * 1.2,
+      height: size * 1.2,
+      borderRadius: '50%',
+      background: 'radial-gradient(circle, rgba(255,138,138,0.15), transparent 60%)',
+      filter: 'blur(8px)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: size * 0.55,
+      height: size * 0.55,
+      borderRadius: '50%',
+      background: '#000',
+      boxShadow: `0 0 30px 6px #ffcd6b, inset 0 0 20px rgba(0,0,0,1)`
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: size * 0.62,
+      height: size * 0.62,
+      borderRadius: '50%',
+      border: '1px solid rgba(255,205,107,0.6)',
+      boxShadow: '0 0 12px rgba(255,205,107,0.5)'
+    }
+  }));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Common UI primitives
+// ─────────────────────────────────────────────────────────────
+function MonoLabel({
+  children,
+  color = STELLAR_TOKENS.dim,
+  size = 10,
+  letter = 2,
+  style = {}
+}) {
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: size,
+      color,
+      letterSpacing: letter,
+      textTransform: 'uppercase',
+      ...style
+    }
+  }, children);
+}
+function Chip({
+  children,
+  active = false,
+  onClick
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      border: 'none',
+      cursor: 'pointer',
+      background: active ? 'rgba(123,227,255,0.15)' : 'rgba(255,255,255,0.04)',
+      color: active ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.dim,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+      padding: '8px 14px',
+      borderRadius: 999,
+      border: active ? '1px solid rgba(123,227,255,0.5)' : '1px solid rgba(255,255,255,0.08)',
+      boxShadow: active ? `0 0 12px rgba(123,227,255,0.25)` : 'none',
+      transition: 'all 0.2s'
+    }
+  }, children);
+}
+function PrimaryButton({
+  children,
+  onClick,
+  disabled,
+  danger,
+  style = {}
+}) {
+  const bg = danger ? STELLAR_TOKENS.danger : STELLAR_TOKENS.cyan;
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    disabled: disabled,
+    style: {
+      border: 'none',
+      cursor: disabled ? 'default' : 'pointer',
+      width: '100%',
+      padding: '16px 20px',
+      background: disabled ? 'rgba(255,255,255,0.06)' : bg,
+      color: disabled ? STELLAR_TOKENS.muted : danger ? '#fff' : '#04060f',
+      fontFamily: FONTS.display,
+      fontSize: 15,
+      fontWeight: 600,
+      letterSpacing: 2,
+      textTransform: 'uppercase',
+      borderRadius: 18,
+      boxShadow: disabled ? 'none' : `0 4px 24px ${bg}40, inset 0 1px 0 rgba(255,255,255,0.3)`,
+      transition: 'all 0.2s',
+      ...style
+    }
+  }, children);
+}
+function GhostButton({
+  children,
+  onClick,
+  style = {}
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      border: '1px solid rgba(255,255,255,0.12)',
+      cursor: 'pointer',
+      width: '100%',
+      padding: '14px 20px',
+      background: 'rgba(255,255,255,0.03)',
+      color: STELLAR_TOKENS.text,
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 500,
+      letterSpacing: 1.5,
+      textTransform: 'uppercase',
+      borderRadius: 18,
+      transition: 'all 0.2s',
+      ...style
+    }
+  }, children);
+}
+
+// Bottom tab bar
+function TabBar({
+  active,
+  onChange
+}) {
+  const tabs = [{
+    id: 'home',
+    label: 'Observe',
+    icon: 'home'
+  }, {
+    id: 'universe',
+    label: 'Universe',
+    icon: 'universe'
+  }, {
+    id: 'stats',
+    label: 'Log',
+    icon: 'stats'
+  }, {
+    id: 'social',
+    label: 'Crew',
+    icon: 'social'
+  }, {
+    id: 'profile',
+    label: 'Profile',
+    icon: 'profile'
+  }];
+  const Icon = ({
+    kind,
+    color
+  }) => {
+    const s = {
+      width: 22,
+      height: 22,
+      stroke: color,
+      strokeWidth: 1.5,
+      fill: 'none',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round'
+    };
+    if (kind === 'home') return /*#__PURE__*/React.createElement("svg", _extends({}, s, {
+      viewBox: "0 0 24 24"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "3"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "9"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "3",
+      r: "0.8",
+      fill: color
+    }));
+    if (kind === 'universe') return /*#__PURE__*/React.createElement("svg", _extends({}, s, {
+      viewBox: "0 0 24 24"
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "12",
+      cy: "12",
+      rx: "10",
+      ry: "4",
+      transform: "rotate(-30 12 12)"
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "12",
+      cy: "12",
+      rx: "10",
+      ry: "4",
+      transform: "rotate(30 12 12)"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "12",
+      r: "1.5",
+      fill: color
+    }));
+    if (kind === 'stats') return /*#__PURE__*/React.createElement("svg", _extends({}, s, {
+      viewBox: "0 0 24 24"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M4 20V10M10 20V4M16 20v-8M22 20v-5"
+    }));
+    if (kind === 'social') return /*#__PURE__*/React.createElement("svg", _extends({}, s, {
+      viewBox: "0 0 24 24"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "9",
+      cy: "10",
+      r: "3"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "17",
+      cy: "9",
+      r: "2.4"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M3 20c0-3 2.7-5 6-5s6 2 6 5M14 20c0-2 1.6-4 4-4s4 2 4 4"
+    }));
+    if (kind === 'profile') return /*#__PURE__*/React.createElement("svg", _extends({}, s, {
+      viewBox: "0 0 24 24"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "12",
+      cy: "9",
+      r: "3.5"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M5 20c0-3.5 3-6 7-6s7 2.5 7 6"
+    }));
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      zIndex: 30,
+      padding: '8px 8px 28px',
+      background: 'linear-gradient(to top, rgba(4,6,15,0.95) 70%, transparent)',
+      backdropFilter: 'blur(20px)',
+      WebkitBackdropFilter: 'blur(20px)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-around',
+      alignItems: 'center',
+      background: 'rgba(14,18,48,0.6)',
+      border: '1px solid rgba(255,255,255,0.06)',
+      borderRadius: 24,
+      padding: '8px 4px'
+    }
+  }, tabs.map(t => {
+    const isOn = active === t.id;
+    const c = isOn ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.muted;
+    return /*#__PURE__*/React.createElement("button", {
+      key: t.id,
+      onClick: () => onChange(t.id),
+      style: {
+        background: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: '4px 10px',
+        gap: 3
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      kind: t.icon,
+      color: c
+    }), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: FONTS.mono,
+        fontSize: 8,
+        color: c,
+        letterSpacing: 1.5,
+        textTransform: 'uppercase'
+      }
+    }, t.label));
+  })));
+}
+
+// Generic phone wrapper — dark mode iOS frame + starfield bg
+function StellarPhone({
+  children,
+  animate = true,
+  starSeed = 7,
+  density = 1
+}) {
+  return /*#__PURE__*/React.createElement(IOSDevice, {
+    dark: true
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: STELLAR_TOKENS.bg
+    }
+  }, /*#__PURE__*/React.createElement(Starfield, {
+    seed: starSeed,
+    animate: animate,
+    density: density
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      overflow: 'hidden'
+    }
+  }, children)));
+}
+
+// Format mm:ss
+function fmtTime(seconds) {
+  seconds = Math.ceil(seconds);
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// Stardust → coordinate string, deterministic
+function coordFor(seed) {
+  const r = rng(seed);
+  const ra = Math.floor(r() * 24);
+  const ram = Math.floor(r() * 60);
+  const dec = Math.floor(r() * 90);
+  const decm = Math.floor(r() * 60);
+  const sign = r() > 0.5 ? '+' : '-';
+  return `${String(ra).padStart(2, '0')}h${String(ram).padStart(2, '0')}m · ${sign}${String(dec).padStart(2, '0')}°${String(decm).padStart(2, '0')}'`;
+}
+Object.assign(window, {
+  STELLAR_TOKENS,
+  FONTS,
+  SPECIES,
+  rng,
+  Starfield,
+  Planet,
+  BlackHole,
+  MonoLabel,
+  Chip,
+  PrimaryButton,
+  GhostButton,
+  TabBar,
+  StellarPhone,
+  fmtTime,
+  coordFor
+});
+</script>
+<script>
+// Live demo state shared by every screen
+const PLS = {
+  stardust: 1284,
+  owned: {
+    verdant: 1,
+    halcyon: 1,
+    cinder: 1
+  },
+  log: [],
+  speed: 240,
+  toast: null,
+  room: false,
+  subs: new Set()
+};
+function plsSet(patch) {
+  Object.assign(PLS, patch);
+  PLS.subs.forEach(f => f());
+}
+function usePLS() {
+  const [, f] = React.useReducer(x => x + 1, 0);
+  React.useEffect(() => {
+    PLS.subs.add(f);
+    return () => PLS.subs.delete(f);
+  }, []);
+  return PLS;
+}
+function plsToast(msg) {
+  plsSet({
+    toast: {
+      msg,
+      id: Date.now()
+    }
+  });
+}
+const fmtDust = n => Math.round(n).toLocaleString('en-US');
+function PlsToast() {
+  usePLS();
+  const t = PLS.toast;
+  React.useEffect(() => {
+    if (!t) return;
+    const id = setTimeout(() => plsSet({
+      toast: null
+    }), 2400);
+    return () => clearTimeout(id);
+  }, [t && t.id]);
+  if (!t) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    key: t.id,
+    style: {
+      position: 'absolute',
+      top: 58,
+      left: 20,
+      right: 20,
+      zIndex: 80,
+      padding: '12px 16px',
+      borderRadius: 16,
+      background: 'rgba(10,14,36,0.92)',
+      border: '1px solid rgba(123,227,255,0.35)',
+      boxShadow: '0 12px 30px rgba(0,0,0,0.5)',
+      color: '#e9f1ff',
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      fontWeight: 600,
+      textAlign: 'center',
+      animation: 'plsIn .35s ease-out'
+    }
+  }, t.msg);
+}
+</script>
+<script>
+// ─────────────────────────────────────────────────────────────
+// Stellar screens — main flow
+// HomeV1, HomeV2 · ActiveV1, ActiveV2 · Complete · Failed
+// ─────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────
+// HOME · Variant 1 — "Mission Console"
+// Centered planet preview, large duration ring, species strip
+// ─────────────────────────────────────────────────────────────
+function HomeV1({
+  state,
+  set,
+  nav
+}) {
+  const {
+    duration,
+    species,
+    tag,
+    tags
+  } = state;
+  const speciesKeys = Object.keys(SPECIES);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, null, "Observation Deck"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 22,
+      fontWeight: 600,
+      marginTop: 4
+    }
+  }, "Good evening, ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.cyan
+    }
+  }, "Cmdr"))), /*#__PURE__*/React.createElement("div", {
+    onClick: () => nav('shop'),
+    style: {
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '6px 10px',
+      background: 'rgba(255,205,107,0.10)',
+      border: '1px solid rgba(255,205,107,0.3)',
+      borderRadius: 999
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: '50%',
+      background: STELLAR_TOKENS.amber,
+      boxShadow: `0 0 6px ${STELLAR_TOKENS.amber}`
+    }
+  }), /*#__PURE__*/React.createElement(MonoLabel, {
+    color: STELLAR_TOKENS.amber,
+    size: 10
+  }, fmtDust(PLS.stardust), " \u22C6"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 130,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(DurationRing, {
+    duration: duration,
+    setDuration: d => set({
+      duration: d
+    }),
+    species: species
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 442,
+      left: 0,
+      right: 0,
+      padding: '0 24px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Specimen"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      marginTop: 10,
+      overflowX: 'auto',
+      paddingBottom: 4
+    }
+  }, speciesKeys.map(k => {
+    const sp = SPECIES[k];
+    const isOn = species === k;
+    return /*#__PURE__*/React.createElement("button", {
+      key: k,
+      onClick: () => PLS.owned[k] ? set({
+        species: k
+      }) : (plsToast(`${sp.name} is locked. Unlock it in the Bazaar.`), nav('shop')),
+      style: {
+        opacity: PLS.owned[k] ? 1 : 0.45,
+        position: 'relative',
+        flexShrink: 0,
+        width: 64,
+        height: 84,
+        background: isOn ? 'rgba(123,227,255,0.10)' : 'rgba(255,255,255,0.03)',
+        border: isOn ? `1px solid ${STELLAR_TOKENS.cyan}` : '1px solid rgba(255,255,255,0.07)',
+        borderRadius: 14,
+        padding: 8,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        cursor: 'pointer',
+        boxShadow: isOn ? `0 0 16px ${STELLAR_TOKENS.cyan}33` : 'none',
+        transition: 'all 0.2s'
+      }
+    }, /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: k,
+      size: 42
+    }), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: FONTS.mono,
+        fontSize: 8,
+        color: isOn ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.dim,
+        letterSpacing: 1,
+        textTransform: 'uppercase'
+      }
+    }, PLS.owned[k] ? sp.name : '🔒 ' + sp.name));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 562,
+      left: 0,
+      right: 0,
+      padding: '0 24px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Mission Type"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 10,
+      flexWrap: 'wrap'
+    }
+  }, tags.map(t => /*#__PURE__*/React.createElement(Chip, {
+    key: t,
+    active: tag === t,
+    onClick: () => set({
+      tag: t
+    })
+  }, t)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 110,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement(PrimaryButton, {
+    onClick: () => nav('active')
+  }, "\u25B6 Initiate Observation"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "Leaving the app collapses the planet"))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "home",
+    onChange: t => nav(t)
+  }));
+}
+
+// Duration ring — drag/tap to change. Shown w/ live planet preview
+function DurationRing({
+  duration,
+  setDuration,
+  species
+}) {
+  const r = 130,
+    stroke = 3,
+    c = 2 * Math.PI * r;
+  const max = 120; // mins
+  const frac = duration / max;
+  const dragRef = React.useRef(null);
+  const onPointer = e => {
+    e.preventDefault();
+    const el = dragRef.current;
+    if (!el) return;
+    const handle = ev => {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const ang = Math.atan2(ev.clientY - cy, ev.clientX - cx) + Math.PI / 2;
+      let norm = (ang < 0 ? ang + Math.PI * 2 : ang) / (Math.PI * 2);
+      if (norm > 0.995) norm = 0;
+      const mins = Math.max(5, Math.round(norm * max / 5) * 5);
+      setDuration(mins);
+    };
+    handle(e);
+    const move = ev => handle(ev);
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    ref: dragRef,
+    onPointerDown: onPointer,
+    style: {
+      width: 2 * r + 16,
+      height: 2 * r + 16,
+      position: 'relative',
+      cursor: 'grab'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: 2 * r + 16,
+    height: 2 * r + 16,
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, Array.from({
+    length: 48
+  }, (_, i) => {
+    const a = i / 48 * Math.PI * 2 - Math.PI / 2;
+    const x1 = r + 8 + Math.cos(a) * (r - 2);
+    const y1 = r + 8 + Math.sin(a) * (r - 2);
+    const x2 = r + 8 + Math.cos(a) * (r + 2);
+    const y2 = r + 8 + Math.sin(a) * (r + 2);
+    const isMajor = i % 4 === 0;
+    return /*#__PURE__*/React.createElement("line", {
+      key: i,
+      x1: x1,
+      y1: y1,
+      x2: x2,
+      y2: y2,
+      stroke: isMajor ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.08)',
+      strokeWidth: isMajor ? 1.2 : 0.6
+    });
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: r + 8,
+    cy: r + 8,
+    r: r,
+    fill: "none",
+    stroke: "rgba(255,255,255,0.05)",
+    strokeWidth: stroke
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: r + 8,
+    cy: r + 8,
+    r: r,
+    fill: "none",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeWidth: stroke,
+    strokeLinecap: "round",
+    strokeDasharray: `${frac * c} ${c}`,
+    transform: `rotate(-90 ${r + 8} ${r + 8})`,
+    style: {
+      filter: `drop-shadow(0 0 6px ${STELLAR_TOKENS.cyan})`
+    }
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: r + 8 + Math.cos(frac * Math.PI * 2 - Math.PI / 2) * r,
+    cy: r + 8 + Math.sin(frac * Math.PI * 2 - Math.PI / 2) * r,
+    r: 6,
+    fill: STELLAR_TOKENS.cyan,
+    style: {
+      filter: `drop-shadow(0 0 8px ${STELLAR_TOKENS.cyan})`
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: species,
+    size: 140
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: -8,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 44,
+      fontWeight: 700,
+      color: '#fff',
+      lineHeight: 1,
+      letterSpacing: -1
+    }
+  }, duration, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 18,
+      color: STELLAR_TOKENS.dim,
+      marginLeft: 4
+    }
+  }, "min")), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      marginTop: 4,
+      display: 'block'
+    }
+  }, "Observation Window"))));
+}
+
+// ─────────────────────────────────────────────────────────────
+// HOME · Variant 2 — "Sky Chart" preset cards
+// ─────────────────────────────────────────────────────────────
+function HomeV2({
+  state,
+  set,
+  nav
+}) {
+  const {
+    duration,
+    species,
+    tag,
+    tags
+  } = state;
+  const presets = [{
+    mins: 15,
+    label: 'Brief Scan'
+  }, {
+    mins: 25,
+    label: 'Standard'
+  }, {
+    mins: 45,
+    label: 'Deep Field'
+  }, {
+    mins: 90,
+    label: 'Long Range'
+  }];
+  const speciesKeys = Object.keys(SPECIES);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Mission Briefing \xB7 23.04.26"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '6px 10px',
+      background: 'rgba(255,205,107,0.10)',
+      border: '1px solid rgba(255,205,107,0.3)',
+      borderRadius: 999
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    color: STELLAR_TOKENS.amber,
+    size: 10
+  }, fmtDust(PLS.stardust), " \u22C6"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 32,
+      fontWeight: 700,
+      marginTop: 14,
+      lineHeight: 1.05,
+      letterSpacing: -0.5
+    }
+  }, "Begin a new", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.cyan,
+      fontStyle: 'italic',
+      fontWeight: 500
+    }
+  }, "observation."))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 200,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: species,
+    size: 110
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "Next Specimen"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600,
+      marginTop: 2
+    }
+  }, SPECIES[species].name, " \xB7 ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.dim,
+      fontWeight: 400
+    }
+  }, SPECIES[species].classification)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 380,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Species"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: STELLAR_TOKENS.cyan
+  }, "+ Shop")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      justifyContent: 'space-between'
+    }
+  }, speciesKeys.map(k => {
+    const isOn = species === k;
+    return /*#__PURE__*/React.createElement("button", {
+      key: k,
+      onClick: () => set({
+        species: k
+      }),
+      style: {
+        flex: 1,
+        height: 52,
+        background: isOn ? 'rgba(123,227,255,0.12)' : 'rgba(255,255,255,0.03)',
+        border: isOn ? `1px solid ${STELLAR_TOKENS.cyan}` : '1px solid rgba(255,255,255,0.06)',
+        borderRadius: 12,
+        padding: 4,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer'
+      }
+    }, /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: k,
+      size: 36
+    }));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 472,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Duration"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 8,
+      marginTop: 10
+    }
+  }, presets.map(p => {
+    const isOn = duration === p.mins;
+    return /*#__PURE__*/React.createElement("button", {
+      key: p.mins,
+      onClick: () => set({
+        duration: p.mins
+      }),
+      style: {
+        background: isOn ? 'rgba(123,227,255,0.12)' : 'rgba(255,255,255,0.03)',
+        border: isOn ? `1px solid ${STELLAR_TOKENS.cyan}` : '1px solid rgba(255,255,255,0.07)',
+        borderRadius: 14,
+        padding: '14px 16px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        cursor: 'pointer',
+        color: 'inherit',
+        boxShadow: isOn ? `0 0 16px ${STELLAR_TOKENS.cyan}22` : 'none'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        textAlign: 'left'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONTS.display,
+        fontSize: 22,
+        fontWeight: 700,
+        color: isOn ? STELLAR_TOKENS.cyan : '#fff'
+      }
+    }, p.mins, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 11,
+        opacity: 0.6,
+        marginLeft: 2
+      }
+    }, "min")), /*#__PURE__*/React.createElement(MonoLabel, {
+      size: 8,
+      style: {
+        marginTop: 2
+      }
+    }, p.label)), isOn && /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 8,
+        height: 8,
+        borderRadius: '50%',
+        background: STELLAR_TOKENS.cyan,
+        boxShadow: `0 0 6px ${STELLAR_TOKENS.cyan}`
+      }
+    }));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 110,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement(PrimaryButton, {
+    onClick: () => nav('active')
+  }, "\u25B6 Begin")), /*#__PURE__*/React.createElement(TabBar, {
+    active: "home",
+    onChange: t => nav(t)
+  }));
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACTIVE · Variant 1 — "Centered Growth"
+// Big planet, timer below, abort at bottom
+// ─────────────────────────────────────────────────────────────
+function ActiveV1({
+  state,
+  nav
+}) {
+  const {
+    duration,
+    species,
+    tag,
+    remaining,
+    total
+  } = state;
+  const progress = total > 0 ? 1 - remaining / total : 0;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, null, "Observation"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 16,
+      fontWeight: 500,
+      marginTop: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.cyan
+    }
+  }, "\u25CF"), " ", tag)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'right'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Coordinates"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 6,
+      letterSpacing: 1
+    }
+  }, coordFor(total + duration)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 150,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 280,
+      height: 280,
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: 280,
+    height: 280,
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: 140,
+    cy: 140,
+    r: 130,
+    fill: "none",
+    stroke: "rgba(255,255,255,0.05)",
+    strokeWidth: 1.5
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: 140,
+    cy: 140,
+    r: 130,
+    fill: "none",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeWidth: 1.5,
+    strokeDasharray: `${progress * 2 * Math.PI * 130} ${2 * Math.PI * 130}`,
+    transform: "rotate(-90 140 140)",
+    strokeLinecap: "round",
+    style: {
+      filter: `drop-shadow(0 0 4px ${STELLAR_TOKENS.cyan})`
+    }
+  }), Array.from({
+    length: 60
+  }, (_, i) => {
+    const a = i / 60 * Math.PI * 2 - Math.PI / 2;
+    const r1 = 142,
+      r2 = i % 5 === 0 ? 148 : 146;
+    return /*#__PURE__*/React.createElement("line", {
+      key: i,
+      x1: 140 + Math.cos(a) * r1,
+      y1: 140 + Math.sin(a) * r1,
+      x2: 140 + Math.cos(a) * r2,
+      y2: 140 + Math.sin(a) * r2,
+      stroke: "rgba(255,255,255,0.2)",
+      strokeWidth: 0.6
+    });
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: progress,
+    species: species,
+    size: 220
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 460,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.cyan
+  }, "\u25CF Observation In Progress"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 64,
+      fontWeight: 300,
+      marginTop: 8,
+      color: '#fff',
+      letterSpacing: -2,
+      lineHeight: 1,
+      fontVariantNumeric: 'tabular-nums'
+    }
+  }, fmtTime(remaining)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, Math.round(progress * 100), "% Classified \xB7 ", duration, " min mission"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 130,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '14px 18px',
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.06)',
+      borderRadius: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'left'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Stage"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 13,
+      fontWeight: 600,
+      color: STELLAR_TOKENS.cyan,
+      marginTop: 2
+    }
+  }, stageNameFor(progress))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Yield"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 13,
+      fontWeight: 600,
+      color: STELLAR_TOKENS.amber,
+      marginTop: 2
+    }
+  }, "+", Math.floor(duration * 1.2), " \u22C6")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'right'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Signal"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 13,
+      fontWeight: 600,
+      color: STELLAR_TOKENS.good,
+      marginTop: 2
+    }
+  }, "\u25CF\u25CF\u25CF\u25CF\u25CB"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 60,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => nav('failed'),
+    style: {
+      width: '100%',
+      padding: '12px',
+      background: 'transparent',
+      border: '1px solid rgba(255,122,122,0.3)',
+      color: STELLAR_TOKENS.danger,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      letterSpacing: 2,
+      textTransform: 'uppercase',
+      borderRadius: 14,
+      cursor: 'pointer'
+    }
+  }, "\u2A2F Abort Observation")));
+}
+function stageNameFor(p) {
+  if (p < 0.18) return 'Stellar Dust';
+  if (p < 0.40) return 'Accretion';
+  if (p < 0.55) return 'Molten Core';
+  if (p < 0.75) return 'Crust Forming';
+  if (p < 0.92) return 'Atmosphere';
+  return 'Habitable';
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACTIVE · Variant 2 — "Telescope HUD"
+// Circular viewport with HUD overlays and side data
+// ─────────────────────────────────────────────────────────────
+function ActiveV2({
+  state,
+  nav
+}) {
+  const {
+    duration,
+    species,
+    tag,
+    remaining,
+    total
+  } = state;
+  const progress = total > 0 ? 1 - remaining / total : 0;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, null, "STL-0428"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      marginTop: 2,
+      display: 'block'
+    },
+    color: STELLAR_TOKENS.cyan
+  }, "\u25CF RECORDING")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      color: STELLAR_TOKENS.dim,
+      textAlign: 'right'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      letterSpacing: 1.5
+    }
+  }, coordFor(total + duration)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 3,
+      color: STELLAR_TOKENS.muted
+    }
+  }, "FOV 0.4\xB0 \xB7 ZOOM 80x"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 130,
+      left: '50%',
+      transform: 'translateX(-50%)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 340,
+      height: 340,
+      borderRadius: '50%',
+      background: 'radial-gradient(circle, #060814 50%, #0e1230)',
+      border: `1px solid rgba(123,227,255,0.4)`,
+      boxShadow: `inset 0 0 60px rgba(0,0,0,0.8), 0 0 30px rgba(123,227,255,0.2)`,
+      position: 'relative',
+      overflow: 'hidden',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement(Starfield, {
+    seed: 42,
+    count: 50,
+    animate: true,
+    density: 1,
+    nebula: false
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: 340,
+    height: 340,
+    viewBox: "0 0 340 340",
+    fill: "none",
+    stroke: "rgba(123,227,255,0.25)",
+    strokeWidth: 0.5
+  }, /*#__PURE__*/React.createElement("line", {
+    x1: "170",
+    y1: "20",
+    x2: "170",
+    y2: "80"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "170",
+    y1: "260",
+    x2: "170",
+    y2: "320"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "20",
+    y1: "170",
+    x2: "80",
+    y2: "170"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "260",
+    y1: "170",
+    x2: "320",
+    y2: "170"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "170",
+    cy: "170",
+    r: "80"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "170",
+    cy: "170",
+    r: "120",
+    strokeDasharray: "2 4"
+  }))), /*#__PURE__*/React.createElement(Planet, {
+    progress: progress,
+    species: species,
+    size: 180
+  }), /*#__PURE__*/React.createElement("svg", {
+    width: 340,
+    height: 340,
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: 170,
+    cy: 170,
+    r: 166,
+    fill: "none",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeWidth: 2,
+    strokeDasharray: `${progress * 2 * Math.PI * 166} ${2 * Math.PI * 166}`,
+    transform: "rotate(-90 170 170)",
+    strokeLinecap: "round",
+    style: {
+      filter: `drop-shadow(0 0 6px ${STELLAR_TOKENS.cyan})`
+    }
+  })), [[15, 15, 'tl'], [15, 15, 'tr'], [15, 15, 'bl'], [15, 15, 'br']].map(([_, __, pos], i) => {
+    const styles = {
+      tl: {
+        top: 60,
+        left: 60,
+        borderTop: `1.5px solid ${STELLAR_TOKENS.cyan}`,
+        borderLeft: `1.5px solid ${STELLAR_TOKENS.cyan}`
+      },
+      tr: {
+        top: 60,
+        right: 60,
+        borderTop: `1.5px solid ${STELLAR_TOKENS.cyan}`,
+        borderRight: `1.5px solid ${STELLAR_TOKENS.cyan}`
+      },
+      bl: {
+        bottom: 60,
+        left: 60,
+        borderBottom: `1.5px solid ${STELLAR_TOKENS.cyan}`,
+        borderLeft: `1.5px solid ${STELLAR_TOKENS.cyan}`
+      },
+      br: {
+        bottom: 60,
+        right: 60,
+        borderBottom: `1.5px solid ${STELLAR_TOKENS.cyan}`,
+        borderRight: `1.5px solid ${STELLAR_TOKENS.cyan}`
+      }
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      key: pos,
+      style: {
+        position: 'absolute',
+        width: 16,
+        height: 16,
+        ...styles[pos]
+      }
+    });
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 482,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 56,
+      fontWeight: 300,
+      color: '#fff',
+      letterSpacing: -2,
+      lineHeight: 1,
+      fontVariantNumeric: 'tabular-nums'
+    }
+  }, fmtTime(remaining)), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      marginTop: 6,
+      display: 'block'
+    }
+  }, stageNameFor(progress), " \xB7 ", Math.round(progress * 100), "%")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 130,
+      left: 24,
+      right: 24,
+      background: 'rgba(14,18,48,0.55)',
+      border: '1px solid rgba(255,255,255,0.06)',
+      borderRadius: 14,
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: STELLAR_TOKENS.cyan
+  }, "LIVE TELEMETRY"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, tag)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 9,
+      color: STELLAR_TOKENS.dim,
+      lineHeight: 1.7
+    }
+  }, /*#__PURE__*/React.createElement("div", null, '>', " mass increasing \xB7 ", (progress * 4.7).toFixed(2), " \xD7 10\xB2\u2074 kg"), /*#__PURE__*/React.createElement("div", null, '>', " core temp ", Math.floor(1200 + progress * 4400), "K \xB7 stable"), /*#__PURE__*/React.createElement("div", null, '>', " predicted classification: ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.cyan
+    }
+  }, SPECIES[species].classification)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 60,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => nav('failed'),
+    style: {
+      width: '100%',
+      padding: '12px',
+      background: 'transparent',
+      border: '1px solid rgba(255,122,122,0.3)',
+      color: STELLAR_TOKENS.danger,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      letterSpacing: 2,
+      textTransform: 'uppercase',
+      borderRadius: 14,
+      cursor: 'pointer'
+    }
+  }, "\u2A2F Abort")));
+}
+
+// ─────────────────────────────────────────────────────────────
+// COMPLETE — planet classified
+// ─────────────────────────────────────────────────────────────
+function CompleteScreen({
+  state,
+  nav
+}) {
+  const {
+    duration,
+    species,
+    tag
+  } = state;
+  const sp = SPECIES[species];
+  const stardust = Math.floor(duration * 1.2);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 90,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.cyan
+  }, "\u25CF SPECIMEN CLASSIFIED"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 8,
+      letterSpacing: -0.5
+    }
+  }, "Observation Complete")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 170,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: species,
+    size: 220
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 410,
+      left: 24,
+      right: 24,
+      background: 'rgba(14,18,48,0.7)',
+      border: '1px solid rgba(255,255,255,0.08)',
+      borderRadius: 18,
+      padding: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "Catalogue Entry"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 20,
+      fontWeight: 600,
+      marginTop: 4
+    }
+  }, sp.name, "-", String(Math.floor(Math.random() * 9000) + 1000)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 4,
+      letterSpacing: 1
+    }
+  }, sp.classification, " \xB7 ", coordFor(duration * 100))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '4px 10px',
+      borderRadius: 999,
+      background: 'rgba(255,205,107,0.15)',
+      border: '1px solid rgba(255,205,107,0.3)'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.amber
+  }, "+", stardust, " \u22C6"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 12,
+      marginTop: 16,
+      paddingTop: 14,
+      borderTop: '1px solid rgba(255,255,255,0.06)'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Duration"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600,
+      marginTop: 2
+    }
+  }, duration, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: STELLAR_TOKENS.dim,
+      marginLeft: 2
+    }
+  }, "min"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Mission"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 600,
+      marginTop: 2,
+      color: STELLAR_TOKENS.cyan
+    }
+  }, tag)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, "Streak"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600,
+      marginTop: 2
+    }
+  }, "7", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: STELLAR_TOKENS.dim,
+      marginLeft: 2
+    }
+  }, "d"))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 590,
+      left: 24,
+      right: 24,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.dim,
+      lineHeight: 1.5,
+      fontStyle: 'italic'
+    }
+  }, "\u201CAtmospheric stabilization complete.", /*#__PURE__*/React.createElement("br", null), "Specimen added to your universe.\u201D")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement(PrimaryButton, {
+    onClick: () => nav('home')
+  }, "Continue"), /*#__PURE__*/React.createElement(GhostButton, {
+    onClick: () => nav('universe')
+  }, "View Universe")));
+}
+
+// ─────────────────────────────────────────────────────────────
+// FAILED — gravitational collapse
+// ─────────────────────────────────────────────────────────────
+function FailedScreen({
+  state,
+  nav
+}) {
+  const {
+    duration,
+    species
+  } = state;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: 'radial-gradient(circle at 50% 38%, rgba(255,205,107,0.08), transparent 60%)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 80,
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.danger
+  }, "\u26A0 ANOMALY DETECTED"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 8,
+      letterSpacing: -0.5
+    }
+  }, "Gravitational Collapse")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 170,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(BlackHole, {
+    size: 220
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 430,
+      left: 24,
+      right: 24,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 14,
+      color: STELLAR_TOKENS.text,
+      lineHeight: 1.6
+    }
+  }, "Your forming ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: SPECIES[species].glow
+    }
+  }, SPECIES[species].name), " collapsed into a singularity when the observation window broke."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 12,
+      lineHeight: 1.5,
+      fontStyle: 'italic'
+    }
+  }, "The universe cannot be observed from outside the app.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 540,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '14px 18px',
+      background: 'rgba(255,122,122,0.06)',
+      border: '1px solid rgba(255,122,122,0.2)',
+      borderRadius: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8,
+    color: "rgba(255,122,122,0.8)"
+  }, "Mission"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 600,
+      marginTop: 2
+    }
+  }, duration, " min planned")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'right'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8,
+    color: "rgba(255,122,122,0.8)"
+  }, "Stardust Lost"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 600,
+      marginTop: 2,
+      color: STELLAR_TOKENS.danger
+    }
+  }, "-", Math.floor(duration * 0.5), " \u22C6"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement(PrimaryButton, {
+    onClick: () => nav('home')
+  }, "Try Again"), /*#__PURE__*/React.createElement(GhostButton, {
+    onClick: () => nav('universe')
+  }, "View Universe")));
+}
+Object.assign(window, {
+  HomeV1,
+  HomeV2,
+  ActiveV1,
+  ActiveV2,
+  CompleteScreen,
+  FailedScreen,
+  stageNameFor,
+  DurationRing
+});
+</script>
+<script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+// ─────────────────────────────────────────────────────────────
+// Stellar screens — collection / data / social
+// Universe · Stats · Achievements · Crew · Shop · Settings · Onboarding
+// ─────────────────────────────────────────────────────────────
+
+// Generate a synthetic log of observations
+function buildHistory() {
+  const r = rng(2026);
+  const species = Object.keys(SPECIES);
+  const tagsList = ['Deep Work', 'Study', 'Read', 'Train', 'Rest', 'Build'];
+  const out = [];
+  for (let d = 0; d < 35; d++) {
+    const count = Math.floor(r() * 4);
+    const day = [];
+    for (let i = 0; i < count; i++) {
+      day.push({
+        sp: species[Math.floor(r() * species.length)],
+        mins: [15, 25, 25, 45, 45, 60, 90][Math.floor(r() * 7)],
+        tag: tagsList[Math.floor(r() * tagsList.length)],
+        failed: r() < 0.12
+      });
+    }
+    out.push(day);
+  }
+  out[22] = PLS.log.slice().reverse().map(l => ({
+    sp: l.sp,
+    mins: l.mins,
+    tag: l.tag,
+    failed: l.failed
+  })).concat(out[22]);
+  return out;
+}
+
+// ─────────────────────────────────────────────────────────────
+// UNIVERSE — your collection of observed planets (calendar grid)
+// ─────────────────────────────────────────────────────────────
+function UniverseScreen({
+  state,
+  set,
+  nav
+}) {
+  const hist = React.useMemo(() => buildHistory(), [PLS.log.length]);
+  const [view, setView] = React.useState('month'); // month | map
+
+  const totalPlanets = hist.flat().filter(p => !p.failed).length;
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  // last 35 = 5 weeks
+  const weeks = [];
+  for (let w = 0; w < 5; w++) weeks.push(hist.slice(w * 7, (w + 1) * 7));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-end'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, null, "Your Universe"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 4,
+      letterSpacing: -0.4
+    }
+  }, totalPlanets, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.dim,
+      fontWeight: 400
+    }
+  }, "specimens"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      background: 'rgba(255,255,255,0.04)',
+      border: '1px solid rgba(255,255,255,0.06)',
+      padding: 4,
+      borderRadius: 999
+    }
+  }, /*#__PURE__*/React.createElement(ViewToggle, {
+    active: view === 'month',
+    onClick: () => setView('month')
+  }, "Log"), /*#__PURE__*/React.createElement(ViewToggle, {
+    active: view === 'map',
+    onClick: () => setView('map')
+  }, "Map"))), view === 'month' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600
+    }
+  }, "April 2026"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      color: STELLAR_TOKENS.dim
+    }
+  }, /*#__PURE__*/React.createElement("span", null, '<'), /*#__PURE__*/React.createElement("span", null, '>'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(7, 1fr)',
+      marginTop: 16,
+      gap: 4
+    }
+  }, days.map((d, i) => /*#__PURE__*/React.createElement(MonoLabel, {
+    key: i,
+    size: 9,
+    style: {
+      textAlign: 'center'
+    }
+  }, d))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(7, 1fr)',
+      gap: 4,
+      marginTop: 6
+    }
+  }, weeks.map((week, wi) => week.map((day, di) => {
+    const dayNum = wi * 7 + di + 1;
+    const isToday = dayNum === 23;
+    return /*#__PURE__*/React.createElement("div", {
+      key: `${wi}-${di}`,
+      style: {
+        aspectRatio: '1 / 1.2',
+        background: isToday ? 'rgba(123,227,255,0.10)' : 'rgba(14,18,48,0.4)',
+        border: isToday ? `1px solid ${STELLAR_TOKENS.cyan}` : '1px solid rgba(255,255,255,0.04)',
+        borderRadius: 8,
+        padding: 4,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 2
+      }
+    }, /*#__PURE__*/React.createElement(MonoLabel, {
+      size: 8,
+      color: isToday ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.muted
+    }, dayNum), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1,
+        padding: 1
+      }
+    }, day.slice(0, 4).map((p, i) => p.failed ? /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        width: 8,
+        height: 8,
+        borderRadius: '50%',
+        background: '#000',
+        border: `1px solid ${STELLAR_TOKENS.danger}`
+      }
+    }) : /*#__PURE__*/React.createElement(Planet, {
+      key: i,
+      progress: 1,
+      species: p.sp,
+      size: 10
+    }))));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 16,
+      padding: '10px 14px',
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 10,
+      fontFamily: FONTS.mono,
+      fontSize: 9,
+      color: STELLAR_TOKENS.dim
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "OBSERVED: ", totalPlanets), /*#__PURE__*/React.createElement("span", null, "FAILED: ", hist.flat().filter(p => p.failed).length), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.cyan
+    }
+  }, "STREAK: 7d")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Species Collected"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 8,
+      marginTop: 10
+    }
+  }, Object.entries(SPECIES).map(([k, sp]) => {
+    const count = hist.flat().filter(p => p.sp === k && !p.failed).length;
+    return /*#__PURE__*/React.createElement("div", {
+      key: k,
+      style: {
+        background: 'rgba(14,18,48,0.5)',
+        border: '1px solid rgba(255,255,255,0.05)',
+        borderRadius: 12,
+        padding: 10,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 4
+      }
+    }, /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: k,
+      size: 32
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONTS.display,
+        fontSize: 11,
+        fontWeight: 600,
+        marginTop: 4
+      }
+    }, sp.name), /*#__PURE__*/React.createElement(MonoLabel, {
+      size: 9,
+      color: count > 0 ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.muted
+    }, "\xD7 ", count));
+  })))) : /*#__PURE__*/React.createElement(UniverseMap, {
+    hist: hist
+  })), /*#__PURE__*/React.createElement(TabBar, {
+    active: "universe",
+    onChange: t => nav(t)
+  }));
+}
+function ViewToggle({
+  children,
+  active,
+  onClick
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      padding: '6px 12px',
+      border: 'none',
+      background: active ? 'rgba(123,227,255,0.15)' : 'transparent',
+      color: active ? STELLAR_TOKENS.cyan : STELLAR_TOKENS.dim,
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+      borderRadius: 999,
+      cursor: 'pointer'
+    }
+  }, children);
+}
+function UniverseMap({
+  hist
+}) {
+  const planets = hist.flat().filter(p => !p.failed);
+  const r = rng(99);
+  const layout = planets.map((p, i) => ({
+    x: 5 + r() * 90,
+    y: 5 + r() * 90,
+    sp: p.sp,
+    mins: p.mins
+  }));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      position: 'relative',
+      height: 460,
+      background: 'radial-gradient(ellipse at center, rgba(167,139,255,0.06), transparent 70%)',
+      borderRadius: 18,
+      overflow: 'hidden',
+      border: '1px solid rgba(255,255,255,0.05)'
+    }
+  }, /*#__PURE__*/React.createElement(Starfield, {
+    seed: 31,
+    count: 60,
+    animate: true,
+    density: 1.5
+  }), layout.map((pl, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      position: 'absolute',
+      left: pl.x + '%',
+      top: pl.y + '%',
+      transform: 'translate(-50%, -50%)'
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: pl.sp,
+    size: 14 + Math.min(pl.mins / 6, 22)
+  }))), /*#__PURE__*/React.createElement("svg", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      opacity: 0.15
+    }
+  }, /*#__PURE__*/React.createElement("line", {
+    x1: "20%",
+    y1: "30%",
+    x2: "60%",
+    y2: "55%",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeDasharray: "2 4",
+    strokeWidth: "0.5"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "60%",
+    y1: "55%",
+    x2: "80%",
+    y2: "80%",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeDasharray: "2 4",
+    strokeWidth: "0.5"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "30%",
+    y1: "70%",
+    x2: "55%",
+    y2: "40%",
+    stroke: STELLAR_TOKENS.cyan,
+    strokeDasharray: "2 4",
+    strokeWidth: "0.5"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 14,
+      left: 14,
+      right: 14,
+      display: 'flex',
+      justifyContent: 'space-between',
+      fontFamily: FONTS.mono,
+      fontSize: 9,
+      color: STELLAR_TOKENS.dim,
+      letterSpacing: 1.2
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "SECTOR M-92"), /*#__PURE__*/React.createElement("span", null, planets.length, " BODIES"), /*#__PURE__*/React.createElement("span", null, "\u21BA DRIFT")));
+}
+
+// ─────────────────────────────────────────────────────────────
+// STATS / LOG
+// ─────────────────────────────────────────────────────────────
+function StatsScreen({
+  nav
+}) {
+  const hist = React.useMemo(() => buildHistory(), [PLS.log.length]);
+  const last7 = hist.slice(-7);
+  const totals = last7.map(d => d.reduce((s, p) => s + (p.failed ? 0 : p.mins), 0));
+  const maxT = Math.max(...totals, 60);
+  const weekTotal = totals.reduce((a, b) => a + b, 0);
+  const hrs = Math.floor(weekTotal / 60);
+  const mins = weekTotal % 60;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Observation Log"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 4,
+      letterSpacing: -0.4
+    }
+  }, "This Week"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      padding: '20px 22px',
+      background: 'linear-gradient(135deg, rgba(123,227,255,0.08), rgba(167,139,255,0.06))',
+      border: '1px solid rgba(123,227,255,0.2)',
+      borderRadius: 20
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "Total Focus Time"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 52,
+      fontWeight: 700,
+      color: '#fff',
+      letterSpacing: -1.5,
+      lineHeight: 1
+    }
+  }, hrs), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 16,
+      color: STELLAR_TOKENS.dim
+    }
+  }, "h"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 52,
+      fontWeight: 700,
+      color: '#fff',
+      letterSpacing: -1.5,
+      lineHeight: 1,
+      marginLeft: 6
+    }
+  }, mins), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 16,
+      color: STELLAR_TOKENS.dim
+    }
+  }, "m")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8,
+      fontFamily: FONTS.body,
+      fontSize: 12,
+      color: STELLAR_TOKENS.dim
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: STELLAR_TOKENS.good
+    }
+  }, "\u2191 23%"), " vs last week"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      display: 'flex',
+      alignItems: 'flex-end',
+      gap: 6,
+      height: 90
+    }
+  }, totals.map((t, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      flex: 1,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '100%',
+      height: Math.max(2, t / maxT * 70),
+      background: i === 6 ? `linear-gradient(180deg, ${STELLAR_TOKENS.cyan}, ${STELLAR_TOKENS.violet})` : 'rgba(255,255,255,0.15)',
+      borderRadius: 4,
+      boxShadow: i === 6 ? `0 0 8px ${STELLAR_TOKENS.cyan}` : 'none'
+    }
+  }), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 10,
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Streak",
+    value: "7",
+    unit: "days",
+    color: STELLAR_TOKENS.amber
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Sessions",
+    value: String(42 + PLS.log.filter(l => !l.failed).length),
+    unit: "this week",
+    color: STELLAR_TOKENS.cyan
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Best Day",
+    value: "3h 45m",
+    unit: "Tuesday",
+    color: STELLAR_TOKENS.violet
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Avg Length",
+    value: "38",
+    unit: "min/obs",
+    color: STELLAR_TOKENS.good
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Recent Observations"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, [...PLS.log.filter(l => !l.failed).slice().reverse().map(l => ({
+    sp: l.sp,
+    name: l.tag,
+    time: l.mins + ' min',
+    when: 'Just now',
+    y: '+' + l.dust
+  })), {
+    sp: 'verdant',
+    name: 'Deep Work',
+    time: '45 min',
+    when: 'Today, 14:20',
+    y: '+54'
+  }, {
+    sp: 'halcyon',
+    name: 'Read',
+    time: '25 min',
+    when: 'Today, 09:10',
+    y: '+30'
+  }, {
+    sp: 'aurora',
+    name: 'Study',
+    time: '90 min',
+    when: 'Yesterday',
+    y: '+108'
+  }, {
+    sp: 'mistral',
+    name: 'Build',
+    time: '25 min',
+    when: 'Yesterday',
+    y: '+30'
+  }].slice(0, 5).map((row, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      padding: '10px 14px',
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 14
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: row.sp,
+    size: 32
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 600
+    }
+  }, row.name), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      marginTop: 2
+    }
+  }, row.time, " \xB7 ", row.when)), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.amber
+  }, row.y, " \u22C6")))))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "stats",
+    onChange: t => nav(t)
+  }));
+}
+function MetricCard({
+  label,
+  value,
+  unit,
+  color
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 14,
+      padding: '14px 16px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 24,
+      fontWeight: 700,
+      color,
+      letterSpacing: -0.5
+    }
+  }, value), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 11,
+      color: STELLAR_TOKENS.dim
+    }
+  }, unit)));
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACHIEVEMENTS — mission patches
+// ─────────────────────────────────────────────────────────────
+function AchievementsScreen({
+  nav
+}) {
+  const patches = [{
+    id: 'first',
+    name: 'First Light',
+    desc: 'Complete your first observation',
+    unlocked: true,
+    color: STELLAR_TOKENS.cyan
+  }, {
+    id: 'week',
+    name: 'Seven Sols',
+    desc: '7-day streak',
+    unlocked: true,
+    color: STELLAR_TOKENS.amber
+  }, {
+    id: 'deep',
+    name: 'Deep Field',
+    desc: 'A 90-min session',
+    unlocked: true,
+    color: STELLAR_TOKENS.violet
+  }, {
+    id: 'aurora',
+    name: 'Aurora Found',
+    desc: 'Classify an X-class',
+    unlocked: true,
+    color: STELLAR_TOKENS.magenta
+  }, {
+    id: 'cat',
+    name: 'Cataloguer',
+    desc: 'Record 50 specimens',
+    unlocked: true,
+    color: STELLAR_TOKENS.good
+  }, {
+    id: 'month',
+    name: 'Lunar Cycle',
+    desc: '30-day streak',
+    unlocked: false
+  }, {
+    id: 'binary',
+    name: 'Binary System',
+    desc: 'Co-observe with a crewmate',
+    unlocked: false
+  }, {
+    id: 'all',
+    name: 'Hexarch',
+    desc: 'Collect all 6 species',
+    unlocked: false
+  }, {
+    id: 'master',
+    name: 'Astronomer',
+    desc: '100 hours observed',
+    unlocked: false
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => nav('profile'),
+    style: {
+      background: 'none',
+      border: 'none',
+      color: STELLAR_TOKENS.dim,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      letterSpacing: 1.5,
+      cursor: 'pointer',
+      padding: 0,
+      marginBottom: 16
+    }
+  }, "\u2039 BACK"), /*#__PURE__*/React.createElement(MonoLabel, null, "Mission Patches"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 4,
+      letterSpacing: -0.4
+    }
+  }, "Achievements"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 4,
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.dim
+    }
+  }, "5 of 9 unlocked"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 10,
+      marginTop: 24
+    }
+  }, patches.map(p => /*#__PURE__*/React.createElement("div", {
+    key: p.id,
+    style: {
+      aspectRatio: '1 / 1.25',
+      background: p.unlocked ? 'rgba(14,18,48,0.6)' : 'rgba(14,18,48,0.3)',
+      border: p.unlocked ? `1px solid ${p.color}55` : '1px solid rgba(255,255,255,0.04)',
+      borderRadius: 14,
+      padding: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      opacity: p.unlocked ? 1 : 0.55,
+      boxShadow: p.unlocked ? `0 0 16px ${p.color}22` : 'none'
+    }
+  }, /*#__PURE__*/React.createElement(PatchIcon, {
+    name: p.id,
+    color: p.unlocked ? p.color : STELLAR_TOKENS.muted
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 11,
+      fontWeight: 600,
+      color: p.unlocked ? '#fff' : STELLAR_TOKENS.muted
+    }
+  }, p.name), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 7,
+    style: {
+      marginTop: 3,
+      display: 'block',
+      lineHeight: 1.3
+    }
+  }, p.desc)))))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "profile",
+    onChange: t => nav(t)
+  }));
+}
+
+// Mission-patch SVG — hexagonal frames with simple iconography
+function PatchIcon({
+  name,
+  color
+}) {
+  const s = {
+    width: 56,
+    height: 56
+  };
+  const inner = {
+    fill: 'none',
+    stroke: color,
+    strokeWidth: 1.4,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round'
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      ...s,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 56 56",
+    width: 56,
+    height: 56
+  }, /*#__PURE__*/React.createElement("polygon", {
+    points: "28,4 48,16 48,40 28,52 8,40 8,16",
+    fill: "rgba(255,255,255,0.02)",
+    stroke: color,
+    strokeWidth: "1",
+    opacity: "0.7"
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: "28,10 43,18 43,38 28,46 13,38 13,18",
+    fill: "none",
+    stroke: color,
+    strokeWidth: "0.5",
+    opacity: "0.4"
+  }), name === 'first' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "28",
+    r: "6"
+  }, inner)), /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "28",
+    r: "11"
+  }, inner, {
+    strokeDasharray: "2 3"
+  }))), name === 'week' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("text", {
+    x: "28",
+    y: "33",
+    textAnchor: "middle",
+    fontFamily: FONTS.display,
+    fontSize: "16",
+    fontWeight: "700",
+    fill: color
+  }, "7")), name === 'deep' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", {
+    cx: "28",
+    cy: "28",
+    r: "4",
+    fill: color
+  }), /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "28",
+    r: "9"
+  }, inner)), /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "28",
+    r: "14"
+  }, inner, {
+    strokeDasharray: "1 2"
+  }))), name === 'aurora' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", {
+    cx: "28",
+    cy: "30",
+    r: "6",
+    fill: color
+  }), /*#__PURE__*/React.createElement("ellipse", _extends({
+    cx: "28",
+    cy: "30",
+    rx: "14",
+    ry: "4"
+  }, inner, {
+    transform: "rotate(-15 28 30)"
+  }))), name === 'cat' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("rect", _extends({
+    x: "18",
+    y: "20",
+    width: "20",
+    height: "16",
+    rx: "1.5"
+  }, inner)), /*#__PURE__*/React.createElement("line", _extends({
+    x1: "18",
+    y1: "26",
+    x2: "38",
+    y2: "26"
+  }, inner)), /*#__PURE__*/React.createElement("line", _extends({
+    x1: "22",
+    y1: "32",
+    x2: "34",
+    y2: "32"
+  }, inner))), name === 'month' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "28",
+    r: "10"
+  }, inner)), /*#__PURE__*/React.createElement("path", {
+    d: "M28 18 a10 10 0 0 1 0 20",
+    fill: color
+  })), name === 'binary' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "22",
+    cy: "28",
+    r: "5"
+  }, inner)), /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "34",
+    cy: "28",
+    r: "5"
+  }, inner)), /*#__PURE__*/React.createElement("line", _extends({
+    x1: "22",
+    y1: "28",
+    x2: "34",
+    y2: "28"
+  }, inner, {
+    strokeDasharray: "1 2"
+  }))), name === 'all' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("polygon", _extends({
+    points: "28,18 33,26 28,34 23,26"
+  }, inner)), /*#__PURE__*/React.createElement("circle", _extends({
+    cx: "28",
+    cy: "26",
+    r: "11"
+  }, inner, {
+    strokeDasharray: "2 3"
+  }))), name === 'master' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("text", {
+    x: "28",
+    y: "33",
+    textAnchor: "middle",
+    fontFamily: FONTS.display,
+    fontSize: "14",
+    fontWeight: "700",
+    fill: color
+  }, "100"))));
+}
+
+// ─────────────────────────────────────────────────────────────
+// CREW (Friends / Together)
+// ─────────────────────────────────────────────────────────────
+function CrewScreen({
+  nav
+}) {
+  const friends = [{
+    name: 'Naomi Vex',
+    handle: '@nvex',
+    status: 'observing',
+    mins: 24,
+    sp: 'verdant',
+    streak: 12
+  }, {
+    name: 'Ito Sakai',
+    handle: '@sakai',
+    status: 'observing',
+    mins: 8,
+    sp: 'halcyon',
+    streak: 3
+  }, {
+    name: 'Mira Patel',
+    handle: '@mira',
+    status: 'idle',
+    sp: 'aurora',
+    streak: 21
+  }, {
+    name: 'Dev Ramos',
+    handle: '@dev',
+    status: 'idle',
+    sp: 'mistral',
+    streak: 5
+  }, {
+    name: 'Liu Anders',
+    handle: '@anders',
+    status: 'offline',
+    sp: 'cinder',
+    streak: 0
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Crew"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 4,
+      letterSpacing: -0.4
+    }
+  }, "Co-Observation"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 20,
+      padding: '18px 20px',
+      background: 'linear-gradient(135deg, rgba(167,139,255,0.12), rgba(123,227,255,0.06))',
+      border: `1px solid ${STELLAR_TOKENS.violet}44`,
+      borderRadius: 18,
+      position: 'relative',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      right: -20,
+      top: -10
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: 1,
+    species: "aurora",
+    size: 90
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '60%'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: STELLAR_TOKENS.violet
+  }, "\u25CF TOGETHER ROOM"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600,
+      marginTop: 6,
+      lineHeight: 1.2
+    }
+  }, "Observe", /*#__PURE__*/React.createElement("br", null), "with a friend"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      plsSet({
+        room: !PLS.room
+      });
+      plsToast(PLS.room ? 'Room ORBIT-42 is open. Naomi and Ito were invited.' : 'Room closed');
+    },
+    style: {
+      marginTop: 12,
+      padding: '8px 14px',
+      background: STELLAR_TOKENS.violet,
+      color: '#fff',
+      border: 'none',
+      borderRadius: 999,
+      cursor: 'pointer',
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      letterSpacing: 1.5,
+      fontWeight: 600,
+      textTransform: 'uppercase'
+    }
+  }, PLS.room ? '● Room open · ORBIT-42' : '+ Create Room'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Live Now \xB7 2"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: STELLAR_TOKENS.cyan
+  }, "\u25CF JOIN")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, friends.filter(f => f.status === 'observing').map(f => /*#__PURE__*/React.createElement(CrewRow, {
+    key: f.handle,
+    f: f
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "All Crew \xB7 ", friends.length), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, friends.filter(f => f.status !== 'observing').map(f => /*#__PURE__*/React.createElement(CrewRow, {
+    key: f.handle,
+    f: f
+  }))))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "social",
+    onChange: t => nav(t)
+  }));
+}
+function CrewRow({
+  f
+}) {
+  const dotColor = f.status === 'observing' ? STELLAR_TOKENS.cyan : f.status === 'idle' ? STELLAR_TOKENS.muted : 'transparent';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      padding: '10px 14px',
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: '50%',
+      background: `linear-gradient(135deg, ${SPECIES[f.sp].glow}, ${STELLAR_TOKENS.violet})`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: FONTS.display,
+      fontWeight: 700,
+      fontSize: 14,
+      color: '#04060f'
+    }
+  }, f.name[0]), f.status !== 'offline' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 0,
+      right: -1,
+      width: 10,
+      height: 10,
+      borderRadius: '50%',
+      background: dotColor,
+      border: `2px solid ${STELLAR_TOKENS.bg}`,
+      boxShadow: f.status === 'observing' ? `0 0 6px ${dotColor}` : 'none'
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      fontWeight: 600
+    }
+  }, f.name), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, f.status === 'observing' ? `● Observing · ${f.mins} min in` : f.status === 'idle' ? `${f.handle} · ${f.streak}d streak` : `Last seen 3h ago`)), f.status === 'observing' && /*#__PURE__*/React.createElement(Planet, {
+    progress: Math.min(0.95, f.mins / 30),
+    species: f.sp,
+    size: 28
+  }));
+}
+
+// ─────────────────────────────────────────────────────────────
+// SHOP — unlock new species
+// ─────────────────────────────────────────────────────────────
+function ShopScreen({
+  nav
+}) {
+  const items = [{
+    sp: 'verdant',
+    owned: true,
+    cost: 0,
+    name: 'Verdant',
+    desc: 'Habitable M-class. Earth analog.'
+  }, {
+    sp: 'halcyon',
+    owned: true,
+    cost: 0,
+    name: 'Halcyon',
+    desc: 'Frozen ocean world. I-class.'
+  }, {
+    sp: 'cinder',
+    owned: true,
+    cost: 0,
+    name: 'Cinder',
+    desc: 'Volcanic terrestrial. Y-class.'
+  }, {
+    sp: 'mistral',
+    owned: false,
+    cost: 800,
+    name: 'Mistral',
+    desc: 'Banded gas giant. J-class.'
+  }, {
+    sp: 'aurora',
+    owned: false,
+    cost: 1400,
+    name: 'Aurora',
+    desc: 'Ringed exotic. X-class.'
+  }, {
+    sp: 'tempest',
+    owned: false,
+    cost: 2200,
+    name: 'Tempest',
+    desc: 'Storm-girded G-class.'
+  }];
+  items.forEach(it => {
+    it.owned = !!PLS.owned[it.sp];
+  });
+  const buy = it => {
+    if (PLS.stardust < it.cost) {
+      plsToast(`You need ${fmtDust(it.cost - PLS.stardust)} more stardust. Finish an observation to earn it.`);
+      return;
+    }
+    plsSet({
+      stardust: PLS.stardust - it.cost,
+      owned: {
+        ...PLS.owned,
+        [it.sp]: 1
+      }
+    });
+    plsToast(`${it.name} unlocked. Pick it on the Observation Deck.`);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => nav('home'),
+    style: {
+      background: 'none',
+      border: 'none',
+      color: STELLAR_TOKENS.dim,
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      letterSpacing: 1.5,
+      cursor: 'pointer',
+      padding: 0,
+      marginBottom: 16
+    }
+  }, "\u2039 BACK"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(MonoLabel, null, "Stellar Bazaar"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 4,
+      letterSpacing: -0.4
+    }
+  }, "Species")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '8px 14px',
+      background: 'rgba(255,205,107,0.10)',
+      border: '1px solid rgba(255,205,107,0.3)',
+      borderRadius: 999
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 11,
+    color: STELLAR_TOKENS.amber
+  }, fmtDust(PLS.stardust), " \u22C6"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10
+    }
+  }, items.map(it => {
+    const canAfford = PLS.stardust >= it.cost;
+    return /*#__PURE__*/React.createElement("div", {
+      key: it.sp,
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: '14px 16px',
+        background: 'rgba(14,18,48,0.5)',
+        border: it.owned ? `1px solid ${SPECIES[it.sp].glow}33` : '1px solid rgba(255,255,255,0.05)',
+        borderRadius: 16,
+        opacity: it.owned ? 1 : canAfford ? 1 : 0.6
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 64,
+        height: 64,
+        borderRadius: 14,
+        background: 'rgba(255,255,255,0.02)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
+        overflow: 'hidden'
+      }
+    }, /*#__PURE__*/React.createElement(Starfield, {
+      seed: it.sp.charCodeAt(0),
+      count: 12,
+      animate: false,
+      density: 1,
+      nebula: false
+    }), /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: it.sp,
+      size: 52
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONTS.display,
+        fontSize: 16,
+        fontWeight: 600
+      }
+    }, it.name), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: FONTS.mono,
+        fontSize: 9,
+        color: STELLAR_TOKENS.muted,
+        letterSpacing: 1
+      }
+    }, SPECIES[it.sp].classification)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONTS.body,
+        fontSize: 12,
+        color: STELLAR_TOKENS.dim,
+        marginTop: 4
+      }
+    }, it.desc)), it.owned ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: '6px 10px',
+        borderRadius: 999,
+        background: 'rgba(126,236,181,0.10)',
+        border: '1px solid rgba(126,236,181,0.3)'
+      }
+    }, /*#__PURE__*/React.createElement(MonoLabel, {
+      size: 9,
+      color: STELLAR_TOKENS.good
+    }, "\u2713 Owned")) : /*#__PURE__*/React.createElement("button", {
+      onClick: () => buy(it),
+      style: {
+        padding: '8px 12px',
+        borderRadius: 999,
+        background: canAfford ? STELLAR_TOKENS.cyan : 'rgba(255,255,255,0.06)',
+        color: canAfford ? '#04060f' : STELLAR_TOKENS.muted,
+        border: 'none',
+        cursor: 'pointer',
+        fontFamily: FONTS.mono,
+        fontSize: 10,
+        letterSpacing: 1.2,
+        fontWeight: 700,
+        textTransform: 'uppercase'
+      }
+    }, it.cost, " \u22C6"));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      padding: 16,
+      background: 'rgba(14,18,48,0.4)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 14,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      display: 'block'
+    }
+  }, "STARDUST EARNED PER MINUTE OBSERVED"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600,
+      color: STELLAR_TOKENS.amber,
+      marginTop: 4
+    }
+  }, "1.2 \u22C6 / min"))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "home",
+    onChange: t => nav(t)
+  }));
+}
+
+// ─────────────────────────────────────────────────────────────
+// PROFILE / SETTINGS
+// ─────────────────────────────────────────────────────────────
+function ProfileScreen({
+  nav
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'auto'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '60px 24px 130px'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Operator"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      padding: '20px',
+      background: 'linear-gradient(135deg, rgba(123,227,255,0.08), rgba(167,139,255,0.06))',
+      border: '1px solid rgba(255,255,255,0.06)',
+      borderRadius: 20,
+      position: 'relative',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(Starfield, {
+    seed: 5,
+    count: 30,
+    animate: true,
+    density: 0.6,
+    nebula: false,
+    style: {
+      opacity: 0.4
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      display: 'flex',
+      gap: 14,
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 64,
+      height: 64,
+      borderRadius: '50%',
+      background: `linear-gradient(135deg, ${STELLAR_TOKENS.cyan}, ${STELLAR_TOKENS.violet})`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: FONTS.display,
+      fontWeight: 700,
+      fontSize: 24,
+      color: '#04060f',
+      boxShadow: `0 0 24px rgba(123,227,255,0.4)`
+    }
+  }, "YK"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      fontWeight: 600
+    }
+  }, "Commander Y. Kayo"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    style: {
+      marginTop: 2
+    }
+  }, "OPERATOR \xB7 LVL 14 \xB7 M-92"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "Level 14"), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: STELLAR_TOKENS.cyan
+  }, "620 / 1000 XP")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 6,
+      background: 'rgba(255,255,255,0.05)',
+      borderRadius: 99,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '62%',
+      height: '100%',
+      background: `linear-gradient(90deg, ${STELLAR_TOKENS.cyan}, ${STELLAR_TOKENS.violet})`,
+      boxShadow: `0 0 8px ${STELLAR_TOKENS.cyan}`
+    }
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 8,
+      marginTop: 14
+    }
+  }, [{
+    l: 'Total',
+    v: '142',
+    u: 'specimens'
+  }, {
+    l: 'Streak',
+    v: '7',
+    u: 'days'
+  }, {
+    l: 'Hours',
+    v: '94.5',
+    u: 'observed'
+  }].map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 12,
+      padding: '12px 10px',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, s.l), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 20,
+      fontWeight: 700,
+      marginTop: 2
+    }
+  }, s.v), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 8
+  }, s.u)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 20
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, null, "Settings"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      background: 'rgba(14,18,48,0.5)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 16,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\uD83D\uDEF0",
+    label: "Achievements",
+    detail: "5/9",
+    onClick: () => nav('achievements')
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\u23E9",
+    label: "Demo timer speed",
+    detail: '× ' + PLS.speed,
+    onClick: () => {
+      const o = [60, 240, 600];
+      const n = o[(o.indexOf(PLS.speed) + 1) % o.length];
+      plsSet({
+        speed: n
+      });
+      plsToast(`A 25 min observation now takes about ${Math.round(1500 / n)} s`);
+    }
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\uD83C\uDF0C",
+    label: "Ambient Sound",
+    detail: "Deep Space"
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\u23F0",
+    label: "Reminders",
+    detail: "Daily 09:00"
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\u2726",
+    label: "Strict Mode",
+    detail: PLS.strict === false ? 'Off' : 'On',
+    onClick: () => plsSet({
+      strict: PLS.strict === false
+    })
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\u25D0",
+    label: "Theme",
+    detail: "Cosmic Cyan"
+  }), /*#__PURE__*/React.createElement(SettingsRow, {
+    icon: "\u2709",
+    label: "Invite a friend",
+    last: true,
+    onClick: () => plsToast('Invite link copied: planntio.app/c/KAYO')
+  })))), /*#__PURE__*/React.createElement(TabBar, {
+    active: "profile",
+    onChange: t => nav(t)
+  }));
+}
+function SettingsRow({
+  icon,
+  label,
+  detail,
+  last,
+  onClick
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: onClick,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      padding: '14px 16px',
+      borderBottom: last ? 'none' : '1px solid rgba(255,255,255,0.04)',
+      cursor: onClick ? 'pointer' : 'default'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: 8,
+      background: 'rgba(123,227,255,0.10)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: FONTS.mono,
+      fontSize: 14,
+      color: STELLAR_TOKENS.cyan
+    }
+  }, icon), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      fontFamily: FONTS.body,
+      fontSize: 14,
+      fontWeight: 500
+    }
+  }, label), detail && /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10
+  }, detail), /*#__PURE__*/React.createElement("svg", {
+    width: "8",
+    height: "14",
+    viewBox: "0 0 8 14",
+    style: {
+      marginLeft: 6
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M1 1l6 6-6 6",
+    stroke: STELLAR_TOKENS.muted,
+    strokeWidth: "1.5",
+    fill: "none",
+    strokeLinecap: "round"
+  })));
+}
+
+// ─────────────────────────────────────────────────────────────
+// ONBOARDING — 3 steps
+// ─────────────────────────────────────────────────────────────
+function OnboardingScreen({
+  step = 0,
+  nav
+}) {
+  const steps = [{
+    planet: /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: "aurora",
+      size: 180
+    }),
+    title: 'Observe the cosmos',
+    body: 'Stellar turns time into specimens. Set an observation window, and a planet will form across it.',
+    cta: 'Continue'
+  }, {
+    planet: /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        gap: 4
+      }
+    }, /*#__PURE__*/React.createElement(Planet, {
+      progress: 0.15,
+      species: "verdant",
+      size: 60
+    }), /*#__PURE__*/React.createElement(Planet, {
+      progress: 0.5,
+      species: "verdant",
+      size: 70
+    }), /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: "verdant",
+      size: 80
+    })),
+    title: 'Stay with the telescope',
+    body: 'As long as Stellar stays open, dust accretes into a habitable world. Leave, and the gravity well collapses.',
+    cta: 'Continue'
+  }, {
+    planet: /*#__PURE__*/React.createElement(Planet, {
+      progress: 1,
+      species: "halcyon",
+      size: 180
+    }),
+    title: 'Build your universe',
+    body: 'Every completed observation adds a specimen to your private universe. Earn stardust to unlock new species.',
+    cta: 'Begin'
+  }];
+  const s = steps[step];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 100,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, s.planet), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 360,
+      left: 28,
+      right: 28,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 10,
+    color: STELLAR_TOKENS.cyan
+  }, "STEP ", step + 1, " / 3"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      fontWeight: 700,
+      marginTop: 12,
+      letterSpacing: -0.4,
+      lineHeight: 1.1
+    }
+  }, s.title), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 14,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 14,
+      lineHeight: 1.55
+    }
+  }, s.body)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 160,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 6
+    }
+  }, steps.map((_, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: i === step ? 22 : 6,
+      height: 6,
+      borderRadius: 999,
+      background: i === step ? STELLAR_TOKENS.cyan : 'rgba(255,255,255,0.15)',
+      transition: 'all 0.3s'
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 60,
+      left: 28,
+      right: 28
+    }
+  }, /*#__PURE__*/React.createElement(PrimaryButton, {
+    onClick: () => step < 2 ? nav('onboarding', step + 1) : nav('home')
+  }, s.cta), step < 2 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => nav('home'),
+    style: {
+      background: 'none',
+      border: 'none',
+      color: STELLAR_TOKENS.dim,
+      fontFamily: FONTS.mono,
+      fontSize: 10,
+      letterSpacing: 1.5,
+      cursor: 'pointer',
+      textTransform: 'uppercase'
+    }
+  }, "Skip"))));
+}
+Object.assign(window, {
+  UniverseScreen,
+  StatsScreen,
+  AchievementsScreen,
+  CrewScreen,
+  ShopScreen,
+  ProfileScreen,
+  OnboardingScreen,
+  buildHistory
+});
+</script>
+<script>
+// ─────────────────────────────────────────────────────────────
+// Stellar — Milestone screens shown DURING active focus.
+// Three formation milestones celebrate progress without breaking focus:
+//   25% · Accretion         — dust has coalesced into a protoplanet
+//   50% · Molten Core       — gravity has ignited a stable interior
+//   75% · Atmosphere        — gases have settled into stable bands
+//
+// Two consumers:
+//   1. Static <MilestoneScreen> — for canvas artboards (one per stage)
+//   2. <MilestoneOverlay>       — auto-fades over the active session
+//      when the planet crosses each threshold
+// ─────────────────────────────────────────────────────────────
+
+const MILESTONES = [{
+  id: 1,
+  threshold: 0.25,
+  stage: 'Accretion Achieved',
+  code: 'M-01',
+  headline: 'Dust has coalesced',
+  body: 'Gravitational binding established. Protoplanet detected within the observation field.',
+  metric: 'Mass · 1.18 × 10²⁴ kg',
+  progress: 0.28,
+  color: '#ffcd6b'
+}, {
+  id: 2,
+  threshold: 0.50,
+  stage: 'Molten Core Stable',
+  code: 'M-02',
+  headline: 'A heart has formed',
+  body: 'Pressure-induced fusion at the core has reached steady state. Magnetic field detected.',
+  metric: 'Core temp · 4,820 K',
+  progress: 0.52,
+  color: '#ff7a3a'
+}, {
+  id: 3,
+  threshold: 0.75,
+  stage: 'Atmosphere Forming',
+  code: 'M-03',
+  headline: 'Gases settle into bands',
+  body: 'Volatile compounds are stratifying into stable atmospheric layers. Classification imminent.',
+  metric: 'Pressure · 1.04 atm',
+  progress: 0.78,
+  color: '#7be3ff'
+}];
+
+// ─────────────────────────────────────────────────────────────
+// Static milestone screen — designed for canvas display.
+// ─────────────────────────────────────────────────────────────
+function MilestoneScreen({
+  milestoneId = 1,
+  species = 'verdant',
+  duration = 25
+}) {
+  const m = MILESTONES.find(x => x.id === milestoneId) || MILESTONES[0];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      color: STELLAR_TOKENS.text,
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: `radial-gradient(circle at 50% 38%, ${m.color}1a, transparent 60%)`,
+      pointerEvents: 'none'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      right: 24,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: '50%',
+      background: m.color,
+      boxShadow: `0 0 8px ${m.color}`,
+      animation: 'stellarPulse 1.6s ease-in-out infinite'
+    }
+  }), /*#__PURE__*/React.createElement(MonoLabel, {
+    color: m.color,
+    size: 10
+  }, "\u25CF MILESTONE ", m.code)), /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "OBS \xB7 ", duration, "m")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 110,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 30,
+      fontWeight: 700,
+      letterSpacing: -0.6,
+      lineHeight: 1.05
+    }
+  }, m.stage), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 14,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 8,
+      fontStyle: 'italic'
+    }
+  }, "\u201C", m.headline, ".\u201D")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 230,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 280,
+      height: 280,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      width: 260,
+      height: 260,
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${m.color}22, transparent 60%)`,
+      filter: 'blur(12px)'
+    }
+  }), /*#__PURE__*/React.createElement("svg", {
+    width: 280,
+    height: 280,
+    style: {
+      position: 'absolute',
+      inset: 0
+    }
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: 140,
+    cy: 140,
+    r: 130,
+    fill: "none",
+    stroke: m.color,
+    strokeWidth: 1,
+    strokeOpacity: 0.25,
+    strokeDasharray: "2 4"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: 140,
+    cy: 140,
+    r: 120,
+    fill: "none",
+    stroke: m.color,
+    strokeWidth: 0.5,
+    strokeOpacity: 0.4
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: 140,
+    cy: 140,
+    r: 130,
+    fill: "none",
+    stroke: m.color,
+    strokeWidth: 2,
+    strokeDasharray: `${m.progress * 2 * Math.PI * 130} ${2 * Math.PI * 130}`,
+    transform: "rotate(-90 140 140)",
+    strokeLinecap: "round",
+    style: {
+      filter: `drop-shadow(0 0 6px ${m.color})`
+    }
+  }), [0.25, 0.5, 0.75, 1].map((p, i) => {
+    const ang = p * Math.PI * 2 - Math.PI / 2;
+    const x = 140 + Math.cos(ang) * 130;
+    const y = 140 + Math.sin(ang) * 130;
+    const reached = m.progress >= p - 0.02;
+    return /*#__PURE__*/React.createElement("circle", {
+      key: i,
+      cx: x,
+      cy: y,
+      r: 4,
+      fill: reached ? m.color : '#1a1f3a',
+      stroke: m.color,
+      strokeWidth: 1.5,
+      style: reached ? {
+        filter: `drop-shadow(0 0 4px ${m.color})`
+      } : {}
+    });
+  })), /*#__PURE__*/React.createElement(Planet, {
+    progress: m.progress,
+    species: species,
+    size: 200
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 540,
+      left: 24,
+      right: 24,
+      padding: 16,
+      background: 'rgba(14,18,48,0.5)',
+      border: `1px solid ${m.color}33`,
+      borderRadius: 16
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9,
+    color: m.color
+  }, "OBSERVATION NOTE"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.text,
+      marginTop: 6,
+      lineHeight: 1.5
+    }
+  }, m.body), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      paddingTop: 10,
+      borderTop: '1px solid rgba(255,255,255,0.05)',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "READING"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      color: m.color,
+      letterSpacing: 1
+    }
+  }, m.metric))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 70,
+      left: 24,
+      right: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, [1, 2, 3].map(i => {
+    const reached = i <= m.id;
+    const isCurrent = i === m.id;
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: i
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 4,
+        opacity: reached ? 1 : 0.35
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 28,
+        height: 28,
+        borderRadius: '50%',
+        background: isCurrent ? m.color : reached ? `${m.color}44` : 'rgba(255,255,255,0.05)',
+        border: `1.5px solid ${reached ? m.color : 'rgba(255,255,255,0.15)'}`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontFamily: FONTS.mono,
+        fontWeight: 700,
+        fontSize: 11,
+        color: isCurrent ? '#04060f' : reached ? m.color : STELLAR_TOKENS.muted,
+        boxShadow: isCurrent ? `0 0 12px ${m.color}` : 'none'
+      }
+    }, reached && !isCurrent ? '✓' : i), /*#__PURE__*/React.createElement(MonoLabel, {
+      size: 8,
+      color: isCurrent ? m.color : STELLAR_TOKENS.dim
+    }, ['Accretion', 'Core', 'Atmos'][i - 1])), i < 3 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        height: 1,
+        background: i < m.id ? `${m.color}66` : 'rgba(255,255,255,0.08)'
+      }
+    }));
+  }))));
+}
+
+// ─────────────────────────────────────────────────────────────
+// MilestoneOverlay — slides in during a live session when a
+// threshold is crossed. Self-dismisses after `duration` ms.
+// ─────────────────────────────────────────────────────────────
+function MilestoneOverlay({
+  milestoneId,
+  species,
+  onDismiss,
+  duration = 4000
+}) {
+  const m = MILESTONES.find(x => x.id === milestoneId);
+  const [phase, setPhase] = React.useState('in'); // in | hold | out
+
+  React.useEffect(() => {
+    if (!m) return;
+    setPhase('in');
+    const t1 = setTimeout(() => setPhase('hold'), 50);
+    const t2 = setTimeout(() => setPhase('out'), duration - 400);
+    const t3 = setTimeout(() => onDismiss && onDismiss(), duration);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [milestoneId]);
+  if (!m) return null;
+  const visible = phase !== 'in' && phase !== 'out';
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: 80,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: `radial-gradient(circle at 50% 50%, ${m.color}30, transparent 65%), rgba(4,6,15,0.55)`,
+      backdropFilter: visible ? 'blur(8px)' : 'blur(0px)',
+      WebkitBackdropFilter: visible ? 'blur(8px)' : 'blur(0px)',
+      opacity: visible ? 1 : 0,
+      transition: 'opacity 350ms ease, backdrop-filter 350ms ease'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 320,
+      padding: '24px 22px 22px',
+      background: 'rgba(14,18,48,0.92)',
+      border: `1px solid ${m.color}66`,
+      borderRadius: 22,
+      boxShadow: `0 12px 48px rgba(0,0,0,0.6), 0 0 30px ${m.color}33`,
+      transform: visible ? 'translateY(0) scale(1)' : 'translateY(20px) scale(0.96)',
+      opacity: visible ? 1 : 0,
+      transition: 'all 400ms cubic-bezier(0.2, 0.7, 0.3, 1)',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: '50%',
+      background: m.color,
+      boxShadow: `0 0 8px ${m.color}`,
+      animation: 'stellarPulse 1.4s ease-in-out infinite'
+    }
+  }), /*#__PURE__*/React.createElement(MonoLabel, {
+    color: m.color,
+    size: 10
+  }, "MILESTONE ", m.code)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: m.progress,
+    species: species,
+    size: 84
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 22,
+      fontWeight: 700,
+      letterSpacing: -0.4
+    }
+  }, m.stage), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 8,
+      lineHeight: 1.5,
+      fontStyle: 'italic'
+    }
+  }, "\u201C", m.headline, ".\u201D"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      padding: '10px 12px',
+      background: 'rgba(255,255,255,0.03)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 10,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "READING"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      color: m.color,
+      letterSpacing: 1
+    }
+  }, m.metric)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: 16
+    }
+  }, [1, 2, 3].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: i === m.id ? 22 : 5,
+      height: 5,
+      borderRadius: 999,
+      background: i <= m.id ? m.color : 'rgba(255,255,255,0.15)',
+      boxShadow: i === m.id ? `0 0 6px ${m.color}` : 'none',
+      transition: 'all 0.3s'
+    }
+  })))));
+}
+
+// Static version for canvas previews — skips the in/out lifecycle and
+// keeps the card in its "visible" state so screenshots are stable.
+function MilestoneOverlayStatic({
+  milestoneId,
+  species
+}) {
+  const m = MILESTONES.find(x => x.id === milestoneId);
+  if (!m) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: 80,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      inset: 0,
+      background: `radial-gradient(circle at 50% 50%, ${m.color}30, transparent 65%), rgba(4,6,15,0.55)`,
+      backdropFilter: 'blur(8px)',
+      WebkitBackdropFilter: 'blur(8px)'
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative',
+      width: 320,
+      padding: '24px 22px 22px',
+      background: 'rgba(14,18,48,0.92)',
+      border: `1px solid ${m.color}66`,
+      borderRadius: 22,
+      boxShadow: `0 12px 48px rgba(0,0,0,0.6), 0 0 30px ${m.color}33`,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: '50%',
+      background: m.color,
+      boxShadow: `0 0 8px ${m.color}`
+    }
+  }), /*#__PURE__*/React.createElement(MonoLabel, {
+    color: m.color,
+    size: 10
+  }, "MILESTONE ", m.code)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(Planet, {
+    progress: m.progress,
+    species: species,
+    size: 84
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.display,
+      fontSize: 22,
+      fontWeight: 700,
+      letterSpacing: -0.4
+    }
+  }, m.stage), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONTS.body,
+      fontSize: 13,
+      color: STELLAR_TOKENS.dim,
+      marginTop: 8,
+      lineHeight: 1.5,
+      fontStyle: 'italic'
+    }
+  }, "\u201C", m.headline, ".\u201D"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      padding: '10px 12px',
+      background: 'rgba(255,255,255,0.03)',
+      border: '1px solid rgba(255,255,255,0.05)',
+      borderRadius: 10,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(MonoLabel, {
+    size: 9
+  }, "READING"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: FONTS.mono,
+      fontSize: 11,
+      color: m.color,
+      letterSpacing: 1
+    }
+  }, m.metric)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: 16
+    }
+  }, [1, 2, 3].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: i === m.id ? 22 : 5,
+      height: 5,
+      borderRadius: 999,
+      background: i <= m.id ? m.color : 'rgba(255,255,255,0.15)',
+      boxShadow: i === m.id ? `0 0 6px ${m.color}` : 'none'
+    }
+  })))));
+}
+Object.assign(window, {
+  MILESTONES,
+  MilestoneScreen,
+  MilestoneOverlay,
+  MilestoneOverlayStatic
+});
+</script>
+<script>
+// ─────────────────────────────────────────────────────────────
+// Stellar — main app: per-phone state, routing, timer, tweaks
+// ─────────────────────────────────────────────────────────────
+
+const TAGS = ['Deep Work', 'Study', 'Read', 'Train', 'Rest', 'Build'];
+function defaultState(overrides = {}) {
+  return {
+    screen: 'home',
+    variant: 'v1',
+    step: 0,
+    duration: 25,
+    species: 'verdant',
+    tag: 'Deep Work',
+    tags: TAGS,
+    remaining: 25 * 60,
+    total: 25 * 60,
+    ...overrides
+  };
+}
+
+// PhoneApp manages a single phone's state — its own screen + timer.
+function PhoneApp({
+  start = {}
+}) {
+  usePLS();
+  const demoSpeed = PLS.speed;
+  const [state, setState] = React.useState(() => defaultState(start));
+  const msRef = React.useRef(null);
+  const prevScreen = React.useRef(state.screen);
+  const [milestone, setMilestoneRaw] = React.useState(null); // 1 | 2 | 3 | null
+  const setMilestone = m => {
+    msRef.current = m;
+    setMilestoneRaw(m);
+  };
+  const milestoneSeenRef = React.useRef(new Set());
+  const tickRef = React.useRef(null);
+  const set = patch => setState(s => ({
+    ...s,
+    ...patch
+  }));
+  const nav = React.useCallback((screen, extra) => {
+    setState(s => {
+      const next = {
+        ...s,
+        screen
+      };
+      if (screen === 'active') {
+        next.total = s.duration * 60;
+        next.remaining = s.duration * 60;
+      }
+      if (screen === 'onboarding' && typeof extra === 'number') next.step = extra;
+      return next;
+    });
+  }, []);
+
+  // Timer — only runs on the active screen.
+  // Milestone overlays fire when the formation crosses 25 / 50 / 75 %
+  // for the first time within this session. Reset on (re-)entry to active.
+  React.useEffect(() => {
+    clearInterval(tickRef.current);
+    if (state.screen !== 'active') {
+      // entering anything else clears the seen-set so a fresh observation
+      // gets a fresh round of milestones
+      if (state.screen !== 'active') milestoneSeenRef.current = new Set();
+      return;
+    }
+    tickRef.current = setInterval(() => {
+      setState(s => {
+        if (s.screen !== 'active' || msRef.current) return s;
+        const next = Math.max(0, s.remaining - demoSpeed * 0.05);
+        const progress = s.total > 0 ? 1 - next / s.total : 0;
+        // check thresholds — fire once each
+        const seen = milestoneSeenRef.current;
+        for (const m of [{
+          id: 1,
+          t: 0.25
+        }, {
+          id: 2,
+          t: 0.50
+        }, {
+          id: 3,
+          t: 0.75
+        }]) {
+          if (progress >= m.t && !seen.has(m.id)) {
+            seen.add(m.id);
+            setMilestone(m.id);
+            break;
+          }
+        }
+        if (next === 0) return {
+          ...s,
+          remaining: 0,
+          screen: 'complete'
+        };
+        return {
+          ...s,
+          remaining: next
+        };
+      });
+    }, 50);
+    return () => clearInterval(tickRef.current);
+  }, [state.screen, demoSpeed]);
+
+  // record each finished or collapsed observation once
+  React.useEffect(() => {
+    const was = prevScreen.current;
+    prevScreen.current = state.screen;
+    if (was !== 'active') return;
+    if (state.screen === 'complete') {
+      const dust = Math.floor(state.duration * 1.2);
+      plsSet({
+        stardust: PLS.stardust + dust,
+        log: [...PLS.log, {
+          sp: state.species,
+          mins: state.duration,
+          tag: state.tag,
+          failed: false,
+          dust
+        }]
+      });
+    } else if (state.screen === 'failed') {
+      plsSet({
+        stardust: Math.max(0, PLS.stardust - 12),
+        log: [...PLS.log, {
+          sp: state.species,
+          mins: state.duration,
+          tag: state.tag,
+          failed: true,
+          dust: -12
+        }]
+      });
+    }
+  }, [state.screen]);
+  const Home = state.variant === 'v2' ? HomeV2 : HomeV1;
+  const Active = state.variant === 'v2' ? ActiveV2 : ActiveV1;
+  let screen;
+  switch (state.screen) {
+    case 'onboarding':
+      screen = /*#__PURE__*/React.createElement(OnboardingScreen, {
+        step: state.step,
+        nav: nav
+      });
+      break;
+    case 'home':
+      screen = /*#__PURE__*/React.createElement(Home, {
+        state: state,
+        set: set,
+        nav: nav
+      });
+      break;
+    case 'active':
+      screen = /*#__PURE__*/React.createElement(Active, {
+        state: state,
+        nav: nav
+      });
+      break;
+    case 'complete':
+      screen = /*#__PURE__*/React.createElement(CompleteScreen, {
+        state: state,
+        nav: nav
+      });
+      break;
+    case 'failed':
+      screen = /*#__PURE__*/React.createElement(FailedScreen, {
+        state: state,
+        nav: nav
+      });
+      break;
+    case 'universe':
+      screen = /*#__PURE__*/React.createElement(UniverseScreen, {
+        state: state,
+        set: set,
+        nav: nav
+      });
+      break;
+    case 'stats':
+      screen = /*#__PURE__*/React.createElement(StatsScreen, {
+        nav: nav
+      });
+      break;
+    case 'achievements':
+      screen = /*#__PURE__*/React.createElement(AchievementsScreen, {
+        nav: nav
+      });
+      break;
+    case 'social':
+      screen = /*#__PURE__*/React.createElement(CrewScreen, {
+        nav: nav
+      });
+      break;
+    case 'shop':
+      screen = /*#__PURE__*/React.createElement(ShopScreen, {
+        nav: nav
+      });
+      break;
+    case 'profile':
+      screen = /*#__PURE__*/React.createElement(ProfileScreen, {
+        nav: nav
+      });
+      break;
+    default:
+      screen = /*#__PURE__*/React.createElement(Home, {
+        state: state,
+        set: set,
+        nav: nav
+      });
+  }
+  return /*#__PURE__*/React.createElement(StellarPhone, null, screen, milestone && state.screen === 'active' && /*#__PURE__*/React.createElement(MilestoneOverlay, {
+    milestoneId: milestone,
+    species: state.species,
+    onDismiss: () => setMilestone(null),
+    duration: 1900
+  }), state.screen === 'active' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 50,
+      left: 0,
+      right: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      zIndex: 40,
+      pointerEvents: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '5px 11px',
+      borderRadius: 999,
+      background: 'rgba(255,205,107,0.12)',
+      border: '1px solid rgba(255,205,107,0.35)',
+      fontFamily: FONTS.mono,
+      fontSize: 9,
+      letterSpacing: 1.4,
+      color: STELLAR_TOKENS.amber
+    }
+  }, "DEMO \xB7 TIME \xD7 ", demoSpeed)), /*#__PURE__*/React.createElement(PlsToast, null));
+}
+
+// ─────────────────────────────────────────────────────────────
+
+function Root() {
+  const q = new URLSearchParams(location.search);
+  const [speed, setSpeed] = React.useState(Number(q.get('speed')) || 60);
+  const [k, setK] = React.useState(0);
+  const start = {
+    screen: q.get('start') || 'home',
+    variant: 'v1',
+    step: 0
+  };
+  React.useEffect(() => {
+    const fit = () => {
+      const s = Math.min((innerWidth - 8) / 402, (innerHeight - 8) / 874, 1.25);
+      document.documentElement.style.setProperty('--s', s);
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, []);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "fit"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "dev"
+  }, /*#__PURE__*/React.createElement(PhoneApp, {
+    key: k,
+    start: start
+  })));
+}
+{
+  const st = document.createElement('style');
+  st.textContent = '@keyframes plsIn{from{opacity:0;transform:translateY(-10px)}}';
+  document.head.appendChild(st);
+}
+const q0 = new URLSearchParams(location.search);
+if (q0.get('speed')) PLS.speed = Number(q0.get('speed'));
+ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(Root, null));
+</script>
+</body></html>

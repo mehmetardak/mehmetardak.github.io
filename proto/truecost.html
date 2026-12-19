@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>TrueCost</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: short guide on the left, the live phone prototype on the right; stacks on narrow screens.
+   Serious, neutral system: black, white and greys; one muted red used only for the climate cost. */
+:root{
+  --deep:#111111;--deep2:#2A2A2A;--accent:#C8372D;--mint:#FFFFFF;
+  --bg:#F6F6F6;--card:#FFFFFF;--line:#E4E4E4;--text:#111111;--muted:#6B6B6B;
+  --pub:#D64235;--paid:#E6E6E6;--clim:#2E9E5B;--ok:#111111;
+  --fuel:#111111;--gas:#111111;--heat:#111111;--elec:#111111;
+  --page:#EDEDED;--pageInk:#111111;--pageMuted:#666666;--panel:#FFFFFF;--panelLine:#DDDDDD;
+  --display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#141414;--pageInk:#EDEDED;--pageMuted:#9A9A9A;--panel:#1E1E1E;--panelLine:#333333;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#141414;--pageInk:#EDEDED;--pageMuted:#9A9A9A;--panel:#1E1E1E;--panelLine:#333333;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page);color:var(--pageInk);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.i{width:20px;height:20px;flex:none;display:block}
+.wrap{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+
+/* ---------- side guide ---------- */
+.side{display:grid;gap:18px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;margin:0}
+.brand svg{width:38px;height:38px}.brand em{font-style:normal;color:var(--accent)}
+.side h1{font-family:var(--display);font-size:clamp(30px,4.4vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+.side .lede{color:var(--pageMuted);font-size:16px;margin:0;max-width:52ch}
+.team{font-size:13px;font-weight:700;color:var(--pageMuted);margin:0}
+.flow{background:var(--panel);border:1px solid var(--panelLine);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.flow h2{margin:0;font-size:15px;display:flex;align-items:center;gap:10px}
+.flow h2 .n{width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px}
+.flow p{margin:0;color:var(--pageMuted);font-size:13.5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.sb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--panelLine);background:var(--panel);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px}
+.sb .i{width:16px;height:16px;color:var(--c,var(--accent))}
+.sb:hover{border-color:var(--c,var(--accent))}
+details{background:var(--panel);border:1px solid var(--panelLine);border-radius:16px;padding:12px 16px;font-size:13px;color:var(--pageMuted)}
+summary{cursor:pointer;font-weight:700;color:var(--pageInk)}
+details p{margin:8px 0 0}
+details a{color:var(--accent)}
+
+/* ---------- phone ---------- */
+.phone{width:380px;max-width:100%;background:#081B1A;border-radius:46px;padding:12px;box-shadow:0 30px 60px rgba(8,27,26,.28)}
+.screen{background:var(--bg);color:var(--text);border-radius:34px;height:760px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (max-width:420px){.screen{height:680px}}
+.status{display:flex;justify-content:space-between;padding:12px 26px 2px;font-size:13px;font-weight:700}
+.top{display:flex;align-items:center;gap:8px;padding:6px 18px 4px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:20px;margin-right:auto}
+.logo svg{width:28px;height:28px}.logo em{font-style:normal;color:var(--accent)}
+.ib{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib .i{width:18px;height:18px}
+.ib b{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.view{flex:1;overflow-y:auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.view>*{flex-shrink:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--card);padding:6px 10px 12px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;font-size:12px;font-weight:700;color:#8A9694;position:relative}
+.tab .i{width:22px;height:22px}
+.tab.on{color:var(--text)}.tab.on .i{color:var(--accent)}
+.tab .dot{position:absolute;top:6px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* shared pieces */
+.h{font-family:var(--display);font-weight:800;color:var(--text);margin:0;line-height:1.1;text-wrap:balance}
+.h.xl{font-size:30px}.h.l{font-size:22px}.h.m{font-size:17px}
+.mut{color:var(--muted);font-size:13.5px;margin:0}
+.lab{font-size:12px;font-weight:700;color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hero{background:var(--deep);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:var(--deep2)}
+.hero>*{position:relative}
+.hero .lab{color:#A9CFC8}
+.big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--mint);font-variant-numeric:tabular-nums}
+.tile{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.tile.s{width:34px;height:34px;border-radius:11px}.tile.s .i{width:18px;height:18px}
+.cta{border:0;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:15px 16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.cta.dark{background:var(--deep)}
+.cta.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.cta .i{width:18px;height:18px}
+.link{border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:6px 0;display:inline-flex;align-items:center;gap:4px;align-self:center}
+.back{border:0;background:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:2px 0;align-self:flex-start}
+.back .i{width:18px;height:18px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.bar span{display:block;height:100%;border-radius:3px}
+.keys{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}
+.keys span{display:inline-flex;align-items:center;gap:5px}
+.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.prog{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden}
+.prog span{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .6s ease}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:700;font-size:12.5px;color:var(--muted)}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.pill .i{width:14px;height:14px}
+
+/* onboarding */
+.steps{display:flex;gap:6px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--accent)}
+.ill{width:100%;height:auto;display:block;border-radius:22px}
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.promise div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.opt .i{width:22px;height:22px}
+.opt.on{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep);color:var(--text)}
+.opt.on .i{color:var(--accent)}
+select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card);color:var(--text);width:100%}
+.can{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.can div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;font-size:12.5px}
+.can p{margin:0;display:flex;gap:6px;align-items:center}
+.can .i{width:15px;height:15px}
+.bank{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:12px;font-weight:700;width:100%;text-align:left}
+.bank .i{margin-left:auto;color:var(--muted)}
+.mono{width:34px;height:34px;border-radius:10px;background:var(--deep);color:var(--mint);display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.loader{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.ring{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* home */
+.hero .two{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:6px 0 14px}
+.hero .paid{text-align:right;font-size:13px;color:#A9CFC8}
+.hero .paid b{display:block;font-family:var(--display);font-size:22px;color:#fff}
+.hero .keys{color:#D6E9E5;margin-top:10px}
+.row{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left}
+.row .t{font-weight:700;font-size:14px;margin:0}
+.row .s{font-size:12px;color:var(--muted);margin:0}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}
+.row .r b{display:block;font-size:15px}
+.row .r span{font-size:11.5px;color:var(--muted)}
+.row.new{animation:pop .7s ease}
+@keyframes pop{from{background:#FFF1EA}to{background:var(--card)}}
+.nudge{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:0;width:100%;text-align:left;border-radius:18px;padding:12px 14px;background:#FFEDE5;color:var(--text)}
+.nudge .i{color:var(--accent)}
+.nudge b{font-size:14px}.nudge span{display:block;font-size:12px;color:var(--muted)}
+
+/* notification */
+.notif{position:absolute;left:10px;right:10px;top:10px;z-index:6;border:0;background:rgba(255,255,255,.97);border-radius:20px;padding:12px;box-shadow:0 14px 34px rgba(8,27,26,.28);display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;text-align:left;transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2),visibility 0s .45s;visibility:hidden}
+.notif.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.notif .ap{font-size:11px;color:var(--muted);font-weight:700;margin:0}
+.notif b{font-size:14px;display:block}.notif p{margin:0;font-size:13px}
+.notif svg.lg{width:36px;height:36px}
+
+/* guess + receipt */
+.guess{display:grid;gap:14px;text-align:center}
+.gv{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);height:30px}
+.rng{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.rhead{display:flex;align-items:center;gap:12px}
+.rhead .t{font-weight:800;font-size:16px;margin:0}
+.reveal .big{color:var(--mint)}
+.reveal .sub{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:#B5B5B5}
+.score{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px;color:#fff}
+.parts{display:grid;gap:8px}
+.part{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.part p{margin:0;font-size:14px}.part small{display:block;font-size:12px;color:var(--muted)}
+.part b{font-variant-numeric:tabular-nums}
+.trust{display:flex;align-items:center;gap:10px;font-size:13px;color:#1D6E4C;background:#E4F5EC;border-radius:14px;padding:10px 12px}
+.trust .i{width:18px;height:18px}
+.trust button{margin-left:auto;border:0;background:none;color:#1D6E4C;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:2px}
+.sheet{position:absolute;inset:0;z-index:7;background:rgba(8,27,26,.35);display:flex;align-items:flex-end}
+.sheet .pan{background:var(--card);border-radius:24px 24px 0 0;padding:18px;width:100%;display:grid;gap:12px;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40%)}to{transform:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.how{display:grid;gap:10px}
+.how div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px}
+
+/* save */
+.tip{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto 26px;gap:12px;align-items:center;width:100%;text-align:left}
+.tip .t{font-weight:700;font-size:14px;margin:0}
+.tip b{color:var(--ok);font-variant-numeric:tabular-nums;font-size:14px}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.tip.on{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.tip.on .tick{background:var(--ok);border-color:var(--ok)}
+.tick .i{width:14px;height:14px}
+.way{display:grid;grid-template-columns:34px minmax(0,1fr) 56px;gap:10px;align-items:center}
+.way .bw{display:grid;gap:4px}
+.way .bw p{margin:0;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.way .bw p span{color:var(--muted);font-weight:400;font-size:12px}
+.way .track{height:10px;border-radius:5px;background:#EEF2F1;overflow:hidden}
+.way .track span{display:block;height:100%;border-radius:5px;background:var(--paid)}
+.way.best .track span{background:var(--ok)}
+.way b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.way.best b{color:var(--ok)}
+.alert{display:flex;gap:10px;align-items:center;background:#FFF4D6;border-radius:16px;padding:11px 12px;font-size:13px}
+.alert .i{color:var(--elec)}
+
+/* together */
+.tog .crowd{width:100%;height:auto;display:block;margin:-6px 0 4px}
+.tog .tagline{font-family:var(--display);font-weight:800;font-size:26px;color:var(--mint);margin:0}
+.tog p{margin:0}
+.count{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#D6E9E5;margin:10px 0 6px}
+.count b{font-family:var(--display);font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;text-align:center;position:relative}
+.act.on{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.act .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
+.act .ok .i{width:11px;height:11px}
+.ringwrap{display:flex;align-items:center;gap:10px}
+.fund{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fund div{background:#F3F6F5;border-radius:14px;padding:10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}
+.fund b{display:block;font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums;line-height:1.1}
+.fund small{font-size:11.5px;color:var(--muted)}
+.story{background:var(--deep);color:#fff;border-radius:22px;padding:20px;display:grid;gap:8px}
+.story .big{font-size:40px}
+
+/* settings + notifications */
+.list{display:grid;gap:8px}
+.set{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:700;font-size:14px}
+.set small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.set>span:nth-child(2){margin-right:auto}
+.sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(18px)}
+.danger{color:#C2412C}
+.drop{position:absolute;left:10px;right:10px;top:92px;z-index:6;background:var(--card);border-radius:20px;box-shadow:0 18px 40px rgba(8,27,26,.28);padding:8px;max-height:60%;overflow:auto;display:grid;gap:2px}
+.ni{border:0;background:none;border-radius:14px;padding:10px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;text-align:left;width:100%;align-items:center}
+.ni.unread{background:#FFF1EA}
+.ni p{margin:0;font-size:13px}.ni b{font-size:13.5px}
+.ni time{font-size:11px;color:var(--muted)}
+.toast{position:absolute;left:18px;right:18px;bottom:86px;z-index:6;background:var(--text);color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;display:flex;align-items:center;gap:10px;animation:up .3s ease}
+.toast button{margin-left:auto;border:0;background:none;color:var(--mint);font-weight:800}
+
+/* v0.8 calm overrides: flatter, smaller radii, no decoration */
+.brand,.logo{font-weight:700;letter-spacing:-.01em}
+.brand em,.logo em{color:inherit;font-weight:400}
+.side h1{font-weight:700;letter-spacing:-.02em}
+.h{font-weight:700;letter-spacing:-.01em}
+.big{font-weight:700;letter-spacing:-.02em;color:#fff}
+.hero{border-radius:14px}
+.hero::before{display:none}
+.hero .lab,.hero .paid{color:#B5B5B5}
+.hero .keys{color:#DADADA}
+.card,.row,.tip,.set,.bank,.promise div,.opt,.can div,.act{border-radius:12px}
+.cta{border-radius:12px;background:var(--deep);font-weight:600}
+.tile{background:#F0F0F0;color:#111;border-radius:10px}
+.tile.s{border-radius:8px}
+.sb .i{color:var(--pageInk)}.sb:hover{border-color:var(--pageInk)}
+.flow,details{border-radius:12px}
+.chip{font-weight:600}
+.phone{background:#1A1A1A;box-shadow:0 24px 50px rgba(0,0,0,.22)}
+.notif{box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.drop{box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.sheet{background:rgba(0,0,0,.35)}
+.tab.on .i{color:var(--text)}
+.ib b{background:var(--accent)}
+.trust{color:var(--text);background:#F0F0F0}
+.trust button{color:var(--text)}
+.nudge{background:var(--card);border:1px solid var(--line)}
+.nudge .i{color:var(--text)}
+.row.new{animation:none;border-color:var(--text)}
+.alert{background:#F0F0F0}.alert .i{color:var(--text)}
+.ni.unread{background:#F3F3F3}
+.toast button{color:#fff}
+.tip b{color:var(--text)}
+.tip.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.tip.on .tick{background:var(--text);border-color:var(--text)}
+.tick{border-radius:6px}
+.way.best .track span{background:var(--text)}
+.way.best b{color:var(--text)}
+.way .track{background:#EFEFEF}
+.sw.on{background:var(--text)}
+.steps i.on{background:var(--text)}
+.ring{border-top-color:var(--text)}
+.opt.on .i{color:var(--text)}
+.fund div{background:#F4F4F4}
+.fund b{font-weight:700}
+.story{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px}
+.story .big{color:var(--text)}
+.plain{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.plain li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.plain li small{display:block;color:var(--muted);font-size:12.5px}
+.prog span{background:#fff}
+.lineact{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;font-weight:600;font-size:14px}
+.lineact small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.lineact .st{font-size:12px;color:var(--muted);font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.lineact .st .i{width:14px;height:14px}
+.danger{color:#B3261E}
+
+/* cash entry */
+.addc{white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 9px;font-weight:600;font-size:12.5px;color:var(--text);display:inline-flex;align-items:center;gap:5px}
+.addc .i{width:15px;height:15px}
+.amt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
+.amt:focus-within{border-color:var(--text)}
+.amt span{font-weight:700;font-size:28px;color:var(--muted)}
+.amt input{border:0;outline:0;font:inherit;font-weight:700;font-size:28px;width:100%;color:var(--text);background:none;padding:0}
+.fld{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card);color:var(--text);width:100%}
+.fld:focus{border-color:var(--text);outline:0}
+.ktiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ktile{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
+.ktile .i{width:20px;height:20px;color:var(--text)}
+.ktile.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);color:var(--text)}
+.prev{display:flex;justify-content:space-between;align-items:center;background:#F3F3F3;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.prev b{color:var(--text);font-size:16px}
+.cashtag{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--text)}
+.cashtag .i{width:12px;height:12px}
+.cta:disabled{opacity:.35}
+.choice{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left}
+.choice b{font-size:15px;display:block}.choice small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.choice .tag3{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;display:inline-block;margin-top:6px}
+.choice>.i{color:var(--muted)}
+.empty{border:1px dashed #CFCFCF;border-radius:12px;padding:22px 16px;display:grid;gap:10px;justify-items:center;text-align:center;background:var(--card)}
+.empty p{margin:0}
+.hint{font-size:13px;color:#B5B5B5;margin:12px 0 0}
+.srch{padding:9px 12px}.srch .i{width:18px;height:18px;color:var(--muted)}.srch input{font-size:15px;font-weight:500}
+.vline{display:flex;gap:8px;align-items:center;margin:-4px 2px 0;font-size:13.5px;color:var(--muted)}.vline .i{width:16px;height:16px;color:var(--text)}
+.vtabs .chip{display:inline-flex;align-items:center;gap:6px}.vtabs .i{width:15px;height:15px}
+.vline .addc{margin-left:auto;font-size:12px;padding:4px 10px 4px 8px}.vline .addc .i{width:13px;height:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>try{if(top!==self)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script><style>.emb,.emb body,.emb #root{background:transparent!important}</style><style>html,body{height:100%;overflow:hidden}body{padding:0!important}.side{display:none!important}.wrap{display:block!important;max-width:none!important}.phone{position:absolute;left:50%;top:50%;width:380px!important;max-width:none!important;margin:0!important;transform:translate(-50%,-50%) scale(var(--s,1))}.screen{height:760px!important}</style>
+<script>{const fit=()=>document.documentElement.style.setProperty('--s',Math.min(innerWidth/380,innerHeight/784,1.25));fit();addEventListener('resize',fit)}</script></head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <p class="brand" id="sideBrand"><span>True<em>Cost</em></span></p>
+    <h1>See the true cost of your energy</h1>
+    <p class="lede">TrueCost spots your fuel and energy payments, shows what they really cost, and turns that into savings and shared action.</p>
+    <p class="team">Group Fox 🦊 · Design for Impact · Prototype v1.1</p>
+
+    <div class="flow"><h2><span class="n">1</span>Set up</h2><p>Four steps: your vehicle, your home, and a bank or adding payments yourself.</p>
+      <div class="btns"><button class="sb" id="restart" type="button" data-ic="rotate-ccw">Start again</button><button class="sb" id="skipBank" type="button" data-ic="pen-line">Use without bank</button></div></div>
+
+    <div class="flow"><h2><span class="n">2</span>Pay and see</h2><p>Make a payment. With a bank it appears by itself; without one, you add it.</p>
+      <div class="btns">
+        <button class="sb" type="button" data-sim="petrol" data-ic="fuel">Petrol €60</button>
+        <button class="sb" type="button" data-sim="diesel" data-ic="fuel">Diesel €85</button>
+        <button class="sb" type="button" data-sim="gas" data-ic="flame">Gas bill €70</button>
+        <button class="sb" type="button" data-sim="elec" data-ic="zap">Electricity €65</button>
+        <button class="sb" type="button" data-sim="heat" data-ic="heater">Heating €110</button>
+        <button class="sb" type="button" id="simCash" data-ic="plus">Add by hand</button>
+      </div></div>
+
+    <div class="flow"><h2><span class="n">3</span>Reduce and act together</h2><p>Pick tips, compare trips, support #TrueCost.</p>
+      <div class="btns">
+        <button class="sb" type="button" id="simAlert" data-ic="triangle-alert">Price alert</button>
+        <button class="sb" type="button" id="goSave" data-ic="trending-down">Open Reduce</button>
+        <button class="sb" type="button" id="goTog" data-ic="users">Open Together</button>
+      </div></div>
+
+    <details id="about"><summary>How we calculate the true cost</summary>
+      <p>True cost = what you paid + public money + climate cost.</p>
+      <p>Sample values for this demo: petrol €1.75/L, diesel €1.70/L, gas €0.60/m³ (public money covers 45%), electricity €0.20/kWh (40%). Climate cost: US$190 per tonne of CO₂ (US EPA), about €0.17/kg. €1 = $1.11.</p>
+      <p>A live version would use each country’s official prices.</p>
+    </details>
+  </div>
+
+  <div class="phone" aria-label="TrueCost app prototype">
+    <div class="screen" id="screen">
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="top" id="top" hidden></div>
+      <button class="notif" id="notif" type="button" aria-live="polite"></button>
+      <div class="drop" id="drop" hidden></div>
+      <div class="view" id="view"></div>
+      <nav class="tabs" id="tabs" hidden></nav>
+      <div id="layer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const ICONS={"apple": "<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\" /> <path d=\"M10 2c1 .5 2 2 2 5\" />", "arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\" /> <path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\" />", "bike": "<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\" /> <circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\" /> <circle cx=\"15\" cy=\"5\" r=\"1\" /> <path d=\"M12 17.5V14l-3-3 4-3 2 3h2\" />", "building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /> <path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /> <path d=\"M10 6h4\" /> <path d=\"M10 10h4\" /> <path d=\"M10 14h4\" /> <path d=\"M10 18h4\" />", "bus": "<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> <circle cx=\"7\" cy=\"17\" r=\"2\" /> <path d=\"M9 17h6\" /> <circle cx=\"17\" cy=\"17\" r=\"2\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "fuel": "<line x1=\"3\" x2=\"15\" y1=\"22\" y2=\"22\" /> <line x1=\"4\" x2=\"14\" y1=\"9\" y2=\"9\" /> <path d=\"M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18\" /> <path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5\" />", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "heater": "<path d=\"M11 8c2-3-2-3 0-6\" /> <path d=\"M15.5 8c2-3-2-3 0-6\" /> <path d=\"M6 10h.01\" /> <path d=\"M6 14h.01\" /> <path d=\"M10 16v-4\" /> <path d=\"M14 16v-4\" /> <path d=\"M18 16v-4\" /> <path d=\"M20 6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3\" /> <path d=\"M5 20v2\" /> <path d=\"M19 20v2\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "landmark": "<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /> <line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /> <line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /> <line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /> <line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /> <polygon points=\"12 2 20 7 4 7\" />", "leaf": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\" /> <path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "pen-line": "<path d=\"M12 20h9\" /> <path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\" />", "plug-zap": "<path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\" /> <path d=\"m2 22 3-3\" /> <path d=\"M7.5 13.5 10 11\" /> <path d=\"M10.5 16.5 13 14\" /> <path d=\"m18 3-4 4h6l-4 4\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /> <path d=\"M12 17.5v-11\" />", "repeat": "<path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />", "search-check": "<path d=\"m8 11 2 2 4-4\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "thermometer": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\" />", "train-front": "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "tree-pine": "<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\" /> <path d=\"M12 22v-3\" />", "trending-down": "<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\" /> <polyline points=\"16 17 22 17 22 11\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "motorbike": "<circle cx=\"5\" cy=\"16\" r=\"3\"/><circle cx=\"19\" cy=\"16\" r=\"3\"/><path d=\"M8 16h6l3-5h-4l-2 2H7\"/><path d=\"M15 6h2l2 5\"/><path d=\"M5 13l2-3h4\"/>", "scooter": "<circle cx=\"6\" cy=\"17\" r=\"2.5\"/><circle cx=\"18\" cy=\"17\" r=\"2.5\"/><path d=\"M8.5 17h6.5l1.5-10h2.5\"/><path d=\"M3.5 14h7.5l1 3\"/>"};
+const I=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const tile=(n,c,s='')=>`<span class="tile ${s}">${I(n)}</span>`;
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111111"/><path d="M6.5 10.5a2 2 0 0 1 2-2H18v15H8.5a2 2 0 0 1-2-2z" fill="#FFFFFF"/><path d="M18 8.5l7.2 6.3a1.6 1.6 0 0 1 0 2.4L18 23.5z" fill="#C8372D"/><circle cx="11" cy="16" r="1.9" fill="#111111"/></svg>`;
+
+// ---------- data (sample values, stored in €) ----------
+const EURUSD=1.107,CO2=190/EURUSD/1000; // € per kg CO₂
+const P={
+  petrol:{name:'Petrol',unit:'L',price:1.75,pub:0,co2:2.31,c:'var(--fuel)',ic:'fuel'},
+  diesel:{name:'Diesel',unit:'L',price:1.70,pub:0,co2:2.68,c:'var(--fuel)',ic:'fuel'},
+  gas:{name:'Gas',unit:'m³',price:0.60,pub:0.45,co2:1.9,c:'var(--gas)',ic:'flame'},
+  heat:{name:'Heating',unit:'m³',price:0.60,pub:0.45,co2:1.9,c:'var(--heat)',ic:'heater'},
+  elec:{name:'Electricity',unit:'kWh',price:0.20,pub:0.40,co2:0.44,c:'var(--elec)',ic:'zap'}};
+const calc=t=>{const p=P[t.kind],q=t.amount/p.price,pub=p.pub?t.amount/(1-p.pub)-t.amount:0,kg=q*p.co2,cl=kg*CO2;return{q,pub,kg,cl,tc:t.amount+pub+cl}};
+const SEED=()=>[{id:1,m:'FuelStop',kind:'petrol',amount:75,date:'3 Nov'},{id:2,m:'City Gas Co.',kind:'gas',amount:95,date:'7 Nov'},{id:3,m:'QuickFuel',kind:'petrol',amount:80,date:'9 Nov'},{id:4,m:'Northway Fuel',kind:'petrol',amount:70,date:'12 Nov'},{id:5,m:'BrightPower',kind:'elec',amount:85,date:'14 Nov'}];
+const SIMS={petrol:{m:'FuelStop',kind:'petrol',amount:60},diesel:{m:'QuickFuel',kind:'diesel',amount:85},gas:{m:'City Gas Co.',kind:'gas',amount:70},elec:{m:'BrightPower',kind:'elec',amount:65},heat:{m:'Building heating',kind:'heat',amount:110}};
+const CUR={EUR:{s:'€',r:1},USD:{s:'$',r:1/EURUSD}};
+const GOAL=100000,BASE=48213;
+const FUND=[{ic:'bus',t:'electric buses',c:500000},{ic:'graduation-cap',t:'teachers for a year',c:55000},{ic:'house',t:'homes insulated',c:10000},{ic:'bike',t:'km of bike lanes',c:400000}];
+const FUND_ME=[{ic:'apple',t:'school meals',c:3.5},{ic:'tree-pine',t:'trees planted',c:5},{ic:'bus',t:'transit passes',c:49},{ic:'sun',t:'solar panels',c:300}];
+const SCALE={me:{t:'You',h:1},city:{t:'Your city',h:400000},country:{t:'Your country',h:20000000}};
+const fresh=()=>({step:'onb1',car:'Petrol',vehs:[{type:'car',fuel:'petrol',model:'',l100:null}],vi:0,get veh(){return this.vehs[this.vi]||this.vehs[0]},heat:'Gas',country:'Germany',bank:'',tx:[],open:null,guess:null,score:null,fresh:null,cur:'EUR',
+  plan:{},route:'centre',alert:false,joined:false,members:BASE,acts:{share:false,challenge:false,sign:false},scale:'city',story:false,
+  cats:{fuel:true,gas:true,heat:true,elec:true},cash:{kind:'petrol',amt:'',where:''},mode:null,back:null,paused:false,notifOn:true,notifs:[],drop:false,sheet:null,toast:null,undo:null,confirmDel:false});
+let S=fresh();
+const V=document.getElementById('view'),TOP=document.getElementById('top'),TABS=document.getElementById('tabs'),N=document.getElementById('notif'),DROP=document.getElementById('drop'),LAYER=document.getElementById('layer');
+
+const fmt=n=>{const c=CUR[S.cur],v=n/c.r,d=Math.abs(v)<10&&Math.round(v*100)%100!==0?2:0;return c.s+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const big=n=>{const c=CUR[S.cur],v=n/c.r;return v>=1e9?c.s+(v/1e9).toFixed(1)+' bn':v>=1e6?c.s+(v/1e6).toFixed(1)+' m':fmt(n)};
+const num=n=>Math.round(n).toLocaleString('en-US');const dec=n=>(+n).toFixed(1);
+const cat=k=>({petrol:'fuel',diesel:'fuel',gas:'gas',heat:'heat',elec:'elec'})[k];
+const act=t=>!t.excluded&&S.cats[cat(t.kind)];
+const totals=()=>{let a=0,pub=0,cl=0,kg=0;S.tx.filter(act).forEach(t=>{const r=calc(t);a+=t.amount;pub+=r.pub;cl+=r.cl;kg+=r.kg});return{a,pub,cl,kg,tc:a+pub+cl}};
+const MAIN=['home','save','together','receipt','settings','guess'];
+
+// ---------- chrome: header, tabs ----------
+function chrome(){
+  const show=MAIN.includes(S.step);TOP.hidden=TABS.hidden=!show;if(!show){DROP.hidden=true;return}
+  const un=S.notifs.filter(n=>!n.read).length;
+  TOP.innerHTML=`<span class="logo">${LOGO}<span>True<em>Cost</em></span></span>
+    <button class="ib" id="bell" type="button" aria-label="Notifications" aria-expanded="${S.drop}">${I('bell')}${un?`<b>${un}</b>`:''}</button>
+    <button class="ib" id="me" type="button" aria-label="Settings">${I('user-round')}</button>`;
+  const tab=(id,ic,label,on,dot)=>`<button class="tab ${on?'on':''}" id="${id}" type="button">${I(ic)}${label}${dot?'<span class="dot"></span>':''}</button>`;
+  const st=S.step;
+  TABS.innerHTML=tab('tHome','receipt','Costs',['home','receipt','guess'].includes(st))+tab('tSave','trending-down','Reduce',st==='save',S.alert)+tab('tTog','users','Together',st==='together',false);
+  on('bell',()=>{S.drop=!S.drop;render()});on('me',()=>go('settings'));
+  on('tHome',()=>go('home'));on('tSave',()=>go('save'));on('tTog',()=>go('together'));
+  // notifications dropdown
+  DROP.hidden=!S.drop;
+  if(S.drop){const item=n=>{if(n.kind==='alert')return[tile('triangle-alert','var(--elec)','s'),'Petrol goes up tonight',`Fill up today, save ${fmt(3.2)}`];
+      if(n.kind==='join')return[tile('users','','s'),'You support #TrueCost',`${num(S.members)} supporters`];
+      const t=S.tx.find(x=>x.id===n.tx);if(!t)return null;const r=calc(t);return[tile(P[t.kind].ic,P[t.kind].c,'s'),`${t.m} · ${fmt(t.amount)} paid`,`True cost ${fmt(r.tc)}`]};
+    DROP.innerHTML=S.notifs.slice().reverse().map((n,i)=>{const x=item(n);return x?`<button class="ni ${n.read?'':'unread'}" data-n="${S.notifs.length-1-i}" type="button">${x[0]}<span><b>${x[1]}</b><p>${x[2]}</p></span><time>${n.time}</time></button>`:''}).join('')||'<p class="mut" style="padding:14px">No notifications yet</p>';
+    DROP.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=S.notifs[+b.dataset.n];n.read=true;S.drop=false;
+      if(n.kind==='tx'){S.open=n.tx;go('receipt')}else if(n.kind==='alert')go('save');else go('together')});}
+}
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+function go(step){S.step=step;S.drop=false;S.sheet=null;render();V.scrollTop=0}
+
+// ---------- screens ----------
+function render(){chrome();(R[S.step]||R.home)();layer()}
+const R={};
+const steps=n=>`<div class="steps">${[1,2,3,4].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div><p class="lab">Step ${n} of 4</p>`;
+R.onb1=()=>{V.innerHTML=`${steps(1)}<div style="flex:1;min-height:40px;display:flex;align-items:center"><span class="logo" style="font-size:26px">${LOGO.replace('<svg','<svg style="width:40px;height:40px"')}<span>True<em>Cost</em></span></span></div>
+  <h2 class="h xl">See the true cost of your energy</h2>
+  <p class="mut" style="font-size:15px">What you pay, plus the public money and climate cost behind it.</p>
+  <ul class="plain"><li>${tile('zap','','s')}<span>Your choice<small>Connect your bank, or add payments yourself</small></span></li><li>${tile('search-check','','s')}<span>Sourced<small>Official prices and data</small></span></li><li>${tile('lock','','s')}<span>Private<small>No bank needed, delete anytime</small></span></li></ul>
+  <div style="flex:1;min-height:20px"></div>
+  <button class="cta" id="next" type="button">Get started ${I('arrow-right')}</button>`;on('next',()=>go('onbV'))};
+R.onbV=()=>{const v=S.veh,T=VEH[v.type],cons=vCons();
+  V.innerHTML=`${S.back?`<button class="back" id="bkV" type="button">${I('chevron-left')}Settings</button>`:steps(2)}<h2 class="h xl">How you get around</h2><p class="mut" style="margin:0">Add every vehicle you use. It makes the numbers more exact.</p>
+  ${S.vehs.length>1||v.type!=='none'?`<div class="seg vtabs">${S.vehs.map((x,i)=>`<button class="chip ${i===S.vi?'on':''}" data-vi="${i}" type="button">${I(VEH[x.type].ic)}${x.model?vShort(x):VEH[x.type].t}</button>`).join('')}${v.type!=='none'?`<button class="chip" id="vPlus" type="button">${I('plus')}Add vehicle</button>`:''}</div>`:''}
+  <div class="ktiles">${Object.entries(VEH).filter(([k])=>k!=='none'||S.vehs.length===1).map(([k,x])=>`<button class="ktile ${v.type===k?'on':''}" data-vt="${k}" type="button">${I(x.ic)}${x.t}</button>`).join('')}</div>
+  ${v.type==='none'?`<div class="prev"><span>No vehicle. We compare trips with an average car.</span></div>`:`
+  <p class="lab">Fuel</p><div class="seg">${T.f.map(f=>`<button class="chip ${v.fuel===f?'on':''}" data-vf="${f}" type="button">${FN[f]}</button>`).join('')}</div>
+  <p class="lab">Model <span style="font-weight:500">(optional)</span></p>
+  ${v.model?`<div class="lineact" style="cursor:default">${tile(T.ic,'','s')}<span>${v.model}<small>${FN[v.fuel]} · ${dec(cons)} ${vUnit(v.fuel)}</small></span><button class="addc" id="vClr" type="button">Change</button></div>`:`
+  <label class="amt srch">${I('search')}<input id="vq" placeholder="Search ${MODELS.filter(m=>m[0]===v.type).length} models, e.g. ${({car:'Golf',moto:'MT-07',scooter:'Vespa',van:'Transit'})[v.type]}" aria-label="Search your model" autocomplete="off"></label>
+  <div class="list" id="vres"></div>
+  <p class="mut" style="font-size:12.5px;margin:0">Not sure? We use an average ${T.t.toLowerCase()}: ${dec(cons)} ${vUnit(v.fuel)}.</p>`}`}
+  ${S.vehs.length>1?`<button class="link" id="vDel" type="button" style="justify-self:start">${I('trash-2')}Remove this vehicle</button>`:''}
+  <div style="flex:1"></div>
+  <button class="cta" id="vNext" type="button">${S.back?'Save':`Continue ${I('arrow-right')}`}</button>${S.back?'':`<button class="link" id="prev" type="button">${I('chevron-left')}Back</button>`}`;
+  V.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const k=b.dataset.vt;S.vehs[S.vi]={type:k,fuel:VEH[k].f[0]||'petrol',model:'',l100:null};render()});
+  V.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{S.vi=+b.dataset.vi;render()});
+  on('vPlus',()=>{S.vehs.push({type:'car',fuel:'petrol',model:'',l100:null});S.vi=S.vehs.length-1;render()});
+  on('vDel',()=>{S.vehs.splice(S.vi,1);S.vi=0;render()});
+  V.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{S.veh.fuel=b.dataset.vf;S.veh.model='';S.veh.l100=null;render()});
+  on('vClr',()=>{S.veh.model='';S.veh.l100=null;render()});
+  const q=document.getElementById('vq'),res=document.getElementById('vres');
+  if(q){const draw=()=>{const t=q.value.trim().toLowerCase();const L=MODELS.filter(m=>m[0]===v.type&&(!t||m[1].toLowerCase().includes(t))&&(t||m[2]===v.fuel)).slice(0,t?5:2);
+      res.innerHTML=(t?'':'<p class="lab" style="margin:0">Popular</p>')+(L.length?L.map(m=>`<button class="lineact" data-m="${m[1]}" type="button">${tile(VEH[m[0]].ic,'','s')}<span>${m[1]}<small>${FN[m[2]]} · ${dec(m[3])} ${vUnit(m[2])}</small></span>${I('plus')}</button>`).join(''):'<p class="mut" style="margin:0">No match. We will use the average.</p>');
+      res.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=MODELS.find(x=>x[1]===b.dataset.m);S.veh.model=m[1];S.veh.fuel=m[2];S.veh.l100=m[3];render()})};
+    draw();q.oninput=draw}
+  on('vNext',()=>{S.vi=0;if(S.back){const b=S.back;S.back=null;S.toast='Vehicle saved';go(b)}else go('onb2')});on('prev',()=>go('onb1'));on('bkV',()=>{const b=S.back;S.back=null;go(b)})};
+R.onb2=()=>{const opt=(k,v,ic)=>`<button class="opt ${S[k]===v?'on':''}" data-k="${k}" data-v="${v}" type="button">${I(ic)}${v}</button>`;
+  V.innerHTML=`${steps(3)}<h2 class="h xl">Your home</h2><p class="mut">We use this for prices and tips.</p>
+  <select id="ctry" aria-label="Country">${['Germany','France','Spain','Italy','Netherlands','United Kingdom','United States'].map(c=>`<option ${S.country===c?'selected':''}>${c}</option>`).join('')}</select>
+  <p class="lab">Your heating</p><div class="opts">${opt('heat','Gas','flame')}${opt('heat','Central','building-2')}${opt('heat','Electric','zap')}${opt('heat','Other','house')}</div>
+  <button class="cta" id="next" type="button">Continue ${I('arrow-right')}</button><button class="link" id="prev" type="button">${I('chevron-left')}Back</button>`;
+  V.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;render()});
+  document.getElementById('ctry').onchange=e=>{S.country=e.target.value;S.cur=S.country==='United States'?'USD':'EUR'};
+  on('next',()=>go('onb3'));on('prev',()=>go('onbV'))};
+R.onb3=()=>{V.innerHTML=`${steps(4)}<h2 class="h xl">Your payments</h2><p class="mut" style="font-size:15px;margin:0">How should TrueCost get them? You can change this later.</p>
+  <button class="choice" id="chBank" type="button">${tile('landmark','','s')}<span><b>Connect your bank</b><small>Payments appear by themselves. Read-only.</small><span class="tag3">Fastest</span></span>${I('chevron-right')}</button>
+  <button class="choice" id="chMan" type="button">${tile('pen-line','','s')}<span><b>Add them myself</b><small>No bank needed. Type each payment in a few seconds.</small></span>${I('chevron-right')}</button>
+  <div style="flex:1"></div><button class="link" id="prev" type="button">${I('chevron-left')}Back</button>`;
+  on('chBank',()=>{S.back=null;go('onb3b')});on('chMan',()=>{S.mode='manual';S.bank='';go('home')});on('prev',()=>go('onb2'))};
+R.onb3b=()=>{V.innerHTML=`${S.back?'':steps(4)}<button class="back" id="bk3" type="button">${I('chevron-left')}${S.back?'Settings':'Back'}</button><h2 class="h xl">Connect your bank</h2>
+  <div class="can"><div><p class="lab" style="color:var(--text)">We see</p><p>${I('fuel')}Fuel payments</p><p>${I('flame')}Energy bills</p></div>
+  <div><p class="lab" style="color:var(--text)">We never</p><p>${I('wallet')}Other spending</p><p>${I('x')}Move money</p></div></div>
+  ${['Demo Bank','Northern Savings','Green Credit Union'].map(b=>`<button class="bank" data-b="${b}" type="button"><span class="mono">${b[0]}</span>${b}${I('chevron-right')}</button>`).join('')}
+  <p class="mut" style="text-align:center">${I('lock','i" style="display:inline;width:14px;height:14px;vertical-align:-2px')} Read-only. Disconnect anytime.</p>
+  `;
+  V.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.bank=b.dataset.b;S.mode='bank';go('load');setTimeout(()=>{connect();S.back=null;go('home')},1300)});on('bk3',()=>go(S.back||'onb3'))};
+R.load=()=>{V.innerHTML=`<div class="loader"><div class="ring"></div><p class="h m">Connecting to ${S.bank}</p><p class="mut">Finding fuel and energy payments</p></div>`};
+function connect(){S.mode='bank';if(!S.bank)S.bank='Demo Bank';if(S.tx.some(t=>!t.cash))return;const seed=SEED();S.tx=seed.concat(S.tx);S.notifs=S.notifs.concat(seed.map(t=>({kind:'tx',tx:t.id,time:t.date,read:true})))}
+
+R.home=()=>{const T=totals(),w=x=>(x/T.tc*100).toFixed(1)+'%',list=S.tx.filter(act).slice().reverse(),man=list.filter(t=>t.cash).length,bk=list.length-man;
+  V.innerHTML=`<div class="hero"><p class="lab">November · true cost</p>
+    <div class="two"><span class="big">${fmt(T.tc)}</span><span class="paid">You paid<b>${fmt(T.a)}</b></span></div>
+    ${T.tc?`<div class="bar"><span style="width:${w(T.a)};background:var(--paid)"></span><span style="width:${w(T.pub)};background:var(--pub)"></span><span style="width:${w(T.cl)};background:var(--clim)"></span></div>
+    <div class="keys"><span><i style="background:var(--paid)"></i>Paid</span><span><i style="background:var(--pub)"></i>Public money</span><span><i style="background:var(--clim)"></i>Climate cost</span></div>`:'<p class="hint">Add a payment to see its true cost.</p>'}</div>
+  ${S.undo?`<div class="alert">Payment removed<button class="link" id="undo" type="button" style="margin-left:auto;color:var(--text)">Undo</button></div>`:''}
+  <div style="display:flex;justify-content:space-between;align-items:center"><span><p class="h m" style="margin:0">Payments</p><p class="lab">${S.bank?`${bk} from bank${man?` · ${man} cash`:''}`:(man?`${man} added by you`:'None yet')}</p></span><button class="addc" id="addCash" type="button">${I('plus')}${S.bank?'Cash':'Add payment'}</button></div>
+  ${list.length?'':`<div class="empty">${tile('receipt','','')}<p class="h m">No payments yet</p><p class="mut">Add fuel or energy you paid. Your receipt or bill has the amount.</p><button class="cta" id="addFirst" type="button">${I('plus')}Add a payment</button><button class="link" id="toBank" type="button">${I('landmark')}Or connect your bank</button></div>`}
+  ${list.map(t=>{const r=calc(t),p=P[t.kind];return `<button class="row ${S.fresh===t.id?'new':''}" data-t="${t.id}" type="button">${tile(p.ic,p.c)}<span><p class="t">${t.m}</p><p class="s">${p.name} · ${t.date}${t.cash?` · <span class="cashtag">${I(S.bank?'banknote':'pen-line')}${S.bank?'Cash':'Manual'}</span>`:''}</p></span><span class="r"><b>${fmt(r.tc)}</b><span>${fmt(t.amount)} paid</span></span></button>`}).join('')}
+  ${S.joined?'':`<button class="nudge" id="nudge" type="button">${I('users')}<span><b>#TrueCost</b><span>${num(S.members)} people ask for the true cost on every bill</span></span>${I('chevron-right')}</button>`}`;
+  V.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.open=+b.dataset.t;S.score=null;go('receipt')});
+  on('nudge',()=>go('together'));on('addCash',openCash);on('addFirst',openCash);on('toBank',()=>{S.back='home';go('onb3b')});on('undo',()=>{const t=S.tx.find(x=>x.id===S.undo);if(t)t.excluded=false;S.undo=null;render()});S.fresh=null};
+
+R.guess=()=>{const t=S.tx.find(x=>x.id===S.open),r=calc(t),lo=Math.round(t.amount),hi=Math.round(t.amount*2.2),g=S.guess??Math.round(t.amount*1.1);
+  V.innerHTML=`<button class="back" id="bk" type="button">${I('chevron-left')}Costs</button>
+  <div class="rhead">${tile(P[t.kind].ic,P[t.kind].c)}<span><p class="t">${t.m}</p><p class="mut">You paid ${fmt(t.amount)}</p></span></div>
+  <div class="card guess"><p class="h l">What did it really cost?</p><p class="mut">Guess first. Then we show you.</p>
+    <span class="gv" id="gv">${fmt(g)}</span><input type="range" id="gr" min="${lo}" max="${hi}" value="${g}" aria-label="Your guess"><div class="rng"><span>${fmt(lo)}</span><span>${fmt(hi)}</span></div></div>
+  <button class="cta" id="lock" type="button">${I('sparkles')}Reveal the true cost</button><button class="link" id="skip" type="button">Skip</button>`;
+  const gr=document.getElementById('gr');gr.oninput=()=>{S.guess=+gr.value;document.getElementById('gv').textContent=fmt(+gr.value)};
+  on('lock',()=>{S.guess=+gr.value;S.score=Math.max(0,Math.round(100-Math.abs(S.guess-r.tc)/r.tc*100));go('receipt')});
+  on('skip',()=>{S.score=null;go('receipt')});on('bk',()=>go('home'))};
+
+R.receipt=()=>{const t=S.tx.find(x=>x.id===S.open),r=calc(t),p=P[t.kind],w=x=>(x/r.tc*100).toFixed(1)+'%';
+  V.innerHTML=`<button class="back" id="bk" type="button">${I('chevron-left')}Costs</button>
+  <div class="rhead">${tile(p.ic,p.c)}<span><p class="t">${t.m}</p><p class="mut">${p.name} · ${t.date}${t.cash?(S.bank?' · Cash':' · Added by you'):''} · ${r.q.toFixed(1)} ${p.unit}</p></span></div>
+  <div class="hero reveal"><p class="lab">True cost</p><span class="big">${fmt(r.tc)}</span>
+    <div class="sub"><span>You paid ${fmt(t.amount)}</span><span>${num(r.kg)} kg CO₂</span></div></div>
+  ${(()=>{const fv=own().filter(v=>v.fuel!=='electric'),rv=['petrol','diesel'].includes(t.kind)?vFor(t):null;S.rv=rv;if(!rv)return'';const nm=rv.model?vShort(rv):VEH[rv.type].t.toLowerCase();return`<p class="vline">${I(VEH[rv.type].ic)}<span>About ${num(Math.round(r.q/vCons(rv)*100))} km in your ${nm}</span>${fv.length>1?`<button class="addc" id="swV" type="button">${I('repeat')}Other vehicle</button>`:''}</p>`})()}
+  <div class="card parts"><div class="bar"><span style="width:${w(t.amount)};background:var(--paid)"></span><span style="width:${w(r.pub)};background:var(--pub)"></span><span style="width:${w(r.cl)};background:var(--clim)"></span></div>
+    <div class="part">${tile('wallet','','s')}<p>Paid</p><b>${fmt(t.amount)}</b></div>
+    <div class="part">${tile('landmark','var(--pub)','s')}<p>Public money</p><b>${fmt(r.pub)}</b></div>
+    <div class="part">${tile('leaf','var(--accent)','s')}<p>Climate cost</p><b>${fmt(r.cl)}</b></div></div>
+  <div class="trust">${I('shield-check')}<span>${t.cash?'Added by you':'From your bank'} · ${S.country} prices</span><button id="how" type="button">How?${I('chevron-right')}</button></div>
+  <button class="cta dark" id="toSave" type="button">${I('trending-down')}Ways to reduce it</button>
+  <button class="link" id="wrong" type="button">${I('pen-line')}Not right?</button>`;
+  on('bk',()=>go('home'));on('toSave',()=>go('save'));on('swV',()=>{const fv=own().filter(v=>v.fuel!=='electric'),cur=fv.indexOf(vFor(t)),nx=fv[(cur+1)%fv.length];t.vi=own().indexOf(nx);render()});on('how',()=>{S.sheet='how';layer()});on('wrong',()=>{S.sheet='fix';layer()})};
+
+function tips(){let g=0,f=0,e=0;S.tx.filter(act).forEach(t=>{if(t.kind==='gas'||t.kind==='heat')g+=t.amount;else if(t.kind==='elec')e+=t.amount;else f+=t.amount});
+  return[{id:'heat',ic:'thermometer',c:'var(--gas)',t:'Heating 1°C lower',s:g*0.06},{id:'car',ic:'users',c:'var(--fuel)',t:'Carpool twice a week',s:f*0.12},{id:'metro',ic:'train-front',c:'var(--ok)',t:'Metro on weekends',s:f*0.18},{id:'standby',ic:'plug-zap',c:'var(--elec)',t:'Standby off',s:e*0.05}]}
+const KM=0.07,FARE=2.5;
+const VEH={car:{t:'Car',ic:'car',f:['petrol','diesel','hybrid','electric'],avg:{petrol:6.5,diesel:5.5,hybrid:4.8,electric:17}},
+  moto:{t:'Motorbike',ic:'motorbike',f:['petrol','electric'],avg:{petrol:4.5,electric:8}},
+  scooter:{t:'Scooter',ic:'scooter',f:['petrol','electric'],avg:{petrol:2.5,electric:3.5}},
+  van:{t:'Van',ic:'truck',f:['diesel','petrol','electric'],avg:{diesel:8,petrol:9,electric:22}},
+  none:{t:'None',ic:'footprints',f:[],avg:{}}};
+const FN={petrol:'Petrol',diesel:'Diesel',hybrid:'Hybrid',electric:'Electric'};
+const MODELS=[['car','VW Golf 1.5 TSI','petrol',5.6],['car','Toyota Corolla Hybrid','hybrid',4.5],['car','Ford Focus 1.5 EcoBlue','diesel',4.3],['car','Renault Clio TCe 90','petrol',5.4],['car','BMW 320d','diesel',4.9],['car','Skoda Octavia 2.0 TDI','diesel',4.6],['car','Dacia Sandero TCe 90','petrol',5.5],['car','Fiat 500 Hybrid','hybrid',5.0],['car','Tesla Model 3','electric',14.5],['car','VW ID.3','electric',15.5],['car','Toyota Yaris Hybrid','hybrid',3.9],['car','Opel Corsa 1.2','petrol',5.3],['car','VW Polo 1.0 TSI','petrol',5.3],['car','VW Passat 2.0 TDI','diesel',4.9],['car','VW Tiguan 1.5 TSI','petrol',6.9],['car','VW T-Roc 1.0 TSI','petrol',6.0],['car','VW ID.4','electric',17.0],['car','Audi A3 35 TFSI','petrol',5.9],['car','Audi A4 40 TDI','diesel',5.1],['car','Audi Q3 35 TFSI','petrol',7.0],['car','Audi Q4 e-tron','electric',17.5],['car','BMW 118i','petrol',6.0],['car','BMW X1 sDrive18i','petrol',6.6],['car','BMW i4 eDrive40','electric',16.5],['car','BMW iX1','electric',17.0],['car','Mercedes A 180','petrol',6.0],['car','Mercedes C 220 d','diesel',5.0],['car','Mercedes GLA 200','petrol',6.6],['car','Mercedes EQA 250','electric',17.5],['car','Opel Astra 1.2','petrol',5.4],['car','Opel Corsa Electric','electric',15.8],['car','Ford Fiesta 1.0 EcoBoost','petrol',5.2],['car','Ford Kuga Hybrid','hybrid',5.6],['car','Ford Puma 1.0 EcoBoost','petrol',5.6],['car','Toyota C-HR Hybrid','hybrid',4.8],['car','Toyota RAV4 Hybrid','hybrid',5.6],['car','Toyota Aygo X','petrol',4.9],['car','Renault Captur TCe 90','petrol',6.0],['car','Renault Megane E-Tech','electric',16.1],['car','Renault Zoe','electric',17.2],['car','Peugeot 208 1.2','petrol',5.4],['car','Peugeot 308 1.5 BlueHDi','diesel',4.6],['car','Peugeot 2008 1.2','petrol',5.9],['car','Peugeot e-208','electric',15.4],['car','Citroën C3 1.2','petrol',5.5],['car','Fiat Panda Hybrid','hybrid',5.2],['car','Fiat Tipo 1.6 diesel','diesel',4.7],['car','Skoda Fabia 1.0 TSI','petrol',5.3],['car','Skoda Kodiaq 2.0 TDI','diesel',5.8],['car','Skoda Enyaq iV 80','electric',16.9],['car','Seat Ibiza 1.0 TSI','petrol',5.3],['car','Seat Leon 1.5 TSI','petrol',5.7],['car','Cupra Born','electric',15.6],['car','Hyundai i20 1.0 T-GDI','petrol',5.3],['car','Hyundai Tucson Hybrid','hybrid',5.8],['car','Hyundai Kona Electric','electric',14.7],['car','Hyundai Ioniq 5','electric',17.0],['car','Kia Picanto 1.0','petrol',4.8],['car','Kia Ceed 1.5 T-GDI','petrol',5.9],['car','Kia Sportage Hybrid','hybrid',5.9],['car','Kia Niro EV','electric',16.2],['car','Kia EV6','electric',16.5],['car','Nissan Qashqai 1.3','petrol',6.3],['car','Nissan Leaf','electric',17.1],['car','Mazda 2 1.5','petrol',5.2],['car','Mazda CX-5 2.0','petrol',7.0],['car','Honda Jazz e:HEV','hybrid',4.5],['car','Honda Civic e:HEV','hybrid',4.7],['car','Volvo XC40 B4','petrol',7.2],['car','Volvo EX30','electric',16.9],['car','Dacia Duster TCe 130','petrol',6.2],['car','Dacia Spring','electric',13.9],['car','MG4 Electric','electric',16.0],['car','BYD Dolphin','electric',15.9],['car','Tesla Model Y','electric',15.7],['car','Suzuki Swift 1.2 Hybrid','hybrid',4.4],['car','Mini Cooper','petrol',5.8],['car','Mini Cooper E','electric',14.3],['car','Porsche Taycan','electric',19.7],['car','Jeep Renegade 1.5 e-Hybrid','hybrid',6.0],['car','Land Rover Defender D250','diesel',8.5],
+  ['moto','Honda CB500F','petrol',3.6],['moto','Yamaha MT-07','petrol',4.2],['moto','Kawasaki Z650','petrol',4.3],['moto','BMW R 1250 GS','petrol',4.8],['moto','Zero SR/F','electric',9],['moto','Honda CB650R','petrol',5.0],['moto','Suzuki SV650','petrol',4.3],['moto','Triumph Trident 660','petrol',4.6],['moto','KTM 390 Duke','petrol',3.3],['moto','Royal Enfield Classic 350','petrol',2.9],['moto','Harley-Davidson Sportster S','petrol',5.4],['moto','Ducati Monster','petrol',5.2],['moto','Honda CB125R','petrol',2.2],
+  ['scooter','Vespa Primavera 125','petrol',2.4],['scooter','Honda PCX 125','petrol',2.1],['scooter','Yamaha NMAX 125','petrol',2.3],['scooter','NIU NQi GTS','electric',3.2],['scooter','Piaggio Liberty 125','petrol',2.2],['scooter','Kymco Agility 125','petrol',2.5],['scooter','Yamaha XMAX 300','petrol',3.2],['scooter','Vespa Elettrica','electric',4.0],['scooter','Peugeot Django 125','petrol',2.6],
+  ['van','Ford Transit Custom 2.0','diesel',7.0],['van','VW Transporter 2.0 TDI','diesel',7.5],['van','Mercedes Vito 114','diesel',7.2],['van','Renault Kangoo E-Tech','electric',19.5]];
+const vUnit=f=>f==='electric'?'kWh/100 km':'L/100 km';
+const vCons=(v=S.veh)=>{return v.type==='none'?null:(v.l100??VEH[v.type].avg[v.fuel]??VEH[v.type].avg[VEH[v.type].f[0]])};
+const vName=(v=S.veh)=>{return v.type==='none'?'No vehicle':(v.model||`Average ${VEH[v.type].t.toLowerCase()}`)};
+const vShort=(v=S.veh)=>{return v.model?v.model.split(' ').slice(0,2).join(' '):VEH[v.type==='none'?'car':v.type].t};
+const vCost=(km,v=S.veh)=>{const ty=v.type==='none'?'car':v.type,fu=v.type==='none'?'petrol':v.fuel,l=v.type==='none'?VEH.car.avg.petrol:vCons(v),k=fu==='electric'?'elec':(fu==='diesel'?'diesel':'petrol'),u=km*l/100;return{paid:u*P[k].price,kg:u*P[k].co2}};
+const own=()=>S.vehs.filter(v=>v.type!=='none');
+const vFor=t=>{const o=own();if(t.vi!=null&&o[t.vi])return o[t.vi];return o.find(v=>t.kind==='diesel'?v.fuel==='diesel':['petrol','hybrid'].includes(v.fuel))||o.find(v=>v.fuel!=='electric')};
+const car=(km,park,v=S.veh)=>{const c=vCost(km,v),pk=['moto','scooter'].includes(v.type)?0:park,paid=c.paid+pk;return{paid,kg:c.kg,tc:paid+c.kg*CO2}};
+const ROUTES={work:{t:'Work',km:5,park:0},centre:{t:'City centre',km:13,park:6},across:{t:'Across town',km:24,park:4}};
+function ways(k){const r=ROUTES[k],O=own(),avg={type:'car',fuel:'petrol',model:'',l100:null},mine=(O.length?O:[avg]).map(v=>({ic:VEH[v.type].ic,t:O.length?vShort(v):'Car',min:Math.round(r.km*(v.type==='scooter'?3.2:2.8)),...car(r.km,r.park,v)})),cv=O.find(v=>['car','van'].includes(v.type))||(O.length?null:avg),c=cv?car(r.km,r.park,cv):null,ty=cv?'car':'x';return[...mine,{ic:'train-front',t:'Metro',min:Math.round(r.km*1.8+3),paid:FARE*(r.km>20?1.3:1),kg:r.km*0.06,tc:0},...(c?[{ic:'users',t:'Carpool',min:Math.round(r.km*2.8),paid:c.paid/2,kg:c.kg/2,tc:c.tc/2}]:[]),{ic:'bike',t:'Bike',min:Math.round(r.km*4),paid:0,kg:0,tc:0}].map(o=>({...o,tc:o.tc||o.paid+o.kg*CO2})).filter(o=>!(o.t==='Bike'&&r.km>15))}
+R.save=()=>{const L=tips(),max=L.reduce((s,x)=>s+x.s,0),mine=L.filter(x=>S.plan[x.id]),ms=mine.reduce((s,x)=>s+x.s,0),W=ways(S.route),top=Math.max(...W.map(o=>o.tc)),best=W.reduce((a,b)=>b.tc<a.tc?b:a);
+  V.innerHTML=`${S.alert?`<div class="alert">${I('triangle-alert')}<span><b>Petrol goes up tonight.</b> Fill up today, save ${fmt(3.2)}.</span></div>`:''}
+  <div class="hero"><p class="lab">Possible savings</p><span class="big">${fmt(ms)}<span style="font-size:18px;color:#B5B5B5"> / month</span></span>
+    <p style="margin:10px 0 0;font-size:12.5px;color:#B5B5B5">${mine.length?`From ${mine.length} selected ${mine.length>1?'changes':'change'}`:'Select changes below'} · up to ${fmt(max)}</p></div>
+  <p class="h m">Changes for you</p>
+  ${L.map(x=>`<button class="tip ${S.plan[x.id]?'on':''}" data-p="${x.id}" type="button" aria-pressed="${!!S.plan[x.id]}">${tile(x.ic,x.c)}<p class="t">${x.t}</p><b>${fmt(x.s)}/mo</b><span class="tick">${S.plan[x.id]?I('check'):''}</span></button>`).join('')}
+  <p class="h m">Cheaper ways to go</p>
+  <div class="seg">${Object.entries(ROUTES).map(([k,r])=>`<button class="chip ${k===S.route?'on':''}" data-r="${k}" type="button">${r.t}</button>`).join('')}</div>
+  <div class="card" style="display:grid;gap:12px">${W.map(o=>`<div class="way ${o===best?'best':''}">${tile(o.ic,'','s')}<span class="bw"><p>${o.t}<span>${o.min} min</span></p><span class="track"><span style="width:${Math.max(4,o.tc/top*100)}%"></span></span></span><b>${fmt(o.tc)}</b></div>`).join('')}
+    <p class="mut">True cost per trip. Lowest: ${best.t}.</p></div>`;
+  V.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.plan[b.dataset.p]=!S.plan[b.dataset.p];render()});
+  V.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.route=b.dataset.r;render()})};
+
+R.together=()=>{const T=totals(),A=S.acts,done=Object.values(A).filter(Boolean).length,sc=SCALE[S.scale],year=(T.pub+T.cl)*12*sc.h,F=S.scale==='me'?FUND_ME:FUND;
+  if(S.story){V.innerHTML=`<button class="back" id="bk" type="button">${I('chevron-left')}Together</button>
+    <div class="story"><p class="lab">My November</p><p class="h l">I paid ${fmt(T.a)} for fuel and energy.</p><p class="lab">The true cost</p><span class="big">${fmt(T.tc)}</span><p style="margin:0;font-weight:600">#TrueCost</p></div>
+    <button class="cta" id="shareNow" type="button">${A.share?I('check')+'Shared':I('share-2')+'Share'}</button>`;
+    on('bk',()=>{S.story=false;render()});on('shareNow',()=>{A.share=true;render()});return}
+  V.innerHTML=`<div class="hero"><p class="lab">Campaign</p><p class="h l" style="color:#fff;margin:2px 0 4px">#TrueCost</p><p style="font-size:14px;color:#DADADA;margin:0">Show the true cost on every fuel and energy bill.</p>
+    <p style="margin:14px 0 0;font-size:13px;color:#B5B5B5"><b style="color:#fff;font-size:20px">${num(S.members)}</b> supporters</p>
+    ${S.joined?`<p style="margin-top:12px;font-weight:600;color:#fff;display:flex;gap:6px;align-items:center">${I('check')}You support #TrueCost</p>`:`<button class="cta ghost" id="join" type="button" style="margin-top:14px">Support #TrueCost</button>`}</div>
+  <p class="h m">Take action</p>
+  <div class="list">${[['share','share-2','Share your summary','Your month, as one card'],['sign','pen-line','Sign the petition','Sent to your government']].map(([k,ic,t,sub])=>`<button class="lineact" data-a="${k}" type="button">${tile(ic,'','s')}<span>${t}<small>${sub}</small></span><span class="st">${A[k]?I('check')+'Done':I('chevron-right')}</span></button>`).join('')}</div>
+  <div class="card" style="display:grid;gap:12px"><p class="h m">What the hidden cost could pay for</p>
+    <div class="seg">${Object.entries(SCALE).map(([k,s])=>`<button class="chip ${k===S.scale?'on':''}" data-s="${k}" type="button">${s.t}</button>`).join('')}</div>
+    <p style="margin:0"><span class="h l">${big(year)}</span> <span class="mut">a year</span></p>
+    <div class="fund">${F.map(x=>`<div>${tile(x.ic,'','s')}<span><b>${num(Math.floor(year/x.c))}</b><small>${x.t}</small></span></div>`).join('')}</div></div>
+  <p class="mut" style="text-align:center;font-size:12px">Supporter numbers and unit costs are sample values.</p>`;
+  on('join',join);
+  V.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!S.joined)join(true);const k=b.dataset.a;if(k==='share'){S.story=true;render();V.scrollTop=0;return}A[k]=!A[k];render()});
+  V.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.scale=b.dataset.s;render()})};
+function join(quiet){if(S.joined)return;S.joined=true;S.members++;S.notifs.push({kind:'join',time:'Now',read:false});if(quiet!==true){S.toast='Thanks for your support';render()}}
+
+R.settings=()=>{const sw=(id,v,ic,c,t,s)=>`<button class="set" id="${id}" type="button">${tile(ic,c,'s')}<span>${t}${s?`<small>${s}</small>`:''}</span><span class="sw ${v?'on':''}"></span></button>`;
+  V.innerHTML=`<button class="back" id="bk" type="button">${I('chevron-left')}Back</button><p class="h l">Settings</p>
+  <p class="lab">${S.vehs.length>1?'Vehicles':'Vehicle'}</p><div class="list">${S.vehs.map((v,i)=>`<div class="set">${tile(VEH[v.type].ic,'','s')}<span>${vName(v)}<small>${v.type==='none'?'Trips compared with an average car':`${FN[v.fuel]} · ${dec(vCons(v))} ${vUnit(v.fuel)}`}</small></span><button class="addc" data-ve="${i}" type="button">Change</button></div>`).join('')}<button class="link" id="vAdd" type="button" style="justify-self:start">${I('plus')}Add a vehicle</button></div>
+  <p class="lab">Payments</p><div class="list">${S.bank?`<div class="set">${tile('landmark','','s')}<span>${S.bank}<small>Read-only · synced just now</small></span><button class="addc" id="disc" type="button">Disconnect</button></div>`:`<div class="set">${tile('pen-line','','s')}<span>Added by you<small>No bank connected</small></span><button class="addc" id="conn" type="button">${I('landmark')}Connect</button></div>`}</div>
+  <p class="lab">Track</p><div class="list">${sw('cFuel',S.cats.fuel,'fuel','var(--fuel)','Fuel')}${sw('cGas',S.cats.gas,'flame','var(--gas)','Gas')}${sw('cHeat',S.cats.heat,'heater','var(--heat)','Heating')}${sw('cElec',S.cats.elec,'zap','var(--elec)','Electricity')}</div>
+  <p class="lab">Currency</p><div class="seg">${Object.keys(CUR).map(k=>`<button class="chip ${S.cur===k?'on':''}" data-c="${k}" type="button">${CUR[k].s} ${k}</button>`).join('')}</div>
+  <p class="lab">Privacy</p><div class="list">${sw('tN',S.notifOn,'bell','var(--accent)','Notifications')}${sw('tP',S.paused,'pause','#7A8A87','Pause tracking')}
+  ${S.confirmDel?`<button class="set danger" id="delY" type="button">${tile('trash-2','','s')}<span>Yes, delete everything<small>This can’t be undone</small></span></button>`:`<button class="set danger" id="del" type="button">${tile('trash-2','','s')}<span>Delete my data</span></button>`}</div>`;
+  on('bk',()=>go('home'));on('conn',()=>{S.back='settings';go('onb3b')});V.querySelectorAll('[data-ve]').forEach(b=>b.onclick=()=>{S.vi=+b.dataset.ve;S.back='settings';go('onbV')});on('vAdd',()=>{S.vehs=S.vehs.filter(v=>v.type!=='none');S.vehs.push({type:'car',fuel:'petrol',model:'',l100:null});S.vi=S.vehs.length-1;S.back='settings';go('onbV')});
+  on('disc',()=>{S.tx=S.tx.filter(t=>t.cash);S.notifs=S.notifs.filter(n=>n.kind!=='tx');S.bank='';S.mode='manual';S.toast='Bank disconnected. Your own payments stay.';render()});
+  const tg=(id,f)=>on(id,()=>{f();render()});
+  tg('cFuel',()=>S.cats.fuel=!S.cats.fuel);tg('cGas',()=>S.cats.gas=!S.cats.gas);tg('cHeat',()=>S.cats.heat=!S.cats.heat);tg('cElec',()=>S.cats.elec=!S.cats.elec);
+  tg('tN',()=>S.notifOn=!S.notifOn);tg('tP',()=>S.paused=!S.paused);tg('del',()=>S.confirmDel=true);
+  on('delY',()=>{S=fresh();N.classList.remove('show');render()});
+  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.c;render()})};
+
+// ---------- overlays: sheets and toast ----------
+function layer(){let h='';
+  if(S.sheet==='how')h=`<div class="sheet" id="sh"><div class="pan"><span class="grab"></span><p class="h l">How we calculate</p>
+    <div class="how"><div>${tile('wallet','','s')}Paid: from your bank, or added by you</div>${S.rv?`<div>${tile(VEH[S.rv.type].ic,'','s')}Vehicle: ${vName(S.rv)}, ${dec(vCons(S.rv))} ${vUnit(S.rv.fuel)}</div>`:''}<div>${tile('landmark','var(--pub)','s')}Public money: official support levels</div><div>${tile('leaf','var(--accent)','s')}Climate cost: CO₂ × €0.17 per kg</div></div>
+    <p class="mut">Sample values in this prototype.</p><button class="cta ghost" id="shx" type="button">Got it</button></div></div>`;
+  if(S.sheet==='fix'){const t=S.tx.find(x=>x.id===S.open);h=`<div class="sheet" id="sh"><div class="pan"><span class="grab"></span><p class="h l">Not right?</p><p class="lab">Type</p>
+    <div class="seg">${Object.entries(P).map(([k,p])=>`<button class="chip ${t.kind===k?'on':''}" data-k="${k}" type="button">${p.name}</button>`).join('')}</div>
+    <button class="cta ghost" id="rm" type="button">${I('trash-2')}Not fuel or energy</button><button class="link" id="shx" type="button">Close</button></div></div>`}
+  if(S.sheet==='cash'){const c=S.cash,sym=CUR[S.cur].s;h=`<div class="sheet" id="sh"><div class="pan"><span class="grab"></span>
+    <span><p class="h l" style="margin:0">${S.bank?'Add a cash payment':'Add a payment'}</p><p class="mut" style="margin:2px 0 0">${S.bank?'For fuel or energy you paid in cash.':'Fuel or energy, however you paid.'}</p></span>
+    <p class="lab">Type</p><div class="ktiles">${Object.entries(P).map(([k,p])=>`<button class="ktile ${c.kind===k?'on':''}" data-ck="${k}" type="button">${I(p.ic)}${p.name}</button>`).join('')}</div>
+    ${(()=>{if(!['petrol','diesel'].includes(c.kind))return'';const O=own(),fv=O.filter(v=>v.fuel!=='electric');if(!fv.length)return'';if(c.vi==null||!fv.includes(O[c.vi]))c.vi=O.indexOf(vFor({kind:c.kind}));
+      return`<p class="lab">Vehicle</p><div class="seg vtabs">${fv.map(v=>`<button class="chip ${O[c.vi]===v?'on':''}" data-cv="${O.indexOf(v)}" type="button">${I(VEH[v.type].ic)}${v.model?vShort(v):VEH[v.type].t}</button>`).join('')}</div>`})()}
+    <p class="lab">Amount</p><label class="amt"><span>${sym}</span><input id="cAmt" inputmode="decimal" placeholder="0" value="${c.amt}" aria-label="Amount paid"></label>
+    <div class="seg">${[20,50,80].map(v=>`<button class="chip" data-qa="${v}" type="button">${sym}${v}</button>`).join('')}</div>
+    <p class="lab">Where <span style="font-weight:500">(optional)</span></p><input class="fld" id="cWhere" placeholder="e.g. station or supplier" value="${c.where}" aria-label="Where you paid">
+    <div class="prev"><span>True cost</span><b id="cPrev">–</b></div>
+    <button class="cta" id="cSave" type="button">Add payment</button><button class="link" id="shx" type="button">Cancel</button></div></div>`}
+  if(S.toast)h+=`<div class="toast">${I('check')}<span>${S.toast}</span></div>`;
+  LAYER.innerHTML=h;
+  const sh=document.getElementById('sh');if(sh)sh.onclick=e=>{if(e.target===sh){S.sheet=null;layer()}};
+  on('shx',()=>{S.sheet=null;layer()});
+  LAYER.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.tx.find(x=>x.id===S.open).kind=b.dataset.k;S.sheet=null;render()});
+  on('rm',()=>{const t=S.tx.find(x=>x.id===S.open);t.excluded=true;S.undo=t.id;go('home')});
+  if(S.sheet==='cash'){const a=document.getElementById('cAmt'),wh=document.getElementById('cWhere'),pv=document.getElementById('cPrev'),sv=document.getElementById('cSave');
+    const eur=()=>{const v=parseFloat(String(S.cash.amt).replace(',','.'));return v>0?v*CUR[S.cur].r:0};
+    const upd=()=>{const e=eur();pv.textContent=e?fmt(calc({kind:S.cash.kind,amount:e}).tc):'–';sv.disabled=!e};
+    upd();a.oninput=()=>{S.cash.amt=a.value;upd()};wh.oninput=()=>{S.cash.where=wh.value};
+    LAYER.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{S.cash.kind=b.dataset.ck;layer()});
+    LAYER.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{S.cash.vi=+b.dataset.cv;layer()});
+    LAYER.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{S.cash.amt=b.dataset.qa;a.value=b.dataset.qa;upd()});
+    sv.onclick=()=>{const e=eur();if(!e)return;const t={id:++nid,m:S.cash.where.trim()||'Cash payment',kind:S.cash.kind,amount:e,date:'Today',cash:true,...(['petrol','diesel'].includes(S.cash.kind)&&S.cash.vi!=null?{vi:S.cash.vi}:{})};
+      S.tx.push(t);S.fresh=t.id;S.cash={kind:S.cash.kind,amt:'',where:''};S.open=t.id;S.toast=S.bank?'Cash payment added':'Payment added';go('receipt')}}
+  if(S.toast){clearTimeout(layer._t);layer._t=setTimeout(()=>{S.toast=null;layer()},2200)}}
+
+// ---------- demo controls ----------
+let nid=10;
+function ready(){if(!MAIN.includes(S.step)){if(S.mode!=='manual')connect();S.step='home'}}
+function banner(iconHtml,title,text,onTap){N.innerHTML=`${iconHtml}<span><p class="ap">TRUECOST · NOW</p><b>${title}</b><p>${text}</p></span>`;N.classList.add('show');
+  N.onclick=()=>{N.classList.remove('show');onTap()};clearTimeout(banner._t);banner._t=setTimeout(()=>N.classList.remove('show'),6000)}
+document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{ready();
+  if(!S.bank){const x=SIMS[b.dataset.sim];S.step='home';S.sheet=null;render();S.cash={kind:x.kind,amt:String(Math.round(x.amount/CUR[S.cur].r)),where:x.m};openCash();return}
+  if(S.paused){S.toast='Tracking is paused';render();return}
+  const t={...SIMS[b.dataset.sim],id:++nid,date:'Today'};S.tx.push(t);S.fresh=t.id;S.notifs.push({kind:'tx',tx:t.id,time:'Now',read:false});render();
+  if(S.notifOn)banner(LOGO.replace('<svg','<svg class="lg"'),`${t.m} · ${fmt(t.amount)} paid`,'See the true cost →',()=>{S.notifs.forEach(n=>{if(n.tx===t.id)n.read=true});S.open=t.id;S.score=null;go('receipt')})});
+function openCash(){S.drop=false;S.sheet='cash';layer();setTimeout(()=>{const a=document.getElementById('cAmt');if(a)a.focus()},320)}
+on('simCash',()=>{ready();S.step='home';S.sheet=null;render();V.scrollTop=0;openCash()});
+on('simAlert',()=>{ready();S.alert=true;S.notifs.push({kind:'alert',time:'Now',read:false});render();banner(tile('triangle-alert','var(--elec)'),'Petrol goes up tonight',`Fill up today, save ${fmt(3.2)}`,()=>go('save'))});
+on('goSave',()=>{ready();go('save')});on('goTog',()=>{ready();go('together')});
+on('restart',()=>{S=fresh();N.classList.remove('show');render()});
+on('skipBank',()=>{S=fresh();S.mode='manual';S.step='home';N.classList.remove('show');render()});
+document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',I(b.dataset.ic)));
+document.getElementById('sideBrand').insertAdjacentHTML('afterbegin',LOGO);
+render();
+}
+</script>
+</body>
+</html>

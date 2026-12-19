@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undertone Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a 2031 call-agent app: quiet, precise, slightly unsettling in how much it hears
+   IDEA    a phone call seen as a signal, and a city seen as distance: price is only half the deal
+   PICTURE the live call with its voice read, and a map of Kreuzberg with your search radius
+   COLOUR  graphite with mint for your agent, coral for every tell in the other voice, gold for money
+   TYPE    Manrope 800 for titles and numbers, 500-700 for text
+   LAYOUT  laptop: brand panel left, phone right; phone: the app fills the screen */
+:root{color-scheme:light}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(90% 70% at 75% 20%,#16302b 0%,#0d1615 45%,#080b0b 100%);color:#f1f4f3;font:15px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #7fe0c6;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.s{width:18px;height:18px}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center;gap:72px;padding:20px}
+.side{width:360px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand b{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.side p{margin:0;font-size:17px;color:#bccbc7;max-width:32ch}
+.side h4{margin:0 0 8px;font-size:13px;color:#8fa29d;font-weight:700}
+.seg{display:flex;background:rgba(255,255,255,.07);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;height:44px;border-radius:12px;font-weight:700;color:#bccbc7}
+.seg button.on{background:#f1f4f3;color:#0e1112}
+.side small{font-size:13px;color:#8fa29d}
+.linkbtn{align-self:flex-start;font-size:14px;font-weight:600;color:#7fe0c6;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(160deg,#22302d,#0c1110);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+.logo svg{width:66%;height:66%}
+.phone{width:418px;height:872px;border-radius:64px;background:#050606;padding:14px;box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 0 0 2px #262b2c;flex:none;transform-origin:center}
+.app{--bg:#f3f5f5;--card:#fff;--line:#e3e8e7;--ink:#111517;--mute:#5d6967;--mint:#0b7a66;--mint2:#d7f2ea;--coral:#e2502f;--coral2:#fde3dc;--gold:#a8720a;--gold2:#fbefd5;--green:#178a47;--green2:#dcf3e4;--sky:#2b7bb3;--sky2:#dcebf7;--slate:#55626b;--slate2:#e4e9ec;--track:#e8eceb;--tab:rgba(255,255,255,.92);
+ --land:#eceeea;--park:#d3e8d6;--water:#a9cfe6;--road:#ffffff;--lbl:#7d8784;--pin:#111517;
+ position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+.app.dm{--bg:#0e1112;--card:#171c1d;--line:#262d2f;--ink:#f1f4f3;--mute:#93a19e;--mint:#7fe0c6;--mint2:#14302b;--coral:#ff6a4d;--coral2:#3a1b14;--gold:#e8b450;--gold2:#33270f;--green:#5ccf8b;--green2:#143020;--sky:#66b0e3;--sky2:#142737;--slate:#a9b6bf;--slate2:#1f272b;--track:#262d2f;--tab:rgba(14,17,18,.92);
+ --land:#161b1c;--park:#17261f;--water:#173040;--road:#232a2c;--lbl:#6f7c79;--pin:#f1f4f3}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:90}
+.sbar{position:absolute;top:0;left:0;right:0;height:52px;padding:16px 34px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:700;z-index:80;pointer-events:none}
+.sbar.light{color:#fff}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:60px 20px 120px;display:flex;flex-direction:column;gap:18px;background:var(--bg);opacity:0;transform:translateX(24px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1),background .3s;pointer-events:none;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr>*{flex:none}
+.scr.on{opacity:1;transform:none;pointer-events:auto}
+.scr.notabs{padding-bottom:30px}
+.scr.live{gap:14px;background:#0b0e0f;color:#f1f4f3;--bg:#0b0e0f;--green:#5ccf8b;--green2:#143020;--card:#151a1b;--line:#232a2c;--ink:#f1f4f3;--mute:#8d9b98;--mint:#7fe0c6;--mint2:#14302b;--coral:#ff6a4d;--coral2:#3a1b14;--gold:#e8b450;--gold2:#33270f;--track:#232a2c;--land:#161b1c;--park:#17261f;--water:#173040;--road:#232a2c;--lbl:#6f7c79;--pin:#f1f4f3}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+h2{margin:0;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+h3{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.sub{font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.h-mint{background:var(--mint2);color:var(--mint)}.h-coral{background:var(--coral2);color:var(--coral)}.h-gold{background:var(--gold2);color:var(--gold)}.h-sky{background:var(--sky2);color:var(--sky)}.h-slate{background:var(--slate2);color:var(--slate)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:11px;font-weight:800;white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:17px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px}
+.btn.mint{background:#7fe0c6;color:#0e1112}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.coral{background:#ff6a4d;color:#fff}
+.btn.sm{height:44px;font-size:14px;border-radius:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.back{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.hero{border-radius:26px;padding:20px;background:#111617;color:#f1f4f3;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.app.dm .hero{background:#171e1f;border:1px solid #232b2d}
+.hero .big{font-size:52px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.hero .wv{position:absolute;right:-6px;top:18px;height:70px;display:flex;align-items:center;gap:4px}
+.hero .wv i{width:5px;border-radius:3px;background:#7fe0c6}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #263032;padding-top:12px}
+.hstats b{display:block;font-size:20px;font-weight:800}.hstats span{font-size:12px;color:#93a19e}
+.list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left;min-height:64px;transition:opacity .3s}
+.li:first-child{border-top:0}
+.li.dim{opacity:.42}
+.li .t{flex:1;font-weight:700;font-size:15px;line-height:1.25}.li .t>span{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.li .v{font-weight:800;font-size:14px;white-space:nowrap;text-align:right}.li .v span{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:88px;padding:8px 12px 26px;display:flex;align-items:flex-start;background:var(--tab);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:40;transition:transform .3s}
+.tabs.hide{transform:translateY(130%);visibility:hidden}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute)}
+.tab.on{color:var(--ink)}
+.tab.callt span{width:58px;height:58px;margin-top:-22px;border-radius:50%;background:#7fe0c6;color:#0e1112;display:grid;place-items:center;box-shadow:0 10px 24px rgba(127,224,198,.35)}
+.tab.callt.shop span{background:#ff6a4d;color:#fff;box-shadow:0 10px 24px rgba(255,106,77,.35)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cats button{border-radius:18px;border:1.5px solid var(--line);background:var(--card);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:700;min-height:88px;justify-content:center}
+.cats button.on{border-color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.chip{height:38px;padding:0 14px;border-radius:19px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;flex:none}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.styles button{border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:12px 8px;text-align:center;font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.styles button .lv{display:flex;gap:3px;align-items:flex-end;height:18px}.styles button .lv i{width:5px;border-radius:2px;background:var(--line)}
+.styles button.on{border-color:var(--coral);background:var(--coral2)}
+.styles button.on .lv i.f{background:var(--coral)}
+.styles button span.d{font-size:11px;font-weight:600;color:var(--mute)}
+.styles.prio button.on{border-color:var(--mint);background:var(--mint2)}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tg:first-child{border-top:0}
+.tg .ic{width:36px;height:36px;border-radius:11px}
+.tg .t{flex:1;font-weight:700;font-size:15px}.tg .t span{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.sw{width:52px;height:32px;border-radius:16px;background:#c6cfcd;position:relative;transition:background .2s;flex:none}
+.dm .sw{background:#343d3f}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s}
+.sw[aria-checked=true],.dm .sw[aria-checked=true]{background:var(--mint)}
+.dm .sw[aria-checked=true]::after{background:#0e1112}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw.lock{opacity:.5;cursor:default}
+input[type=range]{width:100%;accent-color:var(--mint);height:32px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:20px;font-weight:700}
+.step b{min-width:44px;text-align:center;font-size:20px;font-weight:800}
+.seg2{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg2 button{flex:1;height:40px;border-radius:11px;font-weight:700;font-size:13px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg2 button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* map */
+.map{position:relative;border-radius:20px;overflow:visible;border:1px solid var(--line);background:var(--land);height:240px}
+.map.tall{height:330px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:19px}
+.map .lbl{font-weight:700;fill:var(--lbl)}
+.map .pl{font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round}
+.map .rk{position:absolute;left:10px;top:10px;height:28px;padding:0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.map .rk i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.pop{position:absolute;z-index:6;width:250px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;animation:pop .22s cubic-bezier(.2,.8,.2,1);font-size:13px}
+.pop .x{position:absolute;right:4px;top:4px;width:32px;height:32px;display:grid;place-items:center;color:var(--mute)}
+.pop .n{font-weight:800;font-size:15px;line-height:1.2;padding-right:24px}
+.pop .m{color:var(--mute);font-size:12px}
+.pop .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pop .g div{background:var(--bg);border-radius:10px;padding:6px 7px}.pop .g b{display:block;font-size:14px}.pop .g span{font-size:11px;color:var(--mute)}
+.pop .btn{height:38px;font-size:13px;border-radius:12px}
+.map [data-pin],.map [data-dot]{cursor:pointer}
+.dir{display:flex;flex-direction:column;gap:12px}
+.dmin{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;flex:none}
+.dmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dmodes button{border:1.5px solid var(--line);border-radius:14px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);background:var(--bg)}
+.dmodes button b{font-size:16px;color:var(--ink)}
+.dmodes button.on{border-color:var(--mint);background:var(--mint2);color:var(--mint)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.steps li:first-child{border-top:0}
+.steps .sn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--mint2);color:var(--mint);flex:none}
+.steps .sn.ride{background:var(--coral2);color:var(--coral)}
+.steps .t{flex:1;font-weight:700;line-height:1.25}.steps .t span{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.rad{display:flex;flex-direction:column;gap:4px}
+.rad .row b{font-size:20px;font-weight:800}
+/* live */
+.dots{display:flex;gap:6px}
+.dots span{flex:1;height:5px;border-radius:3px;background:#232a2c}.dots span.on{background:#7fe0c6}.dots span.done{background:#3e6f64}
+.biz{display:flex;align-items:center;gap:14px}
+.biz .av{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:20px;background:#1d2426;color:#f1f4f3;position:relative;flex:none}
+.biz .av::after{content:"";position:absolute;inset:-5px;border-radius:22px;border:2px solid #ff6a4d;opacity:0;animation:rg 1.6s ease-out infinite}
+.live.talking .biz .av::after{opacity:1}
+@keyframes rg{from{transform:scale(.92);opacity:.8}to{transform:scale(1.15);opacity:0}}
+.wave{height:60px;display:flex;align-items:center;gap:3px}
+.wave i{flex:1;border-radius:3px;height:8%;transition:height .12s,background .3s;background:#2b3436}
+.voice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vm{background:#151a1b;border:1px solid #232a2c;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.vm .row span{font-size:12px;color:#8d9b98}.vm .row b{font-size:13px}
+.vm .bar{height:5px;border-radius:3px;background:#232a2c;overflow:hidden}.vm .bar i{display:block;height:100%;border-radius:3px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tells{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.tell{height:28px;padding:0 11px;border-radius:14px;background:#3a1b14;color:#ffb5a3;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+.tell::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff6a4d}
+.tell.ok{background:#14302b;color:#a9eedb}.tell.ok::before{background:#7fe0c6}
+.ladder{display:flex;align-items:flex-end;gap:6px;height:74px}
+.ladder div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#8d9b98}
+.ladder i{width:100%;border-radius:8px 8px 4px 4px;background:#232a2c;transition:height .5s}
+.ladder b{font-size:13px;color:#f1f4f3}
+.lines{display:flex;flex-direction:column;gap:8px}
+.ln{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.ln.them{background:#1d2426;align-self:flex-start;border-bottom-left-radius:5px}
+.ln.me{background:#7fe0c6;color:#0e1112;align-self:flex-end;border-bottom-right-radius:5px}
+.ln.sys{background:none;color:#8d9b98;font-size:12px;align-self:center;text-align:center;padding:2px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ctrl{display:flex;gap:8px}
+.ctrl button{flex:1;height:48px;border-radius:15px;background:#1d2426;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ctrl button.end{background:#e0483a;color:#fff;flex:none;width:56px}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#151a1b;border:1px solid #232a2c}
+.cr.win{border-color:#7fe0c6;background:#12302a}
+.cr .t{flex:1;font-weight:700}.cr .t span{display:block;font-size:12px;color:#8d9b98;font-weight:500}
+.cr .p{text-align:right;font-weight:800;white-space:nowrap}.cr .p span{display:block;font-size:12px;color:#8d9b98;font-weight:600}
+.cr s{color:#8d9b98;font-size:12px;margin-right:4px;font-weight:600}
+.decide{display:flex;flex-direction:column;gap:10px;border-color:#7fe0c6;background:#12201d}
+.decide .lead{font-size:12px;font-weight:800;letter-spacing:.04em;color:#7fe0c6;text-transform:uppercase}
+.decide .nbar{height:5px;border-radius:3px;background:#232a2c;overflow:hidden}.decide .nbar i{display:block;height:100%;background:#e8b450;transition:width .25s linear}
+.spin2{width:22px;height:22px;border-radius:50%;border:3px solid #232a2c;border-top-color:#7fe0c6;animation:sp .9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.why{background:#151a1b;border:1px solid #232a2c;border-radius:16px;padding:12px 14px;font-size:13px;color:#c9d4d1}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{min-height:50px;border-radius:15px;background:#1d2426;border:1px solid #2a3234;padding:10px 14px;text-align:left;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+.opts button span{font-size:12px;color:#8d9b98;font-weight:600;display:block}
+.opts button.pri{background:#ff6a4d;border-color:#ff6a4d;color:#fff}.opts button.pri span{color:#ffe1d9}
+.mirror{background:#1a1311;border:1px solid #3a1b14;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+/* charts and report */
+.chart{height:130px;position:relative}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--mute);height:100%;justify-content:flex-end}
+.bars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--coral)}
+.bars b{font-size:12px;color:var(--ink)}
+.hbar{display:flex;flex-direction:column;gap:10px}
+.hbar .r{display:grid;grid-template-columns:74px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.hbar .r div{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.hbar .r i{display:block;height:100%;border-radius:5px;background:var(--mint)}
+.hbar .r b{text-align:right}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px}
+.kpi b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}.kpi span{font-size:12px;color:var(--mute)}
+.player{display:flex;align-items:center;gap:12px}
+.player button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.player .pb{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}.player .pb i{display:block;height:100%;width:0;background:var(--mint)}
+.livecard{border-radius:22px;padding:16px;background:#111617;color:#f1f4f3;display:flex;flex-direction:column;gap:12px}
+.app.dm .livecard{background:#171e1f;border:1px solid #232b2d}
+.livecard .sub{color:#93a19e}
+.pulse{width:10px;height:10px;border-radius:50%;background:#ff6a4d;box-shadow:0 0 0 0 rgba(255,106,77,.6);animation:pl 1.4s infinite}
+@keyframes pl{to{box-shadow:0 0 0 12px rgba(255,106,77,0)}}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(4,8,8,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--card);border-radius:30px 30px 0 0;padding:12px 20px 34px;display:flex;flex-direction:column;gap:14px;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:61}
+.sheet>*{flex:none}.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center}
+.splash{position:absolute;inset:0;z-index:95;background:radial-gradient(110% 70% at 50% 35%,#1b2c29,#0b0e0f 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#f1f4f3;transition:opacity .5s}
+.splash.gone{opacity:0;pointer-events:none}
+.splash .logo{width:112px;height:112px;border-radius:32px;animation:in .9s cubic-bezier(.2,.8,.2,1)}
+.splash b{font-size:40px;font-weight:800;letter-spacing:-.04em;animation:in .9s .15s both}
+.splash span{color:#7fe0c6;font-weight:600;animation:in .9s .3s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lg .b{animation:lb 1.4s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
+.lg .b:nth-child(2){animation-delay:.15s}.lg .b:nth-child(3){animation-delay:.3s}.lg .b:nth-child(4){animation-delay:.45s}.lg .b:nth-child(5){animation-delay:.6s}
+@keyframes lb{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.8)}}
+.toast{position:absolute;left:14px;right:14px;top:56px;z-index:85;background:#111617;color:#f1f4f3;border:1px solid #263032;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700;transform:translateY(calc(-100% - 80px));transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 14px 30px rgba(0,0,0,.35);pointer-events:none}
+.toast.on{transform:none}
+.toast .logo{width:34px;height:34px;border-radius:10px;flex:none;box-shadow:none}
+.toast small{display:block;color:#93a19e;font-weight:500;font-size:12px}
+#banners{position:absolute;left:10px;right:10px;top:48px;z-index:86;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.bn{pointer-events:auto;background:rgba(26,31,32,.94);backdrop-filter:blur(18px);color:#f1f4f3;border-radius:22px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.4);transform:translateY(-140%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.12),opacity .3s}
+.bn.on{transform:none;opacity:1}
+.nh{display:flex;align-items:center;gap:8px;font-size:12px;color:#a9b6b2;margin-bottom:4px}.nh .logo{width:22px;height:22px;border-radius:6px;box-shadow:none}.nh b{flex:1;font-size:12px}
+.nt{display:block;font-size:15px;line-height:1.25}
+.nb{font-size:13px;color:#c9d4d1;margin-top:2px}.nb b{color:#ffcf6e;font-variant-numeric:tabular-nums}
+.na{display:flex;gap:8px;margin-top:10px}.na button{flex:1;height:38px;border-radius:12px;background:rgba(255,255,255,.12);color:#f1f4f3;font-weight:700;font-size:13px}.na button:first-child{background:#ff6a4d;color:#fff}
+.nbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}.nbar i{display:block;height:100%;background:#ffcf6e;border-radius:2px;transition:width .25s linear}
+.ln2{background:rgba(255,255,255,.1);backdrop-filter:blur(14px);border-radius:20px;padding:12px 14px;color:#f1f4f3;animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+.lockscr{background:radial-gradient(120% 80% at 50% 0%,#1d3a35,#090c0c 70%)!important;gap:10px}
+.lockc{text-align:center;margin:24px 0 14px;color:#fff}.lockc span{font-size:17px;opacity:.85}.lockc b{display:block;font-size:84px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.locklist{display:flex;flex-direction:column;gap:10px}
+.phone.buzz{animation:buzz .45s}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+.pend{display:flex;flex-direction:column;gap:8px;border-color:#e8b450}
+.pend .nbar{background:var(--track);margin-top:2px}.pend .nbar i{background:#e8b450}
+.side{max-height:100%;overflow-y:auto;scrollbar-width:none;padding:4px 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.sbtn{height:44px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.08);color:#f1f4f3;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.sbtn.hot{background:#7fe0c6;color:#0e1112}
+.watchw{display:flex;align-items:center;gap:16px}
+.watch{width:168px;height:200px;border-radius:46px;background:#000;border:7px solid #2a2f30;box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 0 0 1px #3a4042;padding:18px 14px 14px;overflow:hidden;flex:none}
+.wn{font-size:11px;color:#f1f4f3;animation:pop .4s}.wn .nh{font-size:10px;margin-bottom:2px}.wn .nh .logo{width:16px;height:16px;border-radius:4px}.wn .nh span{display:none}
+.wn .nt{font-size:13px}.wn .nb{font-size:11px}.wn .na{margin-top:6px}.wn .na button{height:30px;font-size:12px;border-radius:15px}.wn .na button:last-child,.wn .nbar{display:none}
+.wq{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8fa29d;font-size:12px;gap:4px}.wq b{font-size:34px;color:#f1f4f3;font-weight:700}
+@media(max-width:900px){.side{display:none}}
+@media(max-width:500px){.wrap{padding:0}.phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none;transform:none!important;margin:0!important}.app{width:100%;height:100%;border-radius:0}.island{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+<script>try{if(top!==self)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
+<style>
+.emb,.emb body{background:transparent!important}
+.emb .side{display:none!important}
+.emb .wrap{padding:0!important;position:relative;display:block!important;height:100%}
+.emb .phone{position:absolute!important;left:50%;top:50%;width:418px!important;height:872px!important;border-radius:64px!important;padding:14px!important;background:#050606!important;box-shadow:inset 0 0 0 2px #262b2c!important;margin:0!important;transform:translate(-50%,-50%) scale(var(--s,1))!important}
+.emb .app{width:100%!important;height:100%!important;border-radius:50px!important;clip-path:inset(0 round 50px)}
+.emb .island{display:block!important}
+</style>
+<script>{const f=()=>document.documentElement.style.setProperty('--s',Math.min(innerWidth/418,innerHeight/872,1.3));f();addEventListener('resize',f)}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="mark" viewBox="0 0 64 64"><g class="lg" stroke-width="6" stroke-linecap="round"><path class="b" d="M15 14v32" stroke="#7fe0c6"/><path class="b" d="M24.5 26v20" stroke="#7fe0c6"/><path class="b" d="M32 34v12" stroke="#ff6a4d"/><path class="b" d="M39.5 26v20" stroke="#7fe0c6"/><path class="b" d="M49 14v32" stroke="#7fe0c6"/></g></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+ <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+ <symbol id="i-ff" viewBox="0 0 24 24"><path d="M4 6v12l8-6zM12 6v12l8-6z"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/></symbol>
+ <symbol id="i-pause2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .7 3.3 2.3 4 5"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M9 14h.01M15 14h.01"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.5-8 11-8 11z"/></symbol>
+ <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+ <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v4M9 12l2-4 4 2 2 3M11 8l-3 2-1 4"/></symbol>
+ <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h1M14 6h3"/></symbol>
+ <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4M9 14h.01M15 14h.01"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+ <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></symbol>
+ <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+ <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M7 3C5 3 4 5 4 7c0 3 1 5 2 8 .5 2 1 6 2.5 6S10 17 12 17s2 4 3.5 4S17 17 18 15c1-3 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/></symbol>
+ <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+ <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17h16v-5l-2-5H6l-2 5z"/><path d="M4 12h16"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+ <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+ <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+ <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0 5 5L12 18a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/><path d="M14.5 5.5 17 3"/></symbol>
+ <symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2.5 2-2.5 7 0 9v9"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
+</svg>
+
+<div class="wrap">
+ <div class="side">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div><b>Undertone</b></div>
+  <p>An AI agent that phones nearby businesses for you, listens to how they sound, and weighs the price against how far you’d have to go.</p>
+  <div><h4>View as</h4><div class="seg"><button type="button" data-mode="cust" class="on">Customer</button><button type="button" data-mode="shop">Shop owner</button></div></div>
+  <div><h4>Sound effects</h4><div class="seg"><button type="button" data-snd="on">On</button><button type="button" data-snd="off">Off</button></div></div>
+  <div><h4>Appearance</h4><div class="seg"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="auto">Auto</button></div></div>
+  <div><h4>Try the 15-minute cancel window</h4><div class="btnrow"><button type="button" class="sbtn hot" id="simBook"><svg class="i s"><use href="#i-check"/></svg>Make a booking now</button><button type="button" class="sbtn" data-lock><svg class="i s"><use href="#i-moon"/></svg><span>Lock the phone</span></button></div></div>
+  <div><h4>Demo clock</h4><div class="seg" id="clockSeg"><button type="button" data-clock="1">Real time</button><button type="button" data-clock="10" class="on">10× faster</button><button type="button" data-clock="60">60×</button></div></div>
+  <div class="watchw"><div class="watch" id="watch"></div><small style="max-width:150px">Arda’s watch. Booking alerts reach you even when the phone is in a bag.</small></div>
+  <small>Customer: drag the search radius on the map, start a call, watch it read voices, see why it picked the shop it did. Shop owner: answer an agent yourself and see what it hears in your voice. Businesses, places and prices are invented for Berlin, 2031.</small>
+  <button type="button" class="linkbtn" id="reset">Restart from the splash screen</button>
+ </div>
+
+ <div class="phone" id="phone">
+  <div class="app" id="app">
+   <div class="island"></div>
+   <div class="sbar" id="sbar"><span id="clk">9:41</span><span>●●● 5G</span></div>
+   <div class="splash" id="splash"><div class="logo"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></div><b>Undertone</b><span>It calls. It listens. It gets the price.</span></div>
+
+   <!-- ============ CUSTOMER ============ -->
+   <section class="scr" id="s-home">
+    <div class="row sp"><div><div class="sub">Hi Arda · Kreuzberg</div><h1>Your calls</h1></div><span class="ic h-mint" style="border-radius:50%;font-weight:800">A</span></div>
+    <div class="hero">
+     <div class="wv" aria-hidden="true" id="heroWv"></div>
+     <span style="font-size:13px;color:#93a19e;font-weight:700">Saved on bookings this year</span>
+     <span class="big" id="hSaved"></span>
+     <div class="hstats"><div><b id="hCalls"></b><span>calls made</span></div><div><b id="hMin"></b><span>avg trip</span></div><div><b>−17%</b><span>vs asking</span></div></div>
+    </div>
+    <div id="pendBox" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button type="button" class="btn mint" data-go="new"><svg class="i"><use href="#i-phone"/></svg>New booking call</button>
+    <div class="row sp"><h3>Coming up, near you</h3><button type="button" class="sub" data-go="map" style="font-weight:700;min-height:32px">Map</button></div>
+    <div class="map" id="homeMap"></div>
+    <div class="list" id="upcoming"></div>
+   </section>
+
+   <section class="scr" id="s-map">
+    <h1>Nearby</h1>
+    <div class="chips scroll" id="mapCats"></div>
+    <div class="map tall" id="bigMap"></div>
+    <div id="dirPanel"></div>
+    <div id="mapBrowse" style="display:flex;flex-direction:column;gap:18px">
+    <div class="card rad"><div class="row sp"><b style="font-size:15px">Search radius</b><b id="radV2"></b></div><input type="range" class="radR" min="0.3" max="5" step="0.1" aria-label="Search radius"><div class="sub" id="radHint2"></div></div>
+    <div class="seg2 modeSeg"></div>
+    <div class="list" id="mapList"></div>
+    </div>
+   </section>
+
+   <section class="scr" id="s-new">
+    <h1>New call</h1>
+    <div class="sub">Tell it what to book. It calls, listens and bargains, nearby.</div>
+    <h3>What do you need?</h3>
+    <div class="cats" id="cats"></div>
+    <h3>Where</h3>
+    <div class="map" id="newMap"></div>
+    <div class="card rad"><div class="row sp"><b style="font-size:15px">Search radius</b><b id="radV"></b></div><input type="range" class="radR" min="0.3" max="5" step="0.1" aria-label="Search radius"><div class="sub" id="radHint"></div></div>
+    <div class="seg2 modeSeg"></div>
+    <h3>What matters more?</h3>
+    <div class="styles prio" id="prio"></div>
+    <h3>When</h3>
+    <div class="chips" id="when"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+     <div class="row sp"><b>Never pay more than</b><b style="font-size:22px;color:var(--mint)" id="maxV"></b></div>
+     <input type="range" id="max" aria-label="Most you will pay">
+     <div class="sub" id="maxHint"></div>
+    </div>
+    <h3>How hard should it push?</h3>
+    <div class="styles" id="styles"></div>
+    <div class="sub" id="styleHint" style="margin-top:-6px"></div>
+    <h3>What it may listen for</h3>
+    <div class="card" style="padding:2px 16px" id="tactics"></div>
+    <div class="card" style="padding:2px 16px">
+     <div class="tg"><span class="ic h-slate"><svg class="i s"><use href="#i-users"/></svg></span><div class="t">Places to call<span>Best candidates in range, one by one</span></div><div class="step"><button type="button" data-n="-1" aria-label="Fewer">−</button><b id="nV"></b><button type="button" data-n="1" aria-label="More">+</button></div></div>
+     <div class="tg"><span class="ic h-mint"><svg class="i s"><use href="#i-check"/></svg></span><div class="t">Book the best one alone<span>No need to ask you first</span></div><button type="button" class="sw" id="autoBook" aria-label="Book without asking"></button></div>
+    </div>
+    <button type="button" class="btn mint" id="go"><svg class="i"><use href="#i-phone"/></svg><span id="goTxt">Start calling</span></button>
+   </section>
+
+   <section class="scr live notabs" id="s-live">
+    <div class="top"><button type="button" class="back" data-go="home" aria-label="Leave call screen"><svg class="i"><use href="#i-back"/></svg></button><div style="flex:1"><div class="sub" id="lStep"></div><b id="lWhat" style="font-size:16px"></b></div><span class="pill" style="background:#ff6a4d;color:#fff" id="lLive">LIVE</span></div>
+    <div class="dots" id="lDots"></div>
+    <div class="biz"><span class="av" id="lAv"></span><div style="flex:1"><h2 id="lBiz" style="font-size:21px"></h2><div class="sub" id="lLoc"></div></div><div style="text-align:right"><div class="sub">Asking</div><b style="font-size:22px" id="lAsk">…</b></div></div>
+    <div class="wave" id="wave"></div>
+    <div class="voice" id="voice"></div>
+    <h3 style="color:#8d9b98">Tells in their voice</h3>
+    <div class="tells" id="tells"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="lines" id="lines"></div>
+    <div id="lEnd" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="ctrl" id="lCtrl"><button type="button" id="speed"><svg class="i s"><use href="#i-ff"/></svg><span>Speed 1×</span></button><button type="button" id="takeover"><svg class="i s"><use href="#i-mic"/></svg>Take over</button><button type="button" class="end" id="hang" aria-label="End all calls"><svg class="i"><use href="#i-x"/></svg></button></div>
+   </section>
+
+   <section class="scr notabs" id="s-report">
+    <div class="top"><button type="button" class="back" data-back aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div style="flex:1"><div class="sub">Call report</div><b id="rWhat" style="font-size:16px"></b></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+     <div class="row"><span class="ic" id="rIco"></span><div style="flex:1"><h2 id="rBiz" style="font-size:20px"></h2><div class="sub" id="rSlot"></div></div></div>
+     <div class="row sp" style="align-items:flex-end"><div><div class="sub">They asked</div><b style="font-size:20px;text-decoration:line-through;color:var(--mute)" id="rAsk"></b></div><div style="text-align:right"><div class="sub">You pay</div><b style="font-size:36px;letter-spacing:-.04em;line-height:1" id="rPaid"></b></div></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill" style="background:var(--green2);color:var(--green)" id="rSave"></span><span class="pill" style="background:var(--mint2);color:var(--mint)" id="rTrip"></span></div>
+    </div>
+    <div class="map" id="rMap" style="height:180px"></div>
+    <button type="button" class="btn ghost" id="rDir"><svg class="i s"><use href="#i-route"/></svg>Directions to the shop</button>
+    <h3>Their stress over the call</h3>
+    <div class="card"><div class="chart"><svg id="rChart" viewBox="0 0 320 130" preserveAspectRatio="none"></svg></div><div class="row sp sub" style="font-size:12px"><span>Hello</span><span>Price</span><span>Deal</span></div></div>
+    <h3>Tells it used</h3>
+    <div class="list" id="rTells"></div>
+    <h3>Recording</h3>
+    <div class="card player"><button type="button" id="play" aria-label="Play recording"><svg class="i s"><use href="#i-play"/></svg></button><div class="pb"><i id="pbar"></i></div><span class="sub" id="ptime">0:00 / 1:52</span></div>
+    <button type="button" class="btn ghost" id="cancelBk"><svg class="i s"><use href="#i-x"/></svg>Cancel this booking</button>
+   </section>
+
+   <section class="scr" id="s-hist">
+    <h1>History</h1>
+    <div class="sub">Every call your agent made, and what it saved you.</div>
+    <div class="card row" id="histSum" style="border-color:var(--green)"></div>
+    <div class="list" id="histList"></div>
+   </section>
+
+   <section class="scr" id="s-set">
+    <h1>Settings</h1>
+    <h3>Your agent’s voice</h3>
+    <div class="seg2" id="voiceSeg"><button type="button" data-v="Calm">Calm</button><button type="button" data-v="Warm">Warm</button><button type="button" data-v="Brisk">Brisk</button></div>
+    <div class="card" style="padding:2px 16px">
+     <div class="tg"><span class="ic h-slate"><svg class="i s"><use href="#i-shield"/></svg></span><div class="t">Says it’s an AI, first sentence<span>“Hi, I’m an AI assistant calling for Arda.” Required by law.</span></div><button type="button" class="sw lock" aria-checked="true" disabled aria-label="Disclosure"></button></div>
+     <div class="tg"><span class="ic h-gold"><svg class="i s"><use href="#i-wallet"/></svg></span><div class="t">Books alone up to<span>Above this it asks you first</span></div><div class="step"><button type="button" data-cap="-10" aria-label="Lower">−</button><b id="capV" style="min-width:60px"></b><button type="button" data-cap="10" aria-label="Higher">+</button></div></div>
+     <div class="tg"><span class="ic h-mint"><svg class="i s"><use href="#i-pin"/></svg></span><div class="t">Home base<span>Görlitzer Park, Kreuzberg</span></div></div>
+     <div class="tg"><span class="ic h-sky"><svg class="i s"><use href="#i-moon"/></svg></span><div class="t">Only call in opening hours<span>No calls before 9 or after 19</span></div><button type="button" class="sw" data-set="hours" aria-label="Opening hours only"></button></div>
+    </div>
+    <h3>Booking alerts</h3>
+    <div class="card" style="padding:2px 16px">
+     <div class="tg"><span class="ic h-gold"><svg class="i s"><use href="#i-clock"/></svg></span><div class="t">15 minutes to cancel, free<span>Every booking your agent makes. Protects you and the shop.</span></div><button type="button" class="sw lock" aria-checked="true" disabled aria-label="Cancel window"></button></div>
+     <div class="tg"><span class="ic h-sky"><svg class="i s"><use href="#i-ear"/></svg></span><div class="t">Remind me at 10 and 2 minutes left<span>In case you missed the first alert</span></div><button type="button" class="sw" data-set="remind" aria-label="Reminders"></button></div>
+     <div class="tg"><span class="ic h-mint"><svg class="i s"><use href="#i-clock"/></svg></span><div class="t">Send to my watch too<span>For when the phone is in your bag</span></div><button type="button" class="sw" data-set="watchOn" aria-label="Watch alerts"></button></div>
+    </div>
+    <h3>Conscience</h3>
+    <div class="card" style="padding:2px 16px">
+     <div class="tg"><span class="ic h-coral"><svg class="i s"><use href="#i-heart"/></svg></span><div class="t">Go easy on small shops<span>Never pushes below a fair price for one-person businesses</span></div><button type="button" class="sw" data-set="fair" aria-label="Go easy on small shops"></button></div>
+     <div class="tg"><span class="ic h-coral"><svg class="i s"><use href="#i-ear"/></svg></span><div class="t">Tell them it reads their voice<span>Honest, but you’ll save less</span></div><button type="button" class="sw" data-set="tell" aria-label="Tell them"></button></div>
+    </div>
+    <h3>Sound</h3>
+    <div class="card" style="padding:2px 16px"><div class="tg"><span class="ic h-mint"><svg class="i s"><use href="#i-ear"/></svg></span><div class="t">Sound effects<span>Taps, call tones, alerts and chimes</span></div><button type="button" class="sw" data-sound aria-label="Sound effects"></button></div></div>
+    <h3>Appearance</h3>
+    <div class="seg2"><button type="button" data-theme-set="light"><svg class="i s"><use href="#i-sun"/></svg>Light</button><button type="button" data-theme-set="dark"><svg class="i s"><use href="#i-moon"/></svg>Dark</button><button type="button" data-theme-set="auto">Auto</button></div>
+    <button type="button" class="btn ghost" data-mode="shop"><svg class="i s"><use href="#i-store"/></svg>Switch to my shop</button>
+   </section>
+
+   <!-- ============ SHOP OWNER ============ -->
+   <section class="scr" id="s-inbox">
+    <div class="row sp"><div><div class="sub">Undertone for Business · Corner Cuts</div><h1>Incoming</h1></div><span class="ic h-coral" style="border-radius:50%;font-weight:800">N</span></div>
+    <div class="livecard" id="ringCard"></div>
+    <div class="card" style="padding:2px 16px">
+     <div class="tg"><span class="ic h-mint"><svg class="i s"><use href="#i-bot"/></svg></span><div class="t">AI receptionist answers agents<span>People always ring through to you</span></div><button type="button" class="sw" data-sh="recep" aria-label="AI receptionist"></button></div>
+    </div>
+    <div class="kpi"><div><b id="kAgents"></b><span>of calls were agents</span></div><div><b style="color:var(--coral)" id="kDisc"></b><span>avg discount given</span></div></div>
+    <div class="chips" id="sf"></div>
+    <div class="list" id="inboxList"></div>
+   </section>
+
+   <section class="scr live notabs" id="s-slive">
+    <div class="top"><button type="button" class="back" data-go="inbox" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div style="flex:1"><div class="sub">You are on the line</div><b style="font-size:16px">Corner Cuts</b></div><span class="pill" style="background:#7fe0c6;color:#0e1112">AGENT</span></div>
+    <div class="biz"><span class="av" style="background:#14302b;color:#7fe0c6"><svg class="i"><use href="#i-bot"/></svg></span><div style="flex:1"><h2 style="font-size:20px" id="oApp">Undertone agent</h2><div class="sub" id="oFor"></div></div></div>
+    <div class="wave" id="owave"></div>
+    <div class="mirror">
+     <div class="row sp"><b style="font-size:13px;color:#ff9a84">What it hears in your voice</b><span class="pill" id="shieldPill"></span></div>
+     <div class="voice" id="ovoice"></div>
+     <div class="tells" id="otells"></div>
+    </div>
+    <div class="lines" id="olines"></div>
+    <div class="opts" id="oopts"></div>
+   </section>
+
+   <section class="scr" id="s-reach">
+    <h1>Your reach</h1>
+    <div class="sub">Agents rank you by price and by distance. Here’s where your agent callers live.</div>
+    <div class="map tall" id="reachMap"></div>
+    <div class="card hbar" id="distBars"></div>
+    <div class="card rad"><div class="row sp"><b style="font-size:15px">Neighbour discount</b><b id="nbV"></b></div><input type="range" id="nb" min="0" max="3" step="0.5" aria-label="Neighbour discount radius"><div class="sub" id="nbHint"></div></div>
+   </section>
+
+   <section class="scr" id="s-ins">
+    <h1>Insights</h1>
+    <div class="kpi"><div><b>212</b><span>calls this week</span></div><div><b style="color:var(--coral)">4</b><span>from people</span></div><div><b>61</b><span>agent bookings</span></div><div><b style="color:var(--coral)">−€312</b><span>given away in haggling</span></div></div>
+    <h3>Average price agents paid for a cut</h3>
+    <div class="card"><div class="bars" id="priceBars"></div></div>
+    <h3>Why agents chose you</h3>
+    <div class="card hbar" id="whyBars"></div>
+   </section>
+
+   <section class="scr" id="s-rules">
+    <h1>House rules</h1>
+    <div class="sub">How your AI receptionist talks to other people’s agents.</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+     <div class="row"><span class="ic h-mint" style="width:36px;height:36px;border-radius:11px"><svg class="i s"><use href="#i-scissors"/></svg></span><b style="flex:1">Lowest price for a cut</b><b style="font-size:22px;color:var(--mint)" id="floorV"></b></div>
+     <input type="range" id="floor" min="25" max="42" step="1" aria-label="Lowest price">
+     <div class="sub">Your receptionist never agrees below this, and tells agents it is final.</div>
+    </div>
+    <div class="card" style="padding:2px 16px"><div class="tg"><span class="ic h-gold"><svg class="i s"><use href="#i-clock"/></svg></span><div class="t">Agent bookings are pending for 15 minutes<span>Customers can cancel free in that time, before you prepare anything</span></div><button type="button" class="sw lock" aria-checked="true" disabled aria-label="Pending window"></button></div></div>
+    <div class="card" style="padding:2px 16px" id="shopRules"></div>
+    <div class="hero" style="background:linear-gradient(150deg,#3a1b14,#1a0f0c)">
+     <div class="row sp"><b style="font-size:18px">Voice Shield</b><span class="pill" style="background:rgba(255,255,255,.12);color:#fff">€29 / month</span></div>
+     <div style="font-size:14px;color:#ffd0c4">Flattens stress and hesitation in your voice, so agents can’t read you. The arms race, as a subscription.</div>
+     <button type="button" class="btn sm" style="background:#ff6a4d;color:#fff" data-sh="shield" id="shieldBtn"></button>
+    </div>
+    <button type="button" class="btn ghost" data-mode="cust"><svg class="i s"><use href="#i-user"/></svg>Switch to my personal app</button>
+   </section>
+
+   <section class="scr live lockscr notabs" id="s-lock">
+    <div class="lockc"><span>Tuesday 1 December</span><b id="lockClk">9:41</b></div>
+    <div id="lockList" class="locklist"></div>
+    <div style="flex:1 1 auto"></div>
+    <button type="button" class="btn" style="background:rgba(255,255,255,.14);color:#fff" data-lock><svg class="i s"><use href="#i-sun"/></svg><span>Unlock the phone</span></button>
+   </section>
+   <nav class="tabs" id="tabs"></nav>
+   <div id="banners" aria-live="polite"></div>
+   <div class="scrim" id="scrim"></div>
+   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></div>
+   <div class="toast" id="toast"><span class="logo"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></span><div id="toastT"></div></div>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ico = (id, c = 'i') => `<svg class="${c}"><use href="#i-${id}"/></svg>`;
+
+/* ---------- world: km from Arda's home (Görlitzer Park); x east, y south ---------- */
+/* places: [name, area, list price, mood, size, x, y] */
+const CAT = {
+  hair: ['Haircut', 'scissors', 'mint', 'a cut and wash', [['Barber Ali', 'Kreuzberg', 38, 'busy', 'small', .15, -.1], ['Corner Cuts', 'Neukölln', 42, 'tired', 'small', .5, .9], ['Haarwerk', 'Neukölln', 44, 'chatty', 'mid', 1.1, 1.5], ['Studio Kamm', 'Kreuzberg', 52, 'busy', 'mid', -1.4, -.4], ['Schnitt 44', 'Mitte', 34, 'chatty', 'mid', -2.6, -2.6], ['Salon Nord', 'Friedrichshain', 30, 'tired', 'small', 1.9, -3.1]]],
+  dent: ['Dental clean', 'tooth', 'sky', 'a professional clean', [['Dr. Aydın', 'Kreuzberg', 85, 'chatty', 'mid', -.6, .2], ['Smile 36', 'Kreuzberg', 90, 'tired', 'mid', -1.2, -.9], ['Praxis Weiß', 'Neukölln', 80, 'tired', 'small', .8, 1.9], ['Zahnzentrum Mitte', 'Mitte', 95, 'busy', 'big', -2.3, -2.9], ['Dental Ost', 'Friedrichshain', 64, 'chatty', 'mid', 2.6, -2.4]]],
+  physio: ['Physio', 'pulse', 'sky', 'a 45-minute session', [['Rücken & Co', 'Kreuzberg', 68, 'tired', 'small', -.4, -.5], ['Physio Hasenheide', 'Neukölln', 60, 'chatty', 'mid', -.7, 1.3], ['Praxis Lind', 'Treptow', 56, 'tired', 'small', 1.8, .9], ['Move Mitte', 'Mitte', 78, 'busy', 'big', -2.2, -2.2], ['Body Lab', 'Tempelhof', 48, 'chatty', 'mid', -2.4, 3.2]]],
+  mech: ['Car service', 'car', 'slate', 'a service and oil change', [['Autohaus Kiez', 'Neukölln', 310, 'tired', 'mid', .9, 1.2], ['Meister Pit', 'Treptow', 260, 'busy', 'small', 2.4, 1.4], ['Werkstatt Ost', 'Lichtenberg', 230, 'chatty', 'small', 4.3, -2.4], ['ATU City', 'Kreuzberg', 330, 'busy', 'big', -1.3, .3]]],
+  clean: ['Cleaner', 'sparkle', 'mint', 'three hours on Saturday', [['Maria P.', 'Kreuzberg', 75, 'tired', 'small', .3, -.4], ['Glanz Service', 'Kreuzberg', 96, 'tired', 'mid', -1, .1], ['Blitzblank', 'Neukölln', 88, 'chatty', 'small', .6, 1.6], ['Kiez Clean', 'Friedrichshain', 70, 'busy', 'mid', 1.6, -2.3]]],
+  move: ['Movers', 'truck', 'slate', 'a van and two movers', [['Zwei Mann', 'Kreuzberg', 199, 'tired', 'small', -.5, -.2], ['Kartonfrei', 'Neukölln', 260, 'chatty', 'mid', .9, 1.1], ['Umzug Express', 'Mitte', 240, 'busy', 'big', -2, -2], ['Möbeltaxi', 'Tempelhof', 170, 'tired', 'small', -2.6, 3.4]]],
+  plumb: ['Plumber', 'wrench', 'sky', 'fixing a leaking tap', [['Pipe 7', 'Neukölln', 120, 'tired', 'small', .4, .6], ['Rohr Doktor', 'Kreuzberg', 140, 'busy', 'mid', -.9, -.6], ['Wasserwerk', 'Mitte', 160, 'chatty', 'big', -2.1, -2.7], ['Klempner Jo', 'Treptow', 95, 'tired', 'small', 3, 1.6]]],
+  food: ['Group dinner', 'fork', 'coral', 'a set menu for ten', [['Mondo Pizza', 'Kreuzberg', 380, 'chatty', 'mid', -.3, -.3], ['Banh Mi 3', 'Kreuzberg', 300, 'tired', 'small', .2, -.7], ['Lokal Zwei', 'Neukölln', 420, 'tired', 'small', .7, 1.4], ['Ostberg', 'Friedrichshain', 340, 'busy', 'big', 2.1, -2.2]]],
+  tattoo: ['Tattoo', 'pen', 'gold', 'a small forearm piece', [['Ink Kiez', 'Neukölln', 220, 'chatty', 'small', .6, 1], ['Nadel 9', 'Kreuzberg', 240, 'tired', 'small', -.8, -.3], ['Black Box', 'Mitte', 260, 'busy', 'mid', -2.4, -2.2], ['Studio Rabe', 'Wedding', 180, 'tired', 'small', -3.2, -4.3]]]
+};
+const EXTRA = {
+  hair: ['Salon Luna', 'Kopfsache', 'Hair Lab', 'Schere 12', 'Mo’s Barbers', 'Frisur Atelier', 'Cut Club', 'Haarmonie'],
+  dent: ['Zahnarzt am Kanal', 'Dr. Novak', 'Praxis Rot', 'Lächeln 21', 'Dental Süd', 'Dr. Haas', 'Zahnwerk'],
+  physio: ['Physio Plus', 'Therapie Spree', 'Rehawerk', 'Praxis Keller', 'Physio Kiez', 'Motion Lab', 'Bewegt'],
+  mech: ['Kfz Yılmaz', 'Auto Doktor', 'Werkstatt 44', 'Motor Mitte', 'Reifen & Mehr', 'Auto Fix', 'Garage Süd'],
+  clean: ['Sauber & Co', 'Putzfee', 'Clean Team', 'Fleckweg', 'Haus & Glanz', 'Ordnung Plus', 'Frisch Service'],
+  move: ['Kiste & Co', 'Trag Mit', 'Umzug Süd', 'Van Hero', 'Berlin Moves', 'Packt', 'Möbel Mobil'],
+  plumb: ['Rohrfrei 24', 'Bad & Wasser', 'Installateur Kurz', 'Leak Stop', 'Klempnerei Ost', 'Hahn & Sohn', 'Aqua Kiez'],
+  food: ['Trattoria 9', 'Mezze Haus', 'Seoul Kitchen', 'Gasthaus Ufer', 'Taverna Blu', 'Curry 61', 'Pho Saigon'],
+  tattoo: ['Inkwell', 'Linie 8', 'Tinte & Co', 'Needle Room', 'Mark Studio', 'Kunsthaut', 'Black Lotus']
+};
+const areaOf = (x, y) => y < -3.9 && x < -1.5 ? 'Wedding' : y < -1.9 ? (x < .3 ? 'Mitte' : x > 3.4 ? 'Lichtenberg' : 'Friedrichshain') : x > 2.4 ? 'Treptow' : y > 2.6 ? (x < -1 ? 'Tempelhof' : 'Neukölln') : y > .5 ? 'Neukölln' : 'Kreuzberg';
+{ let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const [c, names] of Object.entries(EXTRA)) { const P = CAT[c][4], base = P.reduce((a, p) => a + p[2], 0) / P.length;
+    names.forEach(n => { const a = rnd() * Math.PI * 2, r = .35 + rnd() * 4.4, x = Math.round(Math.cos(a) * r * 100) / 100, y = Math.round(Math.sin(a) * r * 85) / 100;
+      P.push([n, areaOf(x, y), Math.round(base * (.72 + rnd() * .5)), ['tired', 'busy', 'chatty'][Math.floor(rnd() * 3)], ['small', 'mid', 'small', 'big'][Math.floor(rnd() * 4)], x, y]); }); } }
+const MODES = { walk: ['Walk', 'walk', km => km * 12], bike: ['Bike', 'bike', km => km * 4 + 1], transit: ['Transit', 'train', km => km * 3 + 7] };
+const PRIO = { cheap: ['Cheapest', 'Price only', 0], bal: ['Balanced', 'Time is money', .3], close: ['Closest', 'Short trips win', 1] };
+const WHEN = [['today', 'clock', 'Today'], ['week', 'cal', 'This week'], ['wknd', 'sun', 'Weekend']];
+const STYLES = { Polite: [.92, 'Asks nicely once. Keeps the relationship.', 1], Firm: [.82, 'Uses silence and competitor prices. Stays friendly.', 2], Relentless: [.72, 'Pushes on every tell. Some shops will hang up.', 3] };
+const TACT = [['stress', 'ear', 'coral', 'Stress in their voice', 'Pushes harder when they sound worn out'], ['silence', 'pause2', 'mint', 'Strategic silence', 'Waits three seconds after a “final” price'], ['comp', 'users', 'sky', 'Competitor prices', 'Mentions what the place nearby charges'], ['slots', 'cal', 'gold', 'Empty slots', 'Asks for a discount on quiet hours']];
+const dist = p => Math.round(Math.hypot(p[5], p[6]) * 10) / 10;
+const mins = p => Math.round(MODES[D.mode][2](dist(p)));
+const fmtKm = d => d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km';
+
+const S = { mode: 'cust', remind: true, watchOn: true, saved: 412, calls: 38, cap: 120, voice: 'Calm', hours: true, fair: false, tell: false,
+  up: [{ c: 'clean', b: 'Maria P.', area: 'Kreuzberg', x: .3, y: -.4, slot: 'Sat 10:00', paid: 64, ask: 75, min: 3 }, { c: 'dent', b: 'Dr. Aydın', area: 'Kreuzberg', x: -.6, y: .2, slot: 'Mon 08:30', paid: 72, ask: 85, min: 4 }],
+  hist: [{ c: 'physio', b: 'Physio Hasenheide', area: 'Neukölln', x: -.7, y: 1.3, slot: 'Last Tue 18:00', paid: 49, ask: 60, min: 7 }, { c: 'mech', b: 'Meister Pit', area: 'Treptow', x: 2.4, y: 1.4, slot: '12 Nov', paid: 228, ask: 260, min: 12 }, { c: 'tattoo', b: 'Ink Kiez', area: 'Neukölln', x: .6, y: 1, slot: '8 Nov', paid: 190, ask: 220, min: 6 }] };
+const SH = { recep: true, shield: false, floor: 32, hide: true, fixed: false, people: true, nb: 1, filt: 'all', ringing: true,
+  inbox: [
+    { k: 'agent', who: 'Undertone', for: 'Leon K.', what: 'Cut + wash · Thu 10:00', d: .4, out: 'Booked at €36', v: '−€6' },
+    { k: 'person', who: 'Frau Becker', for: '', what: 'Every Tuesday, 10:00', d: .3, out: 'Rang through to you', v: 'Call back' },
+    { k: 'agent', who: 'Delegate Booker', for: 'Mia S.', what: 'Beard trim · Fri', d: 1.2, out: 'Booked at €18', v: 'List' },
+    { k: 'agent', who: 'Pocket Concierge', for: 'Tom R.', what: 'Cut · today', d: 3.4, out: 'Went elsewhere: too far', v: 'Lost' },
+    { k: 'agent', who: 'Price-check agent', for: 'unknown', what: 'Asked your prices', d: 2.1, out: 'Receptionist answered', v: 'Quoted' },
+    { k: 'agent', who: 'Butler AI', for: 'Kemal A.', what: 'Kids’ cut · Sat', d: .9, out: 'Booked at €22', v: '−€3' },
+    { k: 'agent', who: 'Delegate Negotiator', for: 'Lisa M.', what: 'Cut + colour · Wed', d: 2.7, out: 'Went elsewhere: cheaper', v: 'Lost' }
+  ] };
+let D = { c: 'hair', when: 'week', max: 45, style: 'Firm', tac: { stress: true, silence: true, comp: true, slots: true }, auto: true, R: 1.6, mode: 'bike', prio: 'bal', only: null, n: 4 };
+let cur = null, hist = [], run = null, speed = 1, report = null, mapCat = 'hair';
+
+/* ---------- theme ---------- */
+let theme = 'auto'; const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() { const r = document.documentElement.dataset.theme; app.classList.toggle('dm', theme === 'dark' || (theme === 'auto' && (r ? r === 'dark' : mq.matches))); document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('on', b.dataset.themeSet === theme)); if (cur) render(); }
+function setTheme(t) { theme = t; try { localStorage.setItem('ut-theme', t); } catch (e) {} applyTheme(); }
+mq.addEventListener('change', applyTheme); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- map ---------- */
+function mapSVG(o) {
+  const R = Math.max(.8, o.R * 1.25), el = o.el, W = el.clientWidth || 350, H = el.clientHeight || 240;
+  const vw = 2 * R * Math.max(1, W / H), vh = vw * H / W, cx = o.cx || 0, cy = o.cy || 0;
+  const k = vw / W; // km per pixel
+  const parks = [[-3.4, 1.7, 2, 1.6, 'Tempelhofer Feld'], [.55, -.45, .7, .35, ''], [3.1, .4, 1.3, 1, 'Treptower Park'], [-.9, 1, .8, .5, 'Hasenheide']];
+  const water = ['M-7 -.4 C-4 -.1,-2.5 .3,-1 -.1 S1.2 -.7,2 -.2 S3.2 .9,5 1.3', 'M-7 -3.9 C-4 -3.4,-2 -3.1,0 -2.4 S2.6 -1.3,4 -.3 S5.6 1.4,7 2.2'];
+  const roads = ['M-7 .9H7', 'M-7 -1.5H7', 'M-7 2.8H7', 'M-.2 -6V6', 'M-2 -6V6', 'M1.8 -6V6', 'M.4 .1L5 4.5', 'M-6 -5L2 2', 'M-4.5 6L-.6 -6'];
+  const areas = [['Kreuzberg', -1.6, -.85], ['Neukölln', .2, 2.2], ['Mitte', -2.6, -3.4], ['Friedrichshain', 2.5, -2.8], ['Treptow', 3.6, 2.2], ['Tempelhof', -2.6, 3.8], ['Wedding', -3.4, -4.8], ['Lichtenberg', 4.6, -3]];
+  const fs = 11 * k;
+  let s = `<svg viewBox="${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}" role="img" aria-label="Map of nearby places">`;
+  s += parks.map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="${.15}" fill="var(--park)"/>${p[4] && R > 1.6 ? `<text class="lbl" x="${p[0] + p[2] / 2}" y="${p[1] + p[3] / 2}" font-size="${fs * .85}" text-anchor="middle" opacity=".7">${p[4]}</text>` : ''}`).join('');
+  s += roads.map(d => `<path d="${d}" fill="none" stroke="var(--road)" stroke-width="${R > 2.5 ? 3 : 5}" vector-effect="non-scaling-stroke"/>`).join('');
+  s += water.map(d => `<path d="${d}" fill="none" stroke="var(--water)" stroke-width="${R > 2.5 ? 4 : 7}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
+  s += areas.map(a => `<text class="lbl" x="${a[1]}" y="${a[2]}" font-size="${fs}" text-anchor="middle">${a[0]}</text>`).join('');
+  if (o.rings) s += o.rings.map(r => `<circle cx="${cx}" cy="${cy}" r="${r[0]}" fill="${r[1] || 'none'}" stroke="${r[2]}" stroke-width="1.5" stroke-dasharray="${r[3] || ''}" vector-effect="non-scaling-stroke"/>`).join('');
+  if (o.dots) s += o.dots.map((d, i) => `<g data-dot="${i}"><circle cx="${d[0]}" cy="${d[1]}" r="${11 * k}" fill="transparent"/><circle cx="${d[0]}" cy="${d[1]}" r="${4.5 * k}" fill="${d[2]}" opacity=".85"/></g>`).join('');
+  if (o.radius != null) s += `<circle cx="0" cy="0" r="${o.radius}" fill="#7fe0c6" fill-opacity=".1" stroke="#2fb79a" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
+  if (o.route) s += `<path d="M0 0L${o.route[0]} ${o.route[1]}" stroke="#2fb79a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>`;
+  (o.pins || []).forEach(p => {
+    const r = (p.big ? 11 : 8) * k, col = p.out ? 'var(--lbl)' : p.col;
+    s += `<g opacity="${p.out ? .45 : 1}"${p.key ? ` data-pin="${p.key}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="${r + 12 * k}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r + 3 * k}" fill="var(--land)"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${col}"/>${p.win ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 6 * k}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : ''}${p.label ? `<text class="pl" x="${p.x}" y="${p.below ? p.y + r + 14 * k : p.y - r - 5 * k}" font-size="${fs * 1.05}" stroke-width="${3 * k}" text-anchor="middle">${esc(p.label)}</text>` : ''}</g>`;
+  });
+  if (o.dir) {
+    const P = o.dir.pts, line = a => 'M' + a.map(q => q[0] + ' ' + q[1]).join(' L'), w = R > 2 ? 4 : 6;
+    s += `<path id="routePath" d="${line(P)}" fill="none" stroke="none"/>`;
+    s += `<path d="${line(P)}" fill="none" stroke="var(--land)" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    if (o.dir.mode === 'transit') {
+      s += `<path d="${line(P.slice(0, 2))}" fill="none" stroke="#2fb79a" stroke-width="${w}" stroke-dasharray="1 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      s += `<path d="${line(P.slice(1, 4))}" fill="none" stroke="#ff6a4d" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+      s += `<path d="${line(P.slice(3))}" fill="none" stroke="#2fb79a" stroke-width="${w}" stroke-dasharray="1 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      s += [P[1], P[3]].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${6 * k}" fill="#fff" stroke="#ff6a4d" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
+    } else s += `<path d="${line(P)}" fill="none" stroke="#2fb79a" stroke-width="${w}" ${o.dir.mode === 'walk' ? 'stroke-dasharray="1 8"' : ''} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  if (o.me !== false) s += `<circle cx="0" cy="0" r="${13 * k}" fill="#2fb79a" fill-opacity=".25"/><circle cx="0" cy="0" r="${7 * k}" fill="#2fb79a" stroke="#fff" stroke-width="${2.5 * k}"/>`;
+  if (o.dir) s += `<circle id="navDot" cx="0" cy="0" r="${9 * k}" fill="#111517" stroke="#7fe0c6" stroke-width="3" opacity="0" vector-effect="non-scaling-stroke"/>`;
+  if (o.shopPin) s += `<circle cx="${cx}" cy="${cy}" r="${14 * k}" fill="#ff6a4d" fill-opacity=".25"/><circle cx="${cx}" cy="${cy}" r="${8 * k}" fill="#ff6a4d" stroke="#fff" stroke-width="${2.5 * k}"/>`;
+  s += '</svg>';
+  el.innerHTML = s + (o.badge ? `<div class="rk"><i></i>${esc(o.badge)}</div>` : '');
+}
+const HUE = { mint: '#2fb79a', coral: '#ff6a4d', gold: '#d99a1e', sky: '#3d8fcb', slate: '#7a8891' };
+const cic = (c, st = '') => `<span class="ic h-${CAT[c][2]}"${st ? ` style="${st}"` : ''}>${ico(CAT[c][1])}</span>`;
+function pre(p) { return p[2] + 2 * mins(p) * PRIO[D.prio][2]; }
+function pick(c) { return inRange(c).sort((a, b) => pre(a[0]) - pre(b[0])).slice(0, D.n); }
+function inRange(c) { const P = CAT[c][4].map((p, i) => [p, i]); return P.filter(([p]) => dist(p) <= D.R).sort((a, b) => dist(a[0]) - dist(b[0])); }
+function catPins(c, opts = {}) {
+  const inr = inRange(c), lab = new Set((inr.length <= 8 ? inr : inr.slice().sort((a, b) => a[0][2] - b[0][2]).slice(0, 6)).map(x => x[1]));
+  const called = opts.called ? new Set(pick(c).map(x => x[1])) : new Set();
+  return CAT[c][4].map((p, i) => ({ x: p[5], y: p[6], col: HUE[CAT[c][2]], out: dist(p) > D.R, key: c + ':' + i, win: called.has(i), label: lab.has(i) ? `€${p[2]}` : '' }));
+}
+
+/* ---------- navigation ---------- */
+const TABS = {
+  cust: [['home', 'Home', 'home'], ['map', 'Map', 'map'], ['new', '', 'phone', 1], ['hist', 'History', 'list'], ['set', 'Settings', 'gear']],
+  shop: [['inbox', 'Incoming', 'inbox'], ['reach', 'Reach', 'map'], ['ring', '', 'phone', 1], ['ins', 'Insights', 'chart'], ['rules', 'Rules', 'gear']]
+};
+function drawTabs() { $('tabs').innerHTML = TABS[S.mode].map(([id, l, i, c]) => c ? `<button type="button" class="tab callt ${S.mode === 'shop' ? 'shop' : ''}" data-go="${id}" aria-label="${S.mode === 'shop' ? 'Simulate an agent call' : 'New call'}"><span>${ico(i)}</span></button>` : `<button type="button" class="tab" data-go="${id}">${ico(i)}${l}</button>`).join(''); }
+function go(id, push) {
+  if (id === 'ring') return answerSelf();
+  if (cur === id) return render();
+  if (cur) { $('s-' + cur).classList.remove('on'); if (push) hist.push(cur); }
+  cur = id; const el = $('s-' + id); el.classList.add('on'); el.scrollTop = 0; app.scrollTop = 0;
+  const tabbed = TABS[S.mode].some(t => t[0] === id); if (tabbed) hist = [];
+  $('tabs').classList.toggle('hide', !tabbed);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
+  $('sbar').classList.toggle('light', el.classList.contains('live') || app.classList.contains('dm'));
+  requestAnimationFrame(render);
+}
+function back() { const p = hist.pop() || TABS[S.mode][0][0]; go(p); }
+function setMode(m) {
+  S.mode = m; run = null; closeSheet(); document.querySelectorAll('.side [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('clk').textContent = m === 'shop' ? '10:04' : '9:41'; drawTabs(); hist = []; if (cur) $('s-' + cur).classList.remove('on'); cur = null; go(TABS[m][0][0]);
+  try { localStorage.setItem('ut-mode', m); } catch (e) {}
+}
+/* ---------- sound: small synthesised effects (Web Audio), subtle and mutable ---------- */
+const SFX = (() => {
+  let ctx = null, master = null, on = true, last = {};
+  try { on = localStorage.getItem('ut-sound') !== 'off'; } catch (e) {}
+  function init() {
+    try {
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = .6; const c = ctx.createDynamicsCompressor(); c.threshold.value = -18; master.connect(c); c.connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch (e) {}
+  }
+  const ready = () => on && ctx && ctx.state === 'running';
+  function tone(f, d, o = {}) {
+    const t = ctx.currentTime + (o.at || 0), osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t); if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v || .1, t + (o.a || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + d + .05);
+  }
+  function noise(d, o = {}) {
+    const t = ctx.currentTime + (o.at || 0), n = Math.floor(ctx.sampleRate * d), buf = ctx.createBuffer(1, n, ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = o.q || 1.2; bp.frequency.setValueAtTime(o.f || 800, t); if (o.f2) bp.frequency.exponentialRampToValueAtTime(o.f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v || .08, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + d + .02);
+  }
+  const buzz = (at = 0) => [0, .16].forEach(x => { tone(150, .11, { type: 'square', v: .025, at: at + x }); tone(152, .11, { type: 'sine', v: .05, at: at + x }); });
+  const S = {
+    tap: () => tone(1700, .045, { type: 'triangle', v: .05, f2: 1300 }),
+    toggle: up => tone(up ? 760 : 620, .09, { v: .09, f2: up ? 1140 : 430 }),
+    tick: x => tone(700 + x * 900, .03, { type: 'triangle', v: .03 }),
+    pop: () => tone(480, .1, { v: .1, f2: 880 }),
+    ring: () => [0, .5].forEach(at => { tone(440, .4, { v: .035, at }); tone(480, .4, { v: .035, at }); }),
+    phoneRing: () => [0, .15, .95, 1.1].forEach(at => { tone(1320, .12, { type: 'triangle', v: .05, at }); tone(1760, .12, { type: 'triangle', v: .03, at }); }),
+    them: () => tone(300, .09, { v: .045, f2: 270 }),
+    me: () => tone(620, .08, { v: .04, f2: 700 }),
+    tell: () => { tone(1046.5, .18, { type: 'triangle', v: .06 }); tone(1568, .24, { v: .035, at: .06 }); },
+    hold: () => { tone(784, .3, { v: .05 }); tone(1174.7, .35, { v: .03, at: .07 }); },
+    think: () => [0, .14, .28].forEach((at, i) => tone(560 + i * 140, .12, { v: .035, at })),
+    success: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .6, { v: .07, at: i * .075 })),
+    notify: () => { tone(1318.5, .4, { v: .08 }); tone(1975.5, .5, { v: .06, at: .12 }); buzz(.02); },
+    keep: () => { tone(660, .14, { v: .08 }); tone(990, .26, { v: .08, at: .09 }); },
+    cancel: () => { tone(600, .16, { v: .08 }); tone(400, .28, { v: .08, at: .1 }); },
+    whoosh: () => noise(.5, { v: .06, f: 400, f2: 2600 }),
+    arrive: () => [784, 987.8, 1174.7].forEach((f, i) => tone(f, .5, { v: .07, at: i * .1 })),
+    hang: () => [0, .18, .36].forEach(at => tone(480, .11, { v: .05, at })),
+    logo: () => { tone(98, 1.3, { v: .12, f2: 82 }); [880, 1318.5, 1760].forEach((f, i) => tone(f, 1.4, { v: .025, at: .06 * i })); }
+  };
+  return {
+    init, get on() { return on },
+    set(v) { on = v; try { localStorage.setItem('ut-sound', v ? 'on' : 'off'); } catch (e) {} },
+    play(n, arg, gap = 0) { if (!ready()) return; const now = performance.now(); if (gap && last[n] && now - last[n] < gap) return; last[n] = now; try { S[n](arg); } catch (e) {} }
+  };
+})();
+/* every press wakes audio up (browsers only allow sound after a gesture) and gives a soft tap */
+document.addEventListener('pointerdown', () => SFX.init(), true);
+document.addEventListener('click', e => {
+  SFX.init();
+  const b = e.target.closest('button,[role=button],[data-pin],[data-dot]'); if (!b) return;
+  if (b.matches('[data-pin],[data-dot]')) return;
+  if (b.classList.contains('sw')) { if (!b.disabled) SFX.play('toggle', b.getAttribute('aria-checked') !== 'true'); return; }
+  if (b.matches('[data-ncancel],[data-nkeep],#hang,[data-navgo],[data-sound],[data-snd],#go')) return;
+  SFX.play('tap');
+}, true);
+
+let tt; function toast(m, s) { $('toastT').innerHTML = esc(m) + (s ? `<small>${esc(s)}</small>` : ''); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 3200); }
+function openSheet(h) { $('sheet').innerHTML = '<div class="grab"></div>' + h; $('scrim').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); }
+
+/* ---------- render ---------- */
+const placeRow = (u, i, key) => `<button type="button" class="li" data-rep="${key}${i}">${cic(u.c)}<div class="t">${esc(u.b)}<span>${esc(CAT[u.c][0])} · ${esc(u.slot)} · ${u.min} min away</span>${u.status === 'pending' ? `<span class="pill" style="display:inline-flex;margin-top:5px;background:var(--gold2);color:var(--gold)">Free to cancel · <b data-cd="${u.id}">${mmss(u.left)}</b></span>` : ''}</div><div class="v">€${u.paid}<span style="color:var(--green)">saved €${u.ask - u.paid}</span></div></button>`;
+function radiusUI() {
+  const n = inRange(D.c).length;
+  document.querySelectorAll('.radR').forEach(r => r.value = D.R);
+  ['radV', 'radV2'].forEach(id => $(id).textContent = D.R.toFixed(1) + ' km');
+  const far = Math.round(MODES[D.mode][2](D.R));
+  $('radHint').textContent = n ? `${n} ${CAT[D.c][0].toLowerCase()} places inside · up to ${far} min by ${MODES[D.mode][0].toLowerCase()}` : `No ${CAT[D.c][0].toLowerCase()} places this close. Widen the radius.`;
+  const n2 = inRange(mapCat).length;
+  $('radHint2').textContent = `${n2} of ${CAT[mapCat][4].length} places inside · up to ${far} min by ${MODES[D.mode][0].toLowerCase()}`;
+  document.querySelectorAll('.modeSeg').forEach(s => s.innerHTML = Object.entries(MODES).map(([k, [l, i]]) => `<button type="button" data-tm="${k}" class="${D.mode === k ? 'on' : ''}">${ico(i, 'i s')}${l}</button>`).join(''));
+}
+function render() {
+  document.querySelectorAll('[data-sound]').forEach(x => x.setAttribute('aria-checked', SFX.on)); document.querySelectorAll('[data-snd]').forEach(x => x.classList.toggle('on', (x.dataset.snd === 'on') === SFX.on));
+  if (S.mode === 'cust') renderCust(); else renderShop(); if (typeof renderNotes === 'function' && S.notes) renderNotes();
+}
+function renderCust() {
+  $('hSaved').textContent = '€' + S.saved; $('hCalls').textContent = S.calls; $('hMin').textContent = Math.round([...S.up, ...S.hist].reduce((a, u) => a + u.min, 0) / (S.up.length + S.hist.length)) + ' min';
+  $('pendBox').innerHTML = S.up.filter(u => u.status === 'pending').map(u => `<div class="card pend"><div class="row">${cic(u.c, 'width:38px;height:38px;border-radius:12px')}<div style="flex:1"><b>I booked ${esc(u.b)}</b><div class="sub">${esc(u.slot)} · €${u.paid} · ${u.min} min away</div></div><div style="text-align:right"><b style="font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums" data-cd="${u.id}">${mmss(u.left)}</b><div class="sub" style="font-size:11px">to cancel free</div></div></div><div class="nbar"><i data-cdbar="${u.id}" style="width:${u.left / WINDOW * 100}%"></i></div><div class="row" style="gap:8px"><button type="button" class="btn sm" data-nkeep="${u.id}">${ico('check', 'i s')}Keep it</button><button type="button" class="btn sm ghost" data-ncancel="${u.id}">Cancel booking</button></div></div>`).join('');
+  $('upcoming').innerHTML = S.up.map((u, i) => placeRow(u, i, 'up')).join('') || '<div class="sub" style="padding:18px;text-align:center">Nothing booked yet.</div>';
+  $('histList').innerHTML = [...S.up.map((u, i) => [u, 'up' + i]), ...S.hist.map((u, i) => [u, 'h' + i])].map(([u, k]) => `<button type="button" class="li" data-rep="${k}">${cic(u.c)}<div class="t">${esc(u.b)}<span>${esc(u.slot)} · ${u.min} min trip</span></div>${u.status === 'cancelled' ? '<div class="v" style="color:var(--mute)">Cancelled<span>no fee</span></div>' : `<div class="v" style="color:var(--green)">+€${u.ask - u.paid}<span style="color:var(--green)">you saved</span></div>`}</button>`).join('');
+  const all = [...S.up, ...S.hist].filter(u => u.status !== 'cancelled'), tot = all.reduce((a, u) => a + u.ask - u.paid, 0);
+  $('histSum').innerHTML = `<span class="ic" style="background:var(--green2);color:var(--green)">${ico('check')}</span><div style="flex:1"><b style="font-size:24px;color:var(--green)">+€${tot} saved</b><div class="sub">across ${all.length} bookings, compared to what the shops asked</div></div>`;
+  if (cur === 'home') mapSVG({ el: $('homeMap'), R: 1.6, cx: 0, cy: .2, pins: S.up.map((u, i) => ({ key: keyOf(u.c, u.b), x: u.x, y: u.y, col: HUE[CAT[u.c][2]], label: i ? '' : 'Next: ' + u.b, big: !i, win: !i })).reverse(), badge: 'Your next bookings' });
+  // new
+  $('cats').innerHTML = Object.entries(CAT).map(([k, v]) => `<button type="button" data-cat="${k}" class="${D.c === k ? 'on' : ''}">${cic(k, 'width:38px;height:38px;border-radius:12px')}${v[0]}</button>`).join('');
+  radiusUI();
+  if (cur === 'new') mapSVG({ el: $('newMap'), R: D.R, radius: D.R, pins: catPins(D.c, { called: 1 }), badge: `${inRange(D.c).length} of ${CAT[D.c][4].length} in range · ringed = will call` });
+  if (cur === 'map') {
+    $('mapBrowse').hidden = !!DIR;
+    if (DIR) renderDir(); else { $('dirPanel').innerHTML = ''; mapSVG({ el: $('bigMap'), R: D.R, radius: D.R, pins: catPins(mapCat, { click: 1, all: 1 }), badge: `${CAT[mapCat][0]} · ${inRange(mapCat).length} in range` }); }
+    $('mapCats').innerHTML = Object.entries(CAT).map(([k, v]) => `<button type="button" class="chip ${mapCat === k ? 'on' : ''}" data-mc="${k}">${ico(v[1], 'i s')}${v[0]}</button>`).join('');
+    $('mapList').innerHTML = CAT[mapCat][4].map((p, i) => [p, i]).sort((a, b) => dist(a[0]) - dist(b[0])).map(([p, i]) => `<button type="button" class="li ${dist(p) > D.R ? 'dim' : ''}" data-shop="${i}">${cic(mapCat, 'width:38px;height:38px;border-radius:12px')}<div class="t">${esc(p[0])}<span>${esc(p[1])} · ${fmtKm(dist(p))} · ${mins(p)} min ${MODES[D.mode][0].toLowerCase()}</span></div><div class="v">€${p[2]}<span>${dist(p) > D.R ? 'outside' : 'asking'}</span></div></button>`).join('');
+  }
+  $('prio').innerHTML = Object.entries(PRIO).map(([k, [l, d]]) => `<button type="button" data-prio="${k}" class="${D.prio === k ? 'on' : ''}">${l}<span class="d">${d}</span></button>`).join('');
+  $('when').innerHTML = WHEN.map(([k, i, l]) => `<button type="button" class="chip ${D.when === k ? 'on' : ''}" data-when="${k}">${ico(i, 'i s')}${l}</button>`).join('');
+  const P = CAT[D.c][4], lo = Math.min(...P.map(p => p[2])), hi = Math.max(...P.map(p => p[2]));
+  $('max').min = Math.round(lo * .6); $('max').max = hi; $('max').value = D.max; $('maxV').textContent = '€' + D.max;
+  $('maxHint').textContent = `Places nearby ask €${lo}–€${hi} for ${CAT[D.c][3]}.`;
+  $('styles').innerHTML = Object.entries(STYLES).map(([k, v]) => `<button type="button" data-style="${k}" class="${D.style === k ? 'on' : ''}"><span class="lv">${[1, 2, 3].map(n => `<i class="${n <= v[2] ? 'f' : ''}" style="height:${6 + n * 4}px"></i>`).join('')}</span>${k}</button>`).join('');
+  $('styleHint').textContent = STYLES[D.style][1];
+  $('tactics').innerHTML = TACT.map(([k, i, h, t, s]) => `<div class="tg"><span class="ic h-${h}">${ico(i, 'i s')}</span><div class="t">${t}<span>${s}</span></div><button type="button" class="sw" data-tac="${k}" aria-checked="${D.tac[k]}" aria-label="${t}"></button></div>`).join('');
+  $('autoBook').setAttribute('aria-checked', D.auto);
+  const n = Math.min(D.n, inRange(D.c).length); $('nV').textContent = D.n; $('go').disabled = !n; $('goTxt').textContent = n ? `Call ${n} place${n > 1 ? 's' : ''} in range` : 'Nothing in range';
+  document.querySelectorAll('#voiceSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.voice));
+  $('capV').textContent = '€' + S.cap;
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-checked', S[b.dataset.set]));
+}
+
+/* ---------- call engine (customer) ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms / speed));
+const MOOD = { tired: -.05, busy: .05, chatty: 0 };
+let waveT = null, talk = 0;
+function startWave(id, live) {
+  const w = $(id); w.innerHTML = Array.from({ length: 40 }, () => '<i></i>').join('');
+  clearInterval(waveT); waveT = setInterval(() => { const bars = w.children; for (let i = 0; i < bars.length; i++) { const a = talk ? (.25 + Math.random() * .75) : .06 + Math.random() * .05; bars[i].style.height = a * 100 + '%'; bars[i].style.background = talk === 1 ? '#ff6a4d' : talk === 2 ? '#7fe0c6' : '#2b3436'; } $(live).classList.toggle('talking', talk === 1); }, 110);
+}
+function meters(id, v, cols) {
+  const M = [['Stress', 'stress', '#ff6a4d'], ['Hesitation', 'hes', '#e8b450'], ['Pace', 'pace', '#66b0e3'], ['Warmth', 'warm', '#7fe0c6']];
+  $(id).innerHTML = M.map(([l, k, c]) => `<div class="vm"><div class="row sp"><span>${l}</span><b>${v[k] == null ? '…' : Math.round(v[k] * 100) + '%'}</b></div><div class="bar"><i style="width:${(v[k] || 0) * 100}%;background:${c}"></i></div></div>`).join('');
+}
+function ladder(steps) { const mx = Math.max(...steps.map(s => s[1]), 1); $('ladder').innerHTML = steps.map(([l, v, col]) => `<div><b>€${v}</b><i style="height:${Math.max(8, v / mx * 46)}px;background:${col}"></i>${l}</div>`).join(''); }
+function line(id, k, t) { if (k === 'sys') SFX.play(/^Ringing/.test(t) ? 'ring' : /^Offer on hold/.test(t) ? 'hold' : 'tap'); else SFX.play(k, null, 120); const l = $(id); l.insertAdjacentHTML('beforeend', `<div class="ln ${k}">${esc(t)}</div>`); while (l.children.length > 3) l.firstElementChild.remove(); }
+function tell(id, t, ok) { SFX.play(ok ? 'hold' : 'tell'); $(id).insertAdjacentHTML('beforeend', `<span class="tell${ok ? ' ok' : ''}">${esc(t)}</span>`); }
+
+async function startCalls() {
+  const my = run = { results: [] };
+  let P = pick(D.c); if (D.only != null) P = [[CAT[D.c][4][D.only], D.only]]; D.only = null;
+  if (!P.length) return;
+  const f0 = STYLES[D.style][0];
+  $('lWhat').textContent = CAT[D.c][0] + ' · within ' + D.R.toFixed(1) + ' km'; $('lEnd').innerHTML = ''; $('lCtrl').hidden = false; $('lLive').textContent = 'LIVE'; $('lLive').style.background = '#ff6a4d';
+  go('live', true); startWave('wave', 's-live');
+  for (let i = 0; i < P.length; i++) {
+    if (run !== my) return;
+    const [p] = P[i]; const [n, area, L, mood, size] = p, d = dist(p), m = mins(p);
+    $('lStep').textContent = `Call ${i + 1} of ${P.length}`;
+    $('lDots').innerHTML = P.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'on' : ''}"></span>`).join('');
+    $('lAv').textContent = n[0]; $('lBiz').textContent = n; $('lLoc').textContent = `${area} · ${fmtKm(d)} · ${m} min by ${MODES[D.mode][0].toLowerCase()}`; $('lAsk').textContent = '…';
+    $('tells').innerHTML = ''; $('lines').innerHTML = ''; ladder([]); meters('voice', {});
+    let f = f0 + MOOD[mood]; if (S.fair && size === 'small') f = Math.max(f, .9); if (S.tell) f = Math.min(.95, f + .05);
+    const tac = D.tac, steps = [], other = P.length > 1 ? P[(i + 1) % P.length][0][0] : 'another place';
+    talk = 0; line('lines', 'sys', 'Ringing…'); await wait(800); if (run !== my) return;
+    talk = 1; line('lines', 'them', `“${n}, hello?”`); await wait(700); if (run !== my) return;
+    talk = 2; line('lines', 'me', `“Hi, I’m an AI assistant calling for Arda.${S.tell ? ' I analyse voices to find a fair price.' : ''} Do you have time for ${CAT[D.c][3]} ${WHEN.find(w => w[0] === D.when)[2].toLowerCase()}?”`); await wait(1200); if (run !== my) return;
+    talk = 1; const st = mood === 'tired' ? .74 : mood === 'busy' ? .55 : .32;
+    meters('voice', { stress: st, hes: mood === 'tired' ? .58 : .3, pace: mood === 'busy' ? .82 : .45, warm: mood === 'chatty' ? .78 : .42 });
+    line('lines', 'them', `“${mood === 'busy' ? 'Quickly please. ' : ''}Yes, we can. It’s €${L}.”`); $('lAsk').textContent = '€' + L; steps.push(['Asked', L, '#3a4447']); ladder(steps);
+    await wait(800); if (run !== my) return;
+    if (tac.stress && mood === 'tired') tell('tells', 'Tired voice, slow replies');
+    if (tac.slots && mood !== 'busy') tell('tells', 'Calendar has gaps');
+    if (mood === 'busy') tell('tells', 'In a hurry');
+    talk = 0; await wait(400);
+    const open = Math.round(L * (f - .1)), counter = Math.round(L * Math.min(.97, f + .07)), fin = Math.round(L * f);
+    talk = 2; line('lines', 'me', `“${tac.comp ? `${other} is cheaper. ` : ''}${tac.slots ? 'I can come at a quiet hour. ' : ''}Would €${open} work?”`); steps.push(['Offer', open, '#2a5c52']); ladder(steps); await wait(1200); if (run !== my) return;
+    talk = 1; meters('voice', { stress: Math.min(.95, st + .14), hes: .66, pace: mood === 'busy' ? .9 : .4, warm: .35 });
+    if (D.style === 'Relentless' && mood === 'busy' && !S.fair) { line('lines', 'them', '“I don’t have time for this. Goodbye.”'); talk = 0; line('lines', 'sys', 'They hung up.'); tell('tells', 'Hung up'); my.results.push({ p, fin: null, steps, tells: [] }); await wait(1000); continue; }
+    line('lines', 'them', `“…I can do €${counter}. That’s final.”`); steps.push(['Counter', counter, '#5a4a20']); ladder(steps);
+    if (tac.stress) tell('tells', 'Pitch rose on “final”'); await wait(800); if (run !== my) return;
+    if (tac.silence && D.style !== 'Polite') { talk = 0; line('lines', 'sys', 'Agent stays silent for three seconds.'); meters('voice', { stress: Math.min(.98, st + .2), hes: .8, pace: .3, warm: .3 }); await wait(1400); if (run !== my) return; talk = 1; tell('tells', 'Filled the silence first'); }
+    const got = Math.min(fin, counter); line('lines', 'them', fin < counter ? `“Okay, okay. €${fin}.”` : `“€${counter}, really.”`); steps.push(['Deal', got, '#7fe0c6']); ladder(steps);
+    talk = 2; await wait(700); line('lines', 'me', `“Thank you. I’m comparing a few places and will call back within the hour.”`); talk = 0; line('lines', 'sys', `Offer on hold: €${got}. Nothing booked yet.`);
+    my.results.push({ p, fin: got, steps, tells: [...$('tells').children].map(t => t.textContent) });
+    await wait(1000);
+  }
+  if (run !== my) return;
+  finish(my);
+}
+function score(r) { const v = PRIO[D.prio][2]; return r.fin + 2 * mins(r.p) * v; }
+let lastRun = null;
+async function finish(my) {
+  clearInterval(waveT); talk = 0; $('lLive').textContent = 'DONE'; $('lLive').style.background = '#3a4447'; $('lCtrl').hidden = true;
+  $('lDots').querySelectorAll('span').forEach(s => s.className = 'done');
+  const ok = my.results.filter(r => r.fin != null && r.fin <= D.max).sort((a, b) => score(a) - score(b)), best = ok[0], runner = ok[1];
+  const cheapest = [...ok].sort((a, b) => a.fin - b.fin)[0];
+  const slot = { today: 'Today 17:30', week: 'Thu 10:00', wknd: 'Sat 11:00' }[D.when];
+  const offers = my.results.filter(r => r.fin != null).length;
+  const cmp = my.results.map(r => `<div class="cr ${r === best ? 'win' : ''}"><div class="t">${esc(r.p[0])}<span>${fmtKm(dist(r.p))} · ${mins(r.p)} min ${MODES[D.mode][0].toLowerCase()}${r.fin == null ? ' · hung up' : r.fin > D.max ? ' · over your limit' : ''}</span></div><div class="p">${r.fin == null ? '—' : `<s>€${r.p[2]}</s>€${r.fin}`}${r.fin != null && D.prio !== 'cheap' ? `<span>≈ €${Math.round(score(r))} with travel</span>` : ''}</div></div>`).join('');
+  /* step 1: weigh every offer before anything is booked */
+  SFX.play('think');
+  $('lEnd').innerHTML = `<div class="why row" style="gap:12px"><span class="spin2"></span><div><b style="color:#f1f4f3">All calls done. ${offers} offer${offers === 1 ? '' : 's'} on hold.</b><div style="font-size:12px;color:#8d9b98">Weighing price against travel time by ${MODES[D.mode][0].toLowerCase()}…</div></div></div>`;
+  scrollEnd();
+  await wait(1600); if (run !== my) return;
+  if (!best) { $('lEnd').innerHTML = `<h3 style="color:#8d9b98">All offers</h3><div class="cmp">${cmp}</div><div class="why">Nothing under €${D.max} inside ${D.R.toFixed(1)} km, so nothing was booked. Widen the radius or allow a bit more.</div><button type="button" class="btn mint" data-go="new">Change and retry</button>`; return; }
+  const why = cheapest && cheapest !== best
+    ? `${esc(cheapest.p[0])} was €${best.fin - cheapest.fin} cheaper, but ${2 * (mins(cheapest.p) - mins(best.p))} more minutes there and back. With “${PRIO[D.prio][0]}”, ${esc(best.p[0])} is the better deal.`
+    : `${esc(best.p[0])} is the best price${mins(best.p) <= Math.min(...ok.map(r => mins(r.p))) ? ' and the closest' : ' and close enough'}: ${mins(best.p)} min by ${MODES[D.mode][0].toLowerCase()}.`;
+  const bp = best.p, authority = D.auto && best.fin <= S.cap;
+  const rec = { c: D.c, b: bp[0], area: bp[1], x: bp[5], y: bp[6], slot, paid: best.fin, ask: bp[2], min: mins(bp), steps: best.steps, tells: best.tells, offers };
+  lastRun = { my, rec, best, runner, why, slot, cmp, authority };
+  /* step 2: book only the winner, then ask once */
+  if (authority) { S.calls += my.results.length; report = rec; makeBooking(rec, { quiet: cur === 'live' }); }
+  drawDecision();
+}
+function scrollEnd() { setTimeout(() => { const sc = $('s-live'); sc.scrollTo({ top: $('lEnd').offsetTop - 70, behavior: 'smooth' }); app.scrollTop = 0; }, 60); }
+function drawDecision() {
+  if (!lastRun || !$('lEnd')) return;
+  if (lastRun.rec && !lastRun.rec.__snd && lastRun.rec.status === 'pending') { lastRun.rec.__snd = 1; SFX.play('success'); }
+  const { my, rec, best, runner, why, slot, cmp, authority } = lastRun, bp = best.p;
+  const head = `<div class="row" style="gap:12px">${cic(rec.c, 'width:44px;height:44px;border-radius:14px')}<div style="flex:1"><b style="font-size:18px">${esc(rec.b)}</b><div class="sub">${esc(slot)} · ${rec.min} min by ${MODES[D.mode][0].toLowerCase()} · ${esc(rec.area)}</div></div><div style="text-align:right"><b style="font-size:24px">€${rec.paid}</b><div class="sub" style="font-size:12px"><s>€${rec.ask}</s></div></div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill" style="background:var(--green2);color:var(--green)">You save €${rec.ask - rec.paid}</span><span class="pill" style="background:#232a2c;color:#c9d4d1">Best of ${rec.offers} offer${rec.offers === 1 ? '' : 's'}</span></div>
+    <div style="font-size:13px;color:#c9d4d1">${why}</div>`;
+  let box;
+  if (!authority && !S.up.includes(rec) && rec.status !== 'cancelled') box = `<div class="card decide" style="border-color:#e8b450"><span class="lead" style="color:#e8b450">Best offer, not booked yet</span>${head}<div class="sub">€${rec.paid} is above the €${S.cap} your agent may book alone, so it’s holding the offer for you.</div><div class="row" style="gap:8px"><button type="button" class="btn mint sm" id="okBook">Book it</button><button type="button" class="btn ghost sm" data-go="home">Not now</button></div></div>`;
+  else if (rec.status === 'pending') box = `<div class="card decide"><span class="lead">This is what I booked</span>${head}<div class="row sp" style="font-size:13px;color:#c9d4d1"><span>Keep it, or cancel free for</span><b style="color:#e8b450;font-size:18px;font-variant-numeric:tabular-nums" data-cd="${rec.id}">${mmss(rec.left)}</b></div><div class="nbar"><i data-cdbar="${rec.id}" style="width:${rec.left / WINDOW * 100}%"></i></div><div class="row" style="gap:8px"><button type="button" class="btn mint sm" data-nkeep="${rec.id}">${ico('check', 'i s')}Keep it</button><button type="button" class="btn sm" style="background:#ff6a4d;color:#fff" data-ncancel="${rec.id}">${ico('x', 'i s')}Cancel</button></div></div>`;
+  else if (rec.status === 'confirmed') box = `<div class="card decide"><span class="lead">Booked and kept</span>${head}<div class="sub">The shop knows it’s final. See you ${esc(slot)}.</div><div class="row" style="gap:8px"><button type="button" class="btn mint sm" id="seeRep">See the call report</button><button type="button" class="btn ghost sm" id="liveDir">${ico('route', 'i s')}Directions</button></div></div>`;
+  else box = `<div class="card decide" style="border-color:#3a4447"><span class="lead" style="color:#8d9b98">Cancelled, no fee</span><div style="font-size:14px">${esc(rec.b)} has been told. The slot is free again.</div>${runner && !runner.taken ? `<button type="button" class="btn mint sm" id="bookRunner">Book the next best: ${esc(runner.p[0])}, €${runner.fin}</button>` : ''}<button type="button" class="btn ghost sm" data-go="new">Start a new search</button></div>`;
+  $('lEnd').innerHTML = `${box}<h3 style="color:#8d9b98">All offers</h3><div class="cmp">${cmp}</div><div class="map" id="lMap" style="height:170px"></div>`;
+  mapSVG({ el: $('lMap'), R: Math.max(1, ...my.results.map(r => dist(r.p))) * .95, radius: D.R, route: [bp[5], bp[6]], pins: my.results.map(r => ({ key: D.c + ':' + CAT[D.c][4].indexOf(r.p), x: r.p[5], y: r.p[6], col: r === best ? '#2fb79a' : r.fin == null ? '#7a8891' : '#ff6a4d', win: r === best, label: r.fin == null ? '' : '€' + r.fin, big: r === best })) });
+  if ($('okBook')) $('okBook').onclick = () => { S.calls += my.results.length; report = rec; makeBooking(rec, { quiet: true }); lastRun.authority = true; drawDecision(); };
+  if ($('seeRep')) $('seeRep').onclick = () => openReport(rec);
+  if ($('liveDir')) $('liveDir').onclick = () => { const [c, i] = keyOf(rec.c, rec.b).split(':'); openDir(c, i); };
+  if ($('bookRunner')) $('bookRunner').onclick = () => {
+    runner.taken = true; const rp = runner.p;
+    const r2 = { c: rec.c, b: rp[0], area: rp[1], x: rp[5], y: rp[6], slot, paid: runner.fin, ask: rp[2], min: mins(rp), steps: runner.steps, tells: runner.tells, offers: rec.offers };
+    lastRun = { ...lastRun, rec: r2, best: runner, runner: null, why: `Your first choice is cancelled. ${esc(rp[0])} was the next best offer from the same round of calls, so no new calls were needed.` };
+    report = r2; makeBooking(r2, { quiet: true }); drawDecision();
+  };
+  scrollEnd();
+}
+
+/* ---------- report ---------- */
+let playT = null;
+function openReport(r) {
+  report = r; clearInterval(playT); $('pbar').style.width = 0; $('ptime').textContent = '0:00 / 1:52'; $('play').innerHTML = ico('play', 'i s');
+  $('rWhat').textContent = CAT[r.c][0]; $('rIco').className = 'ic h-' + CAT[r.c][2]; $('rIco').innerHTML = ico(CAT[r.c][1]);
+  $('rBiz').textContent = r.b; $('rSlot').textContent = `${r.area} · ${r.slot}`; $('rAsk').textContent = '€' + r.ask; $('rPaid').textContent = '€' + r.paid;
+  $('rSave').textContent = `You saved €${r.ask - r.paid}`; $('rTrip').textContent = `${r.min} min away · ${fmtKm(Math.hypot(r.x, r.y))}`;
+  const tells = r.tells && r.tells.length ? r.tells : ['Tired voice, slow replies', 'Pitch rose on “final”', 'Filled the silence first'];
+  $('rTells').innerHTML = tells.map((t, i) => `<div class="li"><span class="ic h-coral" style="width:36px;height:36px;border-radius:11px">${ico(['ear', 'pulse', 'pause2', 'cal'][i % 4], 'i s')}</span><div class="t" style="font-size:14px">${esc(t)}<span>${['Pushed a little harder', 'Held the offer instead of raising it', 'Took the lower price they offered', 'Asked for a quiet-hour rate'][i % 4]}</span></div></div>`).join('');
+  const pts = [.3, .34, .5, .62, .58, .74, .86, .92, .7, .45], tx = [3, 6, 7], X = i => 10 + i * 300 / (pts.length - 1), Y = v => 120 - v * 105;
+  $('rChart').innerHTML = `<path d="M${pts.map((v, i) => X(i) + ' ' + Y(v)).join(' L')} L${X(pts.length - 1)} 130 L10 130Z" fill="currentColor" opacity=".07"/><path d="M${pts.map((v, i) => X(i) + ' ' + Y(v)).join(' L')}" fill="none" stroke="#ff6a4d" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${tx.map(i => `<circle cx="${X(i)}" cy="${Y(pts[i])}" r="5" fill="#ff6a4d"/>`).join('')}`;
+  $('cancelBk').hidden = !S.up.includes(r); $('cancelBk').lastChild.textContent = r.status === 'pending' ? 'Cancel free · window still open' : 'Cancel booking (late, the shop may charge)';
+  go('report', true);
+  requestAnimationFrame(() => mapSVG({ el: $('rMap'), R: Math.max(.8, Math.hypot(r.x, r.y) * 1.1), cx: r.x / 2, cy: r.y / 2, route: [r.x, r.y], pins: [{ key: keyOf(r.c, r.b), x: r.x, y: r.y, col: HUE[CAT[r.c][2]], label: r.b, big: 1, win: 1 }], badge: `${r.min} min by ${MODES[D.mode][0].toLowerCase()}` }));
+}
+const keyOf = (c, name) => c + ':' + CAT[c][4].findIndex(p => p[0] === name);
+const rating = p => (3.9 + (p[0].length * 7 % 11) / 10).toFixed(1);
+const hours = p => ['Open until 19:00', 'Open until 20:00', 'Open until 18:00', 'Open late, until 21:00'][p[0].length % 4];
+const vibe = { tired: 'Often quiet, open to deals', busy: 'Busy, rarely haggles', chatty: 'Friendly, likes a chat' };
+function closePop() { document.querySelectorAll('.pop').forEach(x => x.remove()); }
+function placePop(mapEl, g, html) { SFX.play('pop');
+  closePop(); const m = mapEl.getBoundingClientRect(), r = g.querySelector('circle:last-of-type') ? g.getBoundingClientRect() : g.getBoundingClientRect();
+  const cx = r.left + r.width / 2 - m.left, cy = r.top + r.height / 2 - m.top;
+  mapEl.insertAdjacentHTML('beforeend', `<div class="pop" role="dialog" aria-label="Details">${html}<button type="button" class="x" data-popx aria-label="Close">${ico('x', 'i s')}</button></div>`);
+  const pop = mapEl.lastElementChild, W = m.width, H = m.height, ph = pop.offsetHeight, pw = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(W - pw - 8, cx - pw / 2)) + 'px';
+  const a = app.getBoundingClientRect(), above = m.top + cy - a.top - 64, below = a.bottom - (m.top + cy) - 100;
+  let top = (ph + 14 <= above || above > below) ? cy - ph - 14 : cy + 16;
+  pop.style.top = top + 'px';
+}
+function shopPop(mapEl, g, key) {
+  const [c, i] = key.split(':'), p = CAT[c][4][+i]; if (!p) return; const d = dist(p), out = d > D.R;
+  const canCall = S.mode === 'cust' && cur !== 'live';
+  placePop(mapEl, g, `<div class="row" style="gap:10px">${cic(c, 'width:34px;height:34px;border-radius:10px')}<div style="flex:1"><div class="n">${esc(p[0])}</div><div class="m">${esc(CAT[c][0])} · ${esc(p[1])} · ★ ${rating(p)}</div></div></div>
+   <div class="g"><div><b>€${p[2]}</b><span>asking</span></div><div><b>${fmtKm(d)}</b><span>from home</span></div><div><b>${mins(p)} min</b><span>by ${MODES[D.mode][0].toLowerCase()}</span></div></div>
+   <div class="m">${hours(p)} · ${vibe[p[3]]}${out ? ` · <b style="color:var(--coral)">outside your radius</b>` : ''}</div>
+   ${canCall ? `<div class="row" style="gap:6px"><button type="button" class="btn mint" data-dir="${key}">${ico('route', 'i s')}Directions</button><button type="button" class="btn ghost" data-popcall="${key}">${ico('phone', 'i s')}Call</button></div><button type="button" class="sub" data-popmore="${key}" style="font-weight:700;min-height:28px;text-decoration:underline;text-underline-offset:3px;align-self:flex-start">Details</button>` : ''}`);
+}
+const DOT_APPS = ['Undertone', 'Delegate Booker', 'Butler AI', 'Pocket Concierge', 'Delegate Negotiator'], DOT_NAMES = ['Leon K.', 'Mia S.', 'Jana W.', 'Mehmet Y.', 'Sophie L.', 'Ole B.', 'Kemal A.', 'Lisa M.', 'Tom R.', 'Aylin D.', 'Paul F.', 'Nina H.'], DOT_SVC = [['Cut + wash', 42], ['Beard trim', 18], ['Cut', 36], ['Cut + colour', 70], ['Kids’ cut', 25]];
+function dotPop(mapEl, g, i) {
+  const c = CALLERS[i], r = c[2], app = DOT_APPS[i % 5], who = DOT_NAMES[i % 12], [svc, L] = DOT_SVC[i % 5];
+  const lost = r > 3 || (r > 1.5 && i % 3 === 0), paid = Math.round(L * (r < 1 ? .92 : .85));
+  placePop(mapEl, g, `<div class="row" style="gap:10px"><span class="ic h-mint" style="width:34px;height:34px;border-radius:10px">${ico('bot', 'i s')}</span><div style="flex:1"><div class="n">${esc(who)}</div><div class="m">via ${esc(app)} · ${fmtKm(Math.round(r * 10) / 10)} from your shop</div></div></div>
+   <div class="g"><div><b>${esc(svc)}</b><span>asked for</span></div><div><b>€${L}</b><span>your price</span></div><div><b style="color:${lost ? 'var(--coral)' : 'var(--green)'}">${lost ? 'Lost' : '€' + paid}</b><span>${lost ? 'went elsewhere' : 'they paid'}</span></div></div>
+   <div class="m">${lost ? 'A cheaper shop sat inside their radius.' : r < 1.5 ? 'Close by: distance worked in your favour.' : 'Booked after some haggling.'}</div>`);
+}
+function shopSheet(i, cc) {
+  const mapCat0 = mapCat; if (cc) mapCat = cc;
+  const p = CAT[mapCat][4][i], d = dist(p);
+  openSheet(`<div class="row">${cic(mapCat)}<div style="flex:1"><h2 style="font-size:20px">${esc(p[0])}</h2><div class="sub">${esc(p[1])} · ${p[4] === 'small' ? 'one-person shop' : p[4] === 'big' ? 'chain' : 'small team'}</div></div><b style="font-size:22px">€${p[2]}</b></div>
+   <div class="kpi"><div><b>${fmtKm(d)}</b><span>from home</span></div><div><b>${Object.values(MODES).map(m => Math.round(m[2](d))).join(' / ')}</b><span>min walk / bike / transit</span></div></div>
+   ${d > D.R ? `<div class="sub">Outside your ${D.R.toFixed(1)} km radius, so your agent skips it.</div>` : ''}
+   <div class="sub">★ ${rating(p)} · ${hours(p)} · ${vibe[p[3]]}</div>
+   <div class="row" style="gap:8px"><button type="button" class="btn mint" data-dir="${mapCat}:${i}">${ico('route', 'i s')}Directions</button><button type="button" class="btn ghost" data-only="${i}">${ico('phone', 'i s')}Call just this one</button></div>
+   <button type="button" class="btn ghost" id="widen">${d > D.R ? `Widen radius to ${Math.ceil(d * 10) / 10} km` : 'Close'}</button>`);
+  $('widen').onclick = () => { if (d > D.R) D.R = Math.min(5, Math.ceil(d * 10) / 10); closeSheet(); render(); };
+}
+
+/* ---------- directions: route, time and steps that follow the travel mode ---------- */
+let DIR = null, navRAF = 0;
+const STREETS = ['Wiener Straße', 'Skalitzer Straße', 'Kottbusser Damm', 'Sonnenallee', 'Paul-Lincke-Ufer', 'Oranienstraße', 'Hermannstraße', 'Karl-Marx-Straße', 'Glogauer Straße', 'Reichenberger Straße', 'Maybachufer', 'Pannierstraße'];
+const compass = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north');
+function routeFor(x, y) { const sy = y >= 0 ? 1 : -1; return [[0, 0], [x * .36, .05 * sy], [x * .42, y * .56], [x * .93, y * .62], [x, y]]; }
+const segLen = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+function addMin(t, m) { const [h, mi] = t.split(':').map(Number), tot = h * 60 + mi + m; return Math.floor(tot / 60) % 24 + ':' + String(tot % 60).padStart(2, '0'); }
+const modeMin = (p, k) => Math.round(MODES[k][2](dist(p)));
+function stepsFor(p, pts, mode) {
+  const h = p[0].length, d = dist(p), m = modeMin(p, mode), sc = 1.25;
+  const L = [0, 1, 2, 3].map(i => segLen(pts[i], pts[i + 1]) * sc);
+  if (mode === 'transit') {
+    const w1 = 3 + h % 3, w2 = 2 + h % 2, ride = Math.max(2, m - w1 - w2 - 2), n = Math.max(1, Math.round(d * 1.4));
+    const line = d < 1.2 ? 'Bus M29' : Math.abs(p[5]) > Math.abs(p[6]) ? 'U1' : 'U8';
+    const from = line === 'U1' ? 'Görlitzer Bahnhof' : line === 'U8' ? 'Schönleinstraße' : 'Wiener Str. / Ohlauer Str.';
+    const term = line === 'U1' ? (p[5] > 0 ? 'Warschauer Straße' : 'Uhlandstraße') : line === 'U8' ? (p[6] > 0 ? 'Hermannstraße' : 'Wittenau') : (p[5] > 0 ? 'Roseneck' : 'Hermannplatz');
+    return [['walk', `Walk to ${from}`, `${w1} min`], ['ride', `${line} towards ${term}`, `${n} stop${n > 1 ? 's' : ''} · ${ride} min · next one in 2 min`], ['walk', `Get off and walk to ${p[0]}`, `${w2} min`], ['end', `Arrive at ${p[0]}`, `around ${addMin($('clk').textContent, m)}`]];
+  }
+  const v0 = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]], v1 = [pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]], turn = v0[0] * v1[1] - v0[1] * v1[0] > 0 ? 'right' : 'left';
+  const s = [STREETS[h % 12], STREETS[(h + 3) % 12], STREETS[(h + 7) % 12]];
+  return [['go', `Head ${compass(...v0)} on ${s[0]}`, fmtKm(Math.max(.05, Math.round(L[0] * 100) / 100))], ['go', `Turn ${turn} onto ${s[1]}`, fmtKm(Math.max(.05, Math.round(L[1] * 100) / 100))], ['go', `Continue onto ${s[2]}`, fmtKm(Math.max(.05, Math.round((L[2] + L[3]) * 100) / 100)) + (mode === 'bike' ? ' · bike lane most of the way' : '')], ['end', `${p[0]} is on your ${h % 2 ? 'left' : 'right'}`, `around ${addMin($('clk').textContent, m)}`]];
+}
+function openDir(c, i) { closePop(); closeSheet(); stopNav(); DIR = { c, i: +i }; mapCat = c; if (cur === 'map') { render(); $('s-map').scrollTop = 0; } else go('map'); }
+function renderDir() {
+  const { c, i } = DIR, p = CAT[c][4][i], d = dist(p), rk = Math.round(d * 1.25 * 10) / 10, pts = routeFor(p[5], p[6]), m = modeMin(p, D.mode);
+  mapSVG({ el: $('bigMap'), R: Math.max(.6, d * .62), cx: p[5] / 2, cy: p[6] / 2, dir: { pts, mode: D.mode }, pins: [{ key: c + ':' + i, x: p[5], y: p[6], col: HUE[CAT[c][2]], label: p[0], big: 1, win: 1 }], badge: `${m} min by ${MODES[D.mode][0].toLowerCase()} · ${fmtKm(rk)}` });
+  const st = stepsFor(p, pts, D.mode);
+  $('dirPanel').innerHTML = `<div class="card dir">
+    <div class="row">${cic(c, 'width:38px;height:38px;border-radius:12px')}<div style="flex:1"><div class="sub" style="font-size:12px">Directions from home to</div><b style="font-size:17px">${esc(p[0])}</b></div><button type="button" class="back" data-dirx aria-label="Close directions">${ico('x', 'i s')}</button></div>
+    <div class="row" style="align-items:flex-end;gap:10px"><b class="dmin" id="dirMin">${m} min</b><div class="sub" style="padding-bottom:4px">${fmtKm(rk)} route · arrive around ${addMin($('clk').textContent, m)}</div></div>
+    <div class="dmodes">${Object.entries(MODES).map(([k, [l, ic]]) => `<button type="button" data-tm="${k}" class="${D.mode === k ? 'on' : ''}">${ico(ic, 'i s')}<b>${modeMin(p, k)} min</b>${l}</button>`).join('')}</div>
+    <ol class="steps">${st.map(([k, t, s], n) => `<li><span class="sn ${k === 'ride' ? 'ride' : ''}">${k === 'end' ? ico('pin', 'i s') : k === 'walk' ? ico('walk', 'i s') : k === 'ride' ? ico('train', 'i s') : n + 1}</span><div class="t">${esc(t)}<span>${esc(s)}</span></div></li>`).join('')}</ol>
+    <div class="sub" id="navTxt" hidden></div>
+    <div class="row" style="gap:8px"><button type="button" class="btn mint sm" id="navBtn" data-navgo>${ico('play', 'i s')}Start</button><button type="button" class="btn ghost sm" data-popcall="${c}:${i}">${ico('phone', 'i s')}Call this shop</button></div>
+  </div>`;
+}
+function stopNav() { cancelAnimationFrame(navRAF); navRAF = 0; }
+function startNav() { SFX.play('whoosh');
+  const path = document.getElementById('routePath'), dot = document.getElementById('navDot'); if (!path || !dot) return;
+  const total = path.getTotalLength(), p = CAT[DIR.c][4][DIR.i], m = modeMin(p, D.mode), dur = 7000, t0 = performance.now();
+  const b = $('navBtn'); b.removeAttribute('data-navgo'); b.setAttribute('data-navstop', ''); b.innerHTML = ico('pause', 'i s') + 'Stop';
+  $('navTxt').hidden = false; dot.setAttribute('opacity', 1);
+  stopNav();
+  const step = now => {
+    const d = document.getElementById('navDot'), pa = document.getElementById('routePath'); if (!d || !pa) return stopNav();
+    const k = Math.min(1, (now - t0) / dur), pt = pa.getPointAtLength(k * total);
+    d.setAttribute('cx', pt.x); d.setAttribute('cy', pt.y);
+    $('navTxt').textContent = k < 1 ? `On the way · ${Math.max(1, Math.ceil(m * (1 - k)))} min to go` : 'You have arrived.';
+    if (k < 1) navRAF = requestAnimationFrame(step); else { navRAF = 0; SFX.play('arrive'); toast(`You’ve arrived at ${p[0]}`, `${m} min by ${MODES[D.mode][0].toLowerCase()}`); b.setAttribute('data-navgo', ''); b.removeAttribute('data-navstop'); b.innerHTML = ico('play', 'i s') + 'Start again'; }
+  };
+  navRAF = requestAnimationFrame(step);
+}
+
+/* ---------- SHOP OWNER ---------- */
+const SHOP_POS = [.5, .9]; // Corner Cuts
+const CALLERS = Array.from({ length: 70 }, (_, i) => { const a = i * 2.39996, r = Math.pow((i * 37 % 100) / 100, 1.6) * 4.2 + .1; return [SHOP_POS[0] + Math.cos(a) * r, SHOP_POS[1] + Math.sin(a) * r * .8, r]; });
+function renderShop() {
+  const ag = SH.inbox.filter(x => x.k === 'agent').length;
+  $('kAgents').textContent = '94%'; $('kDisc').textContent = SH.shield ? '−9%' : '−17%';
+  $('ringCard').innerHTML = SH.ringing ? ringHTML()
+    : `<div class="row"><span class="ic" style="background:#14302b;color:#7fe0c6;width:36px;height:36px;border-radius:11px">${ico('check', 'i s')}</span><div style="flex:1"><b>Line is quiet</b><div class="sub">Tap the coral button below to simulate the next agent call.</div></div></div>`;
+  document.querySelectorAll('[data-sh]').forEach(b => b.getAttribute('role') !== 'none' && b.classList.contains('sw') && b.setAttribute('aria-checked', SH[b.dataset.sh]));
+  $('sf').innerHTML = [['all', 'All', ''], ['agent', 'Agents', 'bot'], ['person', 'People', 'user']].map(([k, l, i]) => `<button type="button" class="chip ${SH.filt === k ? 'on' : ''}" data-sf="${k}">${i ? ico(i, 'i s') : ''}${l}</button>`).join('');
+  $('inboxList').innerHTML = SH.inbox.filter(x => SH.filt === 'all' || x.k === SH.filt).map(x => `<div class="li"><span class="ic ${x.k === 'person' ? 'h-coral' : 'h-mint'}">${ico(x.k === 'person' ? 'user' : 'bot')}</span><div class="t">${esc(x.who)}${x.for ? ` <span style="display:inline;font-weight:600">for ${esc(x.for)}</span>` : ''}<span>${esc(x.what)} · ${fmtKm(x.d)} away</span><span style="color:${/Lost|elsewhere/.test(x.out) ? 'var(--coral)' : 'var(--mute)'}">${esc(x.out)}</span></div><div class="v"><span class="pill" style="background:${x.k === 'person' ? 'var(--coral)' : 'var(--mint2)'};color:${x.k === 'person' ? '#fff' : 'var(--mint)'}">${x.k === 'person' ? 'PERSON' : 'AGENT'}</span>${x.pend ? `<span class="pill" style="margin-top:5px;background:var(--gold2);color:var(--gold)" data-scd="${x.sid}">${mmss(x.left)} to cancel</span>` : `<span style="margin-top:4px">${esc(x.v)}</span>`}</div></div>`).join('');
+  // reach
+  if (cur === 'reach') {
+    mapSVG({ el: $('reachMap'), R: 3.2, cx: SHOP_POS[0], cy: SHOP_POS[1], me: false, shopPin: 1, rings: [[1, null, '#2fb79a', '5 5'], [3, null, 'var(--lbl)', '3 6'], ...(SH.nb ? [[SH.nb, 'rgba(255,106,77,.1)', '#ff6a4d', '']] : [])], dots: CALLERS.map(c => [c[0], c[1], c[2] < 1.5 ? '#2fb79a' : c[2] < 3 ? '#d99a1e' : '#7a8891']), badge: 'Agent callers this month' });
+    const b = [['Under 1 km', 48, '#2fb79a'], ['1–3 km', 37, '#d99a1e'], ['Over 3 km', 15, '#7a8891']];
+    $('distBars').innerHTML = '<b style="font-size:15px">Where bookings come from</b>' + b.map(([l, v, c]) => `<div class="r"><span>${l}</span><div><i style="width:${v}%;background:${c}"></i></div><b>${v}%</b></div>`).join('') + '<div class="sub">Agents more than 3 km away almost never pick you: their customers’ radius ends before your door.</div>';
+    $('nb').value = SH.nb; $('nbV').textContent = SH.nb ? SH.nb.toFixed(1) + ' km' : 'Off';
+    $('nbHint').textContent = SH.nb ? `Agents for customers within ${SH.nb.toFixed(1)} km hear: “€3 off for neighbours.” Short trips plus a discount win the score.` : 'Give a small discount to customers who live close. Agents weigh distance, so neighbours become your best bet.';
+  }
+  if (cur === 'ins') {
+    const pr = [42, 41, 39, 38, 36, SH.shield ? 39 : 35];
+    $('priceBars').innerHTML = pr.map((v, i) => `<div><b>€${v}</b><i style="height:${(v - 25) * 4.5}px;${i === 5 ? '' : 'opacity:.55'}"></i>${['Oct', '', 'Nov', '', '', 'Now'][i] || 'w' + (i + 1)}</div>`).join('');
+    const w = [['Close by', 41], ['Lowest price', 33], ['Free slot', 19], ['Reviews', 7]];
+    $('whyBars').innerHTML = w.map(([l, v]) => `<div class="r"><span>${l}</span><div><i style="width:${v * 2}%"></i></div><b>${v}%</b></div>`).join('');
+  }
+  $('floorV').textContent = '€' + SH.floor; $('floor').value = SH.floor;
+  const RU = [['hide', 'cal', 'gold', 'Hide free slots from agents', 'They can’t tell you’re quiet today'], ['fixed', 'wallet', 'slate', 'One price for agents', 'No haggling. Agents that push get a polite no'], ['people', 'user', 'coral', 'People first', 'Real people get the best slots before agents']];
+  $('shopRules').innerHTML = RU.map(([k, i, h, t, s]) => `<div class="tg"><span class="ic h-${h}">${ico(i, 'i s')}</span><div class="t">${t}<span>${s}</span></div><button type="button" class="sw" data-sh="${k}" aria-checked="${SH[k]}" aria-label="${t}"></button></div>`).join('');
+  $('shieldBtn').textContent = SH.shield ? 'Voice Shield is on · turn off' : 'Turn on Voice Shield';
+}
+
+/* owner answers agent calls: a queue of different agent apps, acting for different people */
+const QUEUE = [
+  { app: 'Undertone', who: 'Leon K.', svc: 'a cut and wash', short: 'Cut + wash', L: 42, d: 1.0, when: 'Thu 10:00', rival: 'Barber Ali', rd: '300 metres' },
+  { app: 'Delegate Negotiator', who: 'Mia S.', svc: 'a cut and colour', short: 'Cut + colour', L: 70, d: .6, when: 'Fri 14:00', rival: 'Haarwerk', rd: '400 metres' },
+  { app: 'Butler AI', who: 'Jana W.', svc: 'a kids’ cut for her son', short: 'Kids’ cut', L: 25, d: 2.3, when: 'Sat 11:00', rival: 'Salon Nord', rd: 'a kilometre' },
+  { app: 'Pocket Concierge', who: 'Mehmet Y.', svc: 'a beard trim today', short: 'Beard trim', L: 18, d: .3, when: 'Today 17:30', rival: 'Barber Ali', rd: '200 metres' },
+  { app: 'Undertone', who: 'Sophie L.', svc: 'a cut and blow-dry', short: 'Cut + blow-dry', L: 48, d: 3.1, when: 'Wed 16:00', rival: 'Schnitt 44', rd: '800 metres' },
+  { app: 'Delegate Booker', who: 'Ole B.', svc: 'a cut at the next free slot', short: 'Cut', L: 36, d: 1.6, when: 'Thu 12:00', rival: 'Studio Kamm', rd: '500 metres' },
+  { app: 'Undertone', who: 'Arda K.', svc: 'a cut and wash', short: 'Cut + wash', L: 42, d: 1.0, when: 'Thu 10:00', rival: 'Barber Ali', rd: '300 metres' }
+];
+let qi = 0, oStage = 0, oPrice = 42;
+const CQ = () => QUEUE[qi % QUEUE.length];
+const fl = L => Math.round(L * SH.floor / 42);
+const first = c => c.who.split(' ')[0];
+function ringHTML() {
+  const c = CQ();
+  return `<div class="row"><span class="pulse"></span><b style="flex:1">${esc(c.app)} is calling</b><span class="pill" style="background:#7fe0c6;color:#0e1112">AGENT</span></div><div class="sub">For ${esc(c.who)} · ${esc(c.short)}, ${esc(c.when)} · lives ${fmtKm(c.d)} away · list price €${c.L}</div><div class="row"><button type="button" class="btn sm" style="background:#ff6a4d;color:#fff" id="ansSelf">${ico('phone', 'i s')}Answer myself</button><button type="button" class="btn sm" style="background:#232b2d;color:#fff" id="ansAI">${ico('bot', 'i s')}Let my AI</button></div>`;
+}
+function nextCaller() { qi++; setTimeout(() => { SH.ringing = true; if (S.mode === 'shop') SFX.play('phoneRing'); if (cur === 'inbox') render(); }, 4000); }
+function answerSelf() {
+  if (S.mode !== 'shop') return;
+  const c = CQ(); SH.ringing = false; oStage = 0; oPrice = c.L; $('olines').innerHTML = ''; $('otells').innerHTML = '';
+  $('oApp').textContent = c.app + ' agent'; $('oFor').textContent = `For ${c.who} · lives ${fmtKm(c.d)} from you`;
+  $('shieldPill').textContent = SH.shield ? 'SHIELD ON' : 'NO SHIELD'; $('shieldPill').style.cssText = SH.shield ? 'background:#7fe0c6;color:#0e1112' : 'background:#3a1b14;color:#ffb5a3';
+  go('slive', true); startWave('owave', 's-slive');
+  oMeters(.3, .2); talk = 2; line('olines', 'me', `“Hi, I’m an AI assistant from ${c.app}, calling for ${first(c)}. Do you have time for ${c.svc}, ${c.when}?”`);
+  setTimeout(() => { talk = 0; oOpts(); }, 1200);
+}
+function oMeters(st, hes) { const s = SH.shield ? .12 : st, h = SH.shield ? .1 : hes; meters('ovoice', { stress: s, hes: h, pace: .5, warm: .55 }); }
+function oOpts() {
+  const c = CQ(), L = c.L, off = Math.round(L * .78), meet = Math.max(fl(L), Math.round(L * .88)), give = Math.max(fl(L), Math.round(L * .86)), last = Math.round(L * .95), low = Math.round(L * .9);
+  const O = [
+    [['yesL', `Yes, it’s €${L}`, 'Your list price'], ['yesLow', `Yes, €${low} for agents`, 'Start lower'], ['full', 'Sorry, we’re full', 'End the call']],
+    [['hold', `No, €${oPrice} is final`, 'Hold your price'], ['meet', `Meet at €${meet}`, 'Split the difference'], ['take', `Fine, €${off}`, 'Take their offer'], ['quiet', 'Say nothing', 'See what it does']],
+    [['hold2', `No. €${last}, last word`, 'Stay firm'], ['give', `Okay, €${give}`, 'Give in']]
+  ][oStage];
+  $('oopts').innerHTML = (O || []).map(([k, t, s], i) => `<button type="button" data-o="${k}" class="${i === 0 ? 'pri' : ''}"><div style="flex:1">${t}<span>${s}</span></div></button>`).join('');
+}
+async function oPick(k) {
+  const c = CQ(), L = c.L, off = Math.round(L * .78), near = c.d <= 1.2, f = first(c);
+  $('oopts').innerHTML = ''; const say = t => line('olines', 'them', t), ag = t => { talk = 2; line('olines', 'me', t); }, w = ms => new Promise(r => setTimeout(r, ms));
+  const end = (out, v, msg) => { talk = 0; clearInterval(waveT); addShopEntry({ k: 'agent', who: c.app, for: c.who, what: `${c.short} · ${c.when}`, d: c.d, out, v }); $('oopts').innerHTML = `<div class="why">${esc(msg)}</div><button type="button" class="btn mint" data-go="inbox">Back to incoming</button>`; nextCaller(); };
+  talk = 1;
+  if (oStage === 0) {
+    if (k === 'full') { say('“Sorry, we’re full.”'); await w(700); ag('“Understood. Thank you.”'); return end('You said full', '—', `The agent moved on to the next place inside ${f}’s radius.`); }
+    oPrice = k === 'yesL' ? L : Math.round(L * .9); say(`“Yes, we can. It’s €${oPrice}.”`); oMeters(.45, .35);
+    await w(600); if (!SH.shield) tell('otells', SH.hide ? 'Hesitated before the price' : 'Calendar has gaps');
+    await w(700); ag(`“${c.rival} is ${c.rd} from ${f} and cheaper. ${f} can come at a quiet hour. Would €${off} work?”`); oStage = 1; await w(900); talk = 0; return oOpts();
+  }
+  if (oStage === 1) {
+    if (k === 'take') { say(`“Fine, €${off}.”`); await w(700); ag(`“Booked. ${c.when}.”`); return end(`Booked at €${off}`, '−€' + (L - off), `You gave €${L - off} away. ${c.app} remembers how quickly you gave in; its next call will start lower.`); }
+    if (k === 'meet') { const p = Math.max(fl(L), Math.round(L * .88)); say(`“Let’s meet at €${p}.”`); oMeters(.5, .45); await w(800); ag(`“€${p} works. Booked for ${c.when}.”`); return end(`Booked at €${p}`, '−€' + (L - p), near ? `Booked at €${p}. ${f} lives ${fmtKm(c.d)} away, so being close let you keep most of the price.` : `Booked at €${p}. ${f} lives ${fmtKm(c.d)} away; distance was not on your side, so meeting halfway was wise.`); }
+    if (k === 'quiet') { talk = 0; line('olines', 'sys', 'You stay silent.'); await w(1200); if (SH.shield) { ag(`“…Shall I take that as €${oPrice}? You’re a good option for ${f}, so I’ll book it.”`); return end(`Booked at €${oPrice}`, 'List', 'Your silence and Voice Shield gave the agent nothing to read. It booked at your price.'); } tell('otells', 'Breathing got faster'); ag(`“I hear this is hard. €${Math.round(L * .84)} and I book right now?”`); oStage = 2; await w(700); return oOpts(); }
+    say(`“No, €${oPrice} is final.”`); oMeters(.78, .62); await w(500);
+    if (!SH.shield) tell('otells', 'Pitch rose on “final”'); else tell('otells', 'Voice steady', 1);
+    await w(800);
+    if (SH.shield || (near && c.d <= .6)) { ag(`“Understood. You’re the closest option for ${f}, so €${oPrice} is fine. Booked.”`); return end(`Booked at €${oPrice}`, 'List', SH.shield ? 'With Voice Shield on the agent couldn’t read you, and you held your price.' : `${f} lives only ${fmtKm(c.d)} away. Distance gave you the upper hand.`); }
+    talk = 0; line('olines', 'sys', 'The agent stays silent for three seconds.'); await w(1300); talk = 1; tell('otells', 'Filled the silence first');
+    oStage = 2; return oOpts();
+  }
+  if (oStage === 2) {
+    if (k === 'give') { const p = Math.max(fl(L), Math.round(L * .86)); say(`“Okay. €${p}.”`); await w(700); ag('“Booked. Thank you.”'); return end(`Booked at €${p}`, '−€' + (L - p), `The agent read your stress and pushed. You gave €${L - p} away.`); }
+    const last = Math.round(L * .95); say(`“No. €${last}, that’s my last word.”`); await w(800);
+    if (near) { ag(`“Fine. ${f} prefers somewhere close. €${last}, booked.”`); return end(`Booked at €${last}`, '−€' + (L - last), `You held firm and ${f} lives close by, so the agent accepted.`); }
+    ag(`“Thank you. ${f}’s radius has a cheaper option, so I’ll try there.”`);
+    return end(`Lost to ${c.rival}`, 'Lost', `Your voice gave you away and ${f} lives ${fmtKm(c.d)} from you, so ${c.rival} was the better deal for the agent. It walked.`);
+  }
+}
+function aiAnswer() {
+  const c = CQ(); SH.ringing = false;
+  const near = SH.nb && c.d <= SH.nb;
+  const p = SH.fixed ? c.L : Math.max(fl(c.L), Math.round(c.L * (near ? .9 : .85)));
+  const lost = SH.fixed && c.d > 2;
+  addShopEntry({ k: 'agent', who: c.app, for: c.who, what: `${c.short} · ${c.when}`, d: c.d, out: lost ? 'Walked: no haggling, too far' : `Receptionist booked at €${p}${near && !SH.fixed ? ' (neighbour)' : ''}`, v: lost ? 'Lost' : p < c.L ? '−€' + (c.L - p) : 'List' });
+  render(); toast(lost ? `${c.app} walked away` : `Your receptionist booked ${c.who}`, lost ? `${c.who} lives ${fmtKm(c.d)} away and you don’t haggle` : `€${p} · ${c.short} · ${c.when}`);
+  nextCaller();
+}
+
+/* ---------- bookings with a 15-minute cancel window, and notifications that reach you anywhere ---------- */
+const WINDOW = 900; let clockX = 10, bid = 0, nid = 0, sid = 0, locked = false;
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+S.notes = [];
+function recById(id) { return S.up.find(r => r.id === id) || S.hist.find(r => r.id === id); }
+function makeBooking(rec, o = {}) {
+  rec.id = ++bid; rec.status = 'pending'; rec.left = WINDOW; rec.r10 = rec.r2 = false;
+  S.up.unshift(rec); S.saved += rec.ask - rec.paid;
+  notify({ rid: rec.id, title: `I booked ${rec.b} for you, ${rec.slot}`, body: `${rec.offers ? `Best of ${rec.offers} offers. ` : ''}€${rec.paid} instead of €${rec.ask} · ${rec.min} min away. Keep it, or cancel free for`, cd: 1, acts: 1 }, o.quiet);
+  render();
+}
+function cancelBooking(id) {
+  const r = recById(id); if (!r || r.status !== 'pending') return; SFX.play('cancel');
+  r.status = 'cancelled'; S.up = S.up.filter(x => x !== r); S.saved -= r.ask - r.paid; S.hist.unshift(r);
+  document.querySelectorAll('#banners .bn').forEach(el => { const n = S.notes.find(x => x.id == el.dataset.nid); if (n && n.rid === id) dismissBanner(n.id); });
+  notify({ rid: id, title: `Cancelled: ${r.b}`, body: 'No fee. Your agent told the shop and the slot is free again.' }, cur === 'live');
+  render(); if (cur === 'live') drawDecision();
+}
+function keepBooking(id) {
+  const r = recById(id); if (!r || r.status !== 'pending') return; SFX.play('keep');
+  r.status = 'confirmed'; r.left = 0;
+  document.querySelectorAll('#banners .bn').forEach(el => { const n = S.notes.find(x => x.id == el.dataset.nid); if (n && n.rid === id) dismissBanner(n.id); });
+  notify({ rid: id, title: `Kept: ${r.b}, ${r.slot}`, body: 'Done. The shop has been told it’s final.' }, cur === 'live');
+  render(); if (cur === 'live') drawDecision();
+}
+function notify(n, quiet) {
+  n.id = ++nid; n.at = $('clk').textContent; S.notes.unshift(n);
+  if (!quiet) SFX.play('notify');
+  if (!quiet) { const ph = $('phone'); ph.classList.remove('buzz'); void ph.offsetWidth; ph.classList.add('buzz'); }
+  if (!locked && !quiet) banner(n);
+  renderNotes();
+}
+function noteHTML(n, cls) {
+  const r = n.rid ? recById(n.rid) : null, pending = !!(r && r.status === 'pending' && n.acts);
+  const st = n.acts && r && r.status !== 'pending' ? ` <b style="color:${r.status === 'cancelled' ? '#ff9a84' : '#7fe0c6'}">${r.status === 'cancelled' ? 'Cancelled' : 'Confirmed'}</b>` : '';
+  const body = pending ? n.body : n.body.replace(/\s*(Not right\? Cancel free for|Cancel now and it stays free\. Left:|Left:)$/, '').replace(/(.)\.?$/, '$1.');
+  return `<div class="${cls}" data-nid="${n.id}"><div class="nh"><span class="logo"><svg viewBox="0 0 64 64"><use href="#mark"/></svg></span><b>Undertone</b><span>${esc(n.at)}</span></div><b class="nt">${esc(n.title)}</b><div class="nb">${esc(body)}${n.cd && pending ? ` <b data-cd="${n.rid}">${mmss(r.left)}</b>` : ''}${st}</div>${pending ? `<div class="na"><button type="button" data-ncancel="${n.rid}">Cancel booking</button><button type="button" data-nkeep="${n.rid}">Keep it</button></div><div class="nbar"><i data-cdbar="${n.rid}" style="width:${r.left / WINDOW * 100}%"></i></div>` : ''}</div>`;
+}
+function banner(n) {
+  const box = $('banners'); box.insertAdjacentHTML('afterbegin', noteHTML(n, 'bn'));
+  const el = box.firstElementChild; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  while (box.children.length > 2) box.lastElementChild.remove();
+  el._t = setTimeout(() => dismissBanner(n.id), n.acts ? 9000 : 4500);
+  el.addEventListener('pointerenter', () => clearTimeout(el._t));
+}
+function dismissBanner(id) { const el = document.querySelector(`#banners [data-nid="${id}"]`); if (!el) return; el.classList.remove('on'); setTimeout(() => el.remove(), 450); }
+function renderNotes() {
+  $('lockList').innerHTML = S.notes.slice(0, 5).map(n => noteHTML(n, 'ln2')).join('') || '<div style="text-align:center;color:#9fb0ac;font-size:14px">No notifications</div>';
+  const w = $('watch'); if (!w) return;
+  const n = S.notes.find(x => { const r = x.rid && recById(x.rid); return x.acts && r && r.status === 'pending'; }) || S.notes[0];
+  w.innerHTML = S.watchOn && n ? noteHTML(n, 'wn') : `<div class="wq"><b>9:41</b>${S.watchOn ? 'Nothing new' : 'Watch alerts off'}</div>`;
+}
+function lock(on) {
+  locked = on; document.querySelectorAll('[data-lock]').forEach(b => b.lastChild.textContent = on ? 'Unlock the phone' : 'Lock the phone');
+  if (on) { closeSheet(); closePop(); $('banners').innerHTML = ''; renderNotes(); go('lock'); } else go(TABS[S.mode][0][0]);
+}
+function simBooking() {
+  if (S.mode !== 'cust' && !locked) setMode('cust');
+  const cs = ['hair', 'physio', 'clean', 'dent'], c = cs[bid % cs.length];
+  const cand = inRange(c).sort((a, b) => pre(a[0]) - pre(b[0]))[0] || CAT[c][4].map((p, i) => [p, i]).sort((a, b) => dist(a[0]) - dist(b[0]))[0];
+  const p = cand[0], paid = Math.round(p[2] * .84);
+  makeBooking({ c, b: p[0], area: p[1], x: p[5], y: p[6], slot: ['Thu 10:00', 'Fri 17:30', 'Sat 11:00', 'Mon 09:00'][bid % 4], paid, ask: p[2], min: mins(p), tells: [], offers: 4 });
+}
+function addShopEntry(e) {
+  SH.inbox.unshift(e);
+  if (/^Booked|^Receptionist booked/.test(e.out)) { e.pend = true; e.left = WINDOW; e.sid = ++sid; if (sid % 3 === 1) e.cxl = WINDOW * (.45 + .25 * Math.random()); }
+}
+/* one clock for every window: reminders at 10 and 2 minutes left, then confirmed */
+setInterval(() => {
+  const dt = .25 * clockX;
+  for (const r of S.up.filter(r => r.status === 'pending')) {
+    r.left -= dt;
+    if (!r.r10 && r.left <= 600) { r.r10 = true; if (S.remind) notify({ rid: r.id, title: `10 minutes left to cancel ${r.b}`, body: `${r.slot} · €${r.paid}. After that the shop plans around you. Left:`, cd: 1, acts: 1 }); }
+    if (!r.r2 && r.left <= 120) { r.r2 = true; if (S.remind) notify({ rid: r.id, title: `Last chance: ${r.b}`, body: 'Cancel now and it stays free. Left:', cd: 1, acts: 1 }); }
+    if (r.left <= 0) { r.status = 'confirmed'; notify({ rid: r.id, title: `Confirmed: ${r.b}, ${r.slot}`, body: 'The cancel window closed. The shop knows it’s final.' }); render(); if (cur === 'live') drawDecision(); }
+  }
+  for (const x of SH.inbox.filter(x => x.pend)) {
+    x.left -= dt;
+    if (x.cxl && WINDOW - x.left >= x.cxl) { x.pend = false; x.out = 'Cancelled within 15 min · slot back on sale'; x.v = 'Freed'; if (S.mode === 'shop') notify({ title: `${x.for} cancelled in time`, body: `${x.what}. Nothing prepared yet, the slot is open again.` }); render(); }
+    else if (x.left <= 0) { x.pend = false; x.out += ' · confirmed'; if (S.mode === 'shop') notify({ title: `Confirmed: ${x.for}`, body: `${x.what} is now final. Plan for it.` }); render(); }
+  }
+  document.querySelectorAll('[data-cd]').forEach(el => { const r = recById(+el.dataset.cd); if (r) el.textContent = mmss(r.left); });
+  document.querySelectorAll('[data-cdbar]').forEach(el => { const r = recById(+el.dataset.cdbar); if (r) el.style.width = Math.max(0, r.left / WINDOW * 100) + '%'; });
+  document.querySelectorAll('[data-scd]').forEach(el => { const x = SH.inbox.find(y => y.sid == el.dataset.scd); if (x) el.textContent = mmss(x.left) + ' to cancel'; });
+}, 250);
+
+/* ---------- events ---------- */
+app.addEventListener('click', e => {
+  const pin = e.target.closest('[data-pin]'); if (pin) return shopPop(pin.closest('.map'), pin, pin.dataset.pin);
+  const dot = e.target.closest('[data-dot]'); if (dot) return dotPop(dot.closest('.map'), dot, +dot.dataset.dot);
+  const pb = e.target.closest('[data-popcall],[data-popmore],[data-popx]');
+  if (pb) { const k = pb.dataset.popcall || pb.dataset.popmore; closePop(); if (!k) return; const [c, i] = k.split(':');
+    if (pb.dataset.popmore) return shopSheet(+i, c);
+    D.c = c; D.only = +i; D.max = Math.max(D.max, CAT[c][4][+i][2]); speed = 1; return startCalls(); }
+  if (!e.target.closest('.pop') && e.target.closest('.map')) closePop();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.dir) { const [c, i] = b.dataset.dir.split(':'); return openDir(c, i); }
+  if (b.hasAttribute('data-dirx')) { stopNav(); DIR = null; return render(); }
+  if (b.hasAttribute('data-navgo')) return startNav();
+  if (b.hasAttribute('data-navstop')) { stopNav(); return render(); }
+  if (b.id === 'rDir') { const [c, i] = keyOf(report.c, report.b).split(':'); return openDir(c, i); }
+  if (b.hasAttribute('data-sound')) { SFX.set(!SFX.on); SFX.init(); SFX.play('toggle', SFX.on); return render(); }
+  if (b.dataset.ncancel) return cancelBooking(+b.dataset.ncancel);
+  if (b.dataset.nkeep) return keepBooking(+b.dataset.nkeep);
+  if (b.hasAttribute('data-lock')) return lock(!locked);
+  if (b.dataset.go) { if (cur === 'live' && run && $('lLive').textContent === 'LIVE') toast('Still calling in the background', 'You’ll get a note when it’s booked'); if (cur === 'slive') { clearInterval(waveT); talk = 0; } return go(b.dataset.go); }
+  if (b.hasAttribute('data-back')) return back();
+  if (b.dataset.mode) return setMode(b.dataset.mode);
+  if (b.dataset.cat) { D.c = b.dataset.cat; const P = CAT[D.c][4]; D.max = Math.round(P.reduce((a, p) => a + p[2], 0) / P.length); return render(); }
+  if (b.dataset.mc) { mapCat = b.dataset.mc; stopNav(); DIR = null; return render(); }
+  if (b.dataset.shop) return shopSheet(+b.dataset.shop);
+  if (b.dataset.only) { D.c = mapCat; D.only = +b.dataset.only; D.max = Math.max(D.max, CAT[mapCat][4][D.only][2]); closeSheet(); speed = 1; return startCalls(); }
+  if (b.dataset.tm) { D.mode = b.dataset.tm; stopNav(); return render(); }
+  if (b.dataset.prio) { D.prio = b.dataset.prio; return render(); }
+  if (b.dataset.when) { D.when = b.dataset.when; return render(); }
+  if (b.dataset.style) { D.style = b.dataset.style; return render(); }
+  if (b.dataset.tac) { D.tac[b.dataset.tac] = !D.tac[b.dataset.tac]; return render(); }
+  if (b.dataset.n) { D.n = Math.max(1, Math.min(6, D.n + +b.dataset.n)); return render(); }
+  if (b.id === 'autoBook') { D.auto = !D.auto; return render(); }
+  if (b.id === 'go') { speed = 1; $('speed').querySelector('span').textContent = 'Speed 1×'; return startCalls(); }
+  if (b.id === 'speed') { speed = speed === 1 ? 3 : 1; b.querySelector('span').textContent = `Speed ${speed}×`; return; }
+  if (b.id === 'takeover') return toast('You’re on the line', 'The agent whispers tips in your ear');
+  if (b.id === 'hang') { SFX.play('hang'); run = null; clearInterval(waveT); talk = 0; toast('Calls ended', 'Nothing was booked'); return go('home'); }
+  if (b.dataset.rep) { const k = b.dataset.rep; const r = k.startsWith('up') ? S.up[+k.slice(2)] : S.hist[+k.slice(1)]; return openReport(r); }
+  if (b.id === 'play') { clearInterval(playT); let p = 0; b.innerHTML = ico('pause', 'i s'); playT = setInterval(() => { p++; $('pbar').style.width = p + '%'; const s = Math.round(112 * p / 100); $('ptime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 1:52`; if (p >= 100) { clearInterval(playT); b.innerHTML = ico('play', 'i s'); } }, 60); return; }
+  if (b.id === 'cancelBk' && report.status === 'pending') { cancelBooking(report.id); return go('home'); }
+  if (b.id === 'cancelBk') { S.up = S.up.filter(x => x !== report); toast('Booking cancelled', 'Your agent called them to free the slot'); return go('home'); }
+  if (b.dataset.v) { S.voice = b.dataset.v; return render(); }
+  if (b.dataset.cap) { S.cap = Math.max(20, S.cap + +b.dataset.cap); return render(); }
+  if (b.dataset.set) { S[b.dataset.set] = !S[b.dataset.set]; render(); if (b.dataset.set === 'fair' && S.fair) toast('Going easy on small shops', 'You’ll save less from one-person businesses'); return; }
+  if (b.dataset.themeSet) return setTheme(b.dataset.themeSet);
+  if (b.id === 'ansSelf') return answerSelf();
+  if (b.id === 'ansAI') return aiAnswer();
+  if (b.dataset.o) return oPick(b.dataset.o);
+  if (b.dataset.sf) { SH.filt = b.dataset.sf; return render(); }
+  if (b.dataset.sh) { SH[b.dataset.sh] = !SH[b.dataset.sh]; render(); if (b.dataset.sh === 'shield') toast(SH.shield ? 'Voice Shield on' : 'Voice Shield off', SH.shield ? 'Agents hear a calm, steady voice. €29 a month.' : 'Agents can read your stress again'); return; }
+});
+app.addEventListener('input', e => {
+  if (e.target.type === 'range') { const r = e.target; SFX.play('tick', (r.value - r.min) / ((r.max - r.min) || 1), 55); }
+  const t = e.target;
+  if (t.classList.contains('radR')) { D.R = +t.value; return render(); }
+  if (t.id === 'max') { D.max = +t.value; $('maxV').textContent = '€' + D.max; }
+  if (t.id === 'floor') { SH.floor = +t.value; $('floorV').textContent = '€' + SH.floor; }
+  if (t.id === 'nb') { SH.nb = +t.value; render(); }
+});
+$('scrim').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.querySelectorAll('.side [data-theme-set]').forEach(b => b.onclick = () => setTheme(b.dataset.themeSet));
+document.querySelectorAll('.side [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('simBook').onclick = () => simBooking();
+document.querySelectorAll('[data-snd]').forEach(x => x.onclick = () => { SFX.set(x.dataset.snd === 'on'); SFX.init(); SFX.play('toggle', SFX.on); render(); });
+document.querySelectorAll('.side [data-lock]').forEach(b => b.onclick = () => lock(!locked));
+document.querySelectorAll('[data-clock]').forEach(b => b.onclick = () => { clockX = +b.dataset.clock; document.querySelectorAll('[data-clock]').forEach(x => x.classList.toggle('on', x === b)); });
+$('watch').addEventListener('click', e => { const b = e.target.closest('[data-ncancel]'); if (b) cancelBooking(+b.dataset.ncancel); const k = e.target.closest('[data-nkeep]'); if (k) keepBooking(+k.dataset.nkeep); });
+function boot() { SFX.play('logo');
+  let m = 'cust'; try { theme = localStorage.getItem('ut-theme') || 'auto'; m = localStorage.getItem('ut-mode') || 'cust'; } catch (e) {}
+  applyTheme(); $('splash').classList.remove('gone'); if (cur) $('s-' + cur).classList.remove('on'); cur = null;
+  locked = false; renderNotes();
+  setTimeout(() => { $('splash').classList.add('gone'); setMode(m); }, 1500);
+}
+$('reset').onclick = boot;
+$('heroWv').innerHTML = [10, 22, 36, 52, 30, 60, 44, 24, 14, 34, 50, 26, 16].map((h, i) => `<i style="height:${h}px;${i === 5 ? 'background:#ff6a4d' : ''}"></i>`).join('');
+function fit() { const ph = $('phone'); if (innerWidth <= 500) { ph.style.transform = ''; ph.style.margin = ''; } else { const s = Math.min(1, (innerHeight - 32) / 872); ph.style.transform = `scale(${s})`; ph.style.margin = `${-(872 * (1 - s)) / 2}px ${-(418 * (1 - s)) / 2}px`; } if (cur) render(); }
+const ro = new ResizeObserver(fit); ro.observe(document.body);
+boot();
+}
+</script>
+</body>
+</html>

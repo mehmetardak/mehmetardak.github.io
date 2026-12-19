@@ -1,0 +1,394 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Overlook Lean-to-Look Scene</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: full-bleed 3D stage, one control dock along the bottom. Single dark look, matching the Overlook boards. */
+:root{
+  --bg:#0b1020; --panel:rgba(16,23,42,.86); --line:#2a3550; --fg:#e8ecf4; --muted:#96a0b5;
+  --phys:#f1ece0; --dig:#5fd0ff; --opp:#ff6a5a; --act:#ffa94d;
+  --f-ui:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--f-ui)}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;
+  padding-block:14px calc(14px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--panel);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.name{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:auto}
+.name b{font-size:17px;font-weight:800;letter-spacing:-.2px;text-wrap:balance}
+.name span{font-size:12.5px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px var(--f-ui);padding:9px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:rgba(95,208,255,.16);color:var(--fg)}
+.seg button:focus-visible,#lean:focus-visible{outline:2px solid var(--dig);outline-offset:2px}
+.lean{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#lean{width:150px;accent-color:var(--act)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hint{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){ .name{flex-basis:100%} #lean{width:110px} .legend{display:none} .lab{font-size:12px!important;padding:3px 7px!important} .hud{font-size:13px!important} }
+
+#stage canvas{display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels svg.dims{position:absolute;inset:0}
+#labels svg.dims line{stroke:#e8ecf4;stroke-width:1.5;opacity:.85}
+.lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:15px;font-weight:600;padding:5px 10px;border-radius:8px;background:rgba(11,16,32,.72);border:1px solid rgba(232,236,244,.25);color:#e8ecf4}
+.lab.phys{color:#f1ece0;border-color:rgba(241,236,224,.55)}
+.lab.dig{color:#8fe6ff;border-color:rgba(95,208,255,.7);box-shadow:0 0 12px rgba(70,190,255,.3)}
+.lab.red{color:#ff9a8c;border-color:rgba(255,110,96,.75);box-shadow:0 0 12px rgba(255,80,60,.3)}
+.lab.muted{color:#b9c2d4}
+.lab.act{color:#ffb86b;border-color:rgba(255,169,77,.7)}
+.lab.dim{background:rgba(11,16,32,.85);font-size:14px}
+.lab.chip{border-radius:999px;font-size:16px}
+.north{position:absolute;right:28px;top:22px;color:#b9c2d4;font:700 18px Manrope,system-ui,sans-serif}
+.hud{position:absolute;padding:12px 18px;border-radius:14px;background:rgba(8,22,48,.6);border:1.5px solid rgba(125,222,255,.7);color:#fff;font-size:16px;box-shadow:0 0 22px rgba(70,190,255,.3)}
+.hud b{display:block;font-size:12px;letter-spacing:2.2px;color:#8fe6ff;margin-bottom:4px}
+.hud.red{background:rgba(48,8,12,.62);border-color:rgba(255,110,96,.9)}.hud.red b{color:#ff9a8c}
+.hud.tl{left:28px;top:28px}.hud.tr{right:28px;top:28px}
+
+.hud.tl{top:calc(28px + env(safe-area-inset-top,0px))}
+.north{color:var(--muted)}
+</style>
+<div id="stage"></div>
+<div id="labels"></div>
+<div class="hint" id="hint">Drag to orbit · scroll to zoom</div>
+<div class="dock">
+  <div class="name"><b>Overlook · Lean to look</b><span>Central scene at real scale: you kneel at a 1.6 m floating island</span></div>
+  <div class="seg" role="group" aria-label="View">
+    <button id="v-external" data-v="external" aria-pressed="true">External</button>
+    <button id="v-participant" data-v="participant" aria-pressed="false">Participant</button>
+    <button id="v-top" data-v="top" aria-pressed="false">Top view</button>
+  </div>
+  <label class="lean" for="lean">Kneel <input id="lean" type="range" min="0" max="1" step="0.01" value="1"> Lean</label>
+  <div class="legend"><span><i style="background:var(--phys)"></i>Physical</span><span><i style="background:var(--dig)"></i>Digital</span><span><i style="background:var(--opp)"></i>Opponent</span></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+// Overlook · Week 5 — central scene "Lean to look" at real-world scale (metres).
+// Player kneels at +z facing north (-z). Island centre at origin, surface ≈ 0.47 m.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const Q = new URLSearchParams(location.search);
+const UI = Q.get('ui') !== '0';
+const W0 = +Q.get('w') || innerWidth, H0 = +Q.get('h') || innerHeight;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- palette ----------
+const C = {
+  bg: 0x0b1020, floor: 0x1a2236, grid: 0x2a3550, phys: 0xd9d3c4, physDark: 0x8d877b, mat: 0x4a4f5c,
+  blue: 0x5fd0ff, blueUnit: 0x3f7ff2, red: 0xff5a48, grass: 0x6fae4f, grass2: 0x4f8f3e, rock: 0x8a8f9e, snow: 0xf2f4f8, soil: 0x6b4f3a,
+};
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(UI ? Math.min(devicePixelRatio, 2) : 1);
+renderer.setSize(W0, H0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.getElementById('stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.bg);
+const world = new THREE.Group(); world.name = 'Overlook_LeanToLook'; scene.add(world);
+
+scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x2a2438, 1.1));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.2); key.position.set(2.2, 4.5, 2.6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 12 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.01;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fb4ff, 0.6); rim.position.set(-3, 2, -3); scene.add(rim);
+
+// ---------- helpers ----------
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, ...o });
+const physM = std(C.phys, { roughness: 0.7 });
+const glowM = (color, opacity = 0.45) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9, transparent: true, opacity, roughness: 0.4, flatShading: true, depthWrite: false });
+function mesh(geo, mat, parent = world, name) { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; if (name) m.name = name; parent.add(m); return m; }
+function limb(a, b, r, mat, parent = world) {
+  const len = a.distanceTo(b); const m = mesh(new THREE.CapsuleGeometry(r, Math.max(len - 2 * r, 0.001), 3, 8), mat, parent);
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return m;
+}
+function dashed(points, color, dash = 0.04, gap = 0.03, opacity = 1, parent = world) {
+  const g = new THREE.BufferGeometry().setFromPoints(points);
+  const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color, dashSize: dash, gapSize: gap, transparent: true, opacity }));
+  l.computeLineDistances(); parent.add(l); return l;
+}
+function rand(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = rand(7);
+
+// ---------- physical room ----------
+const ROOM = { w: 3.0, d: 3.2, cz: 0.15 };
+{
+  const floor = mesh(new THREE.PlaneGeometry(4.6, 4.8), std(C.floor, { roughness: 1 }), world, 'Floor'); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+  const grid = new THREE.GridHelper(4.5, 9, C.grid, C.grid); grid.position.set(0, 0.001, ROOM.cz); grid.material.transparent = true; grid.material.opacity = 0.55; grid.name = 'Grid_0.5m'; world.add(grid);
+  const x = ROOM.w / 2, z0 = ROOM.cz - ROOM.d / 2, z1 = ROOM.cz + ROOM.d / 2, y = 0.004;
+  dashed([V(-x, y, z0), V(x, y, z0), V(x, y, z1), V(-x, y, z1), V(-x, y, z0)], 0xe8ecf4, 0.08, 0.06, 0.8).name = 'PlayArea_Boundary';
+}
+// kneeling mat 1.2 x 0.35
+mesh(new THREE.BoxGeometry(1.2, 0.025, 0.35), std(C.mat, { roughness: 1 }), world, 'Kneeling_Mat').position.set(0, 0.0125, 1.12);
+// real low table (optional) 1.6 x 0.9, 0.45 high
+{
+  const t = new THREE.Group(); t.name = 'Table_optional'; world.add(t);
+  mesh(new THREE.BoxGeometry(1.6, 0.04, 0.9), physM, t).position.set(0, 0.43, 0);
+  for (const sx of [-0.74, 0.74]) for (const sz of [-0.39, 0.39]) mesh(new THREE.BoxGeometry(0.05, 0.41, 0.05), physM, t).position.set(sx, 0.205, sz);
+}
+
+// ---------- digital island (1.6 m) ----------
+const IS = { r: 0.8, y: 0.47 };
+const CAMP = V(0.2, 0, -0.55), RIDGE = [V(-0.42, 0, -0.02), V(0.55, 0, -0.2)], TOWER = V(-0.42, 0, 0.26);
+function segDist(px, pz, a, b) { const dx = b.x - a.x, dz = b.z - a.z; const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (pz - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - a.x - t * dx, pz - a.z - t * dz); }
+function ih(x, z) { // height above island base
+  const d = segDist(x, z, RIDGE[0], RIDGE[1]);
+  const along = Math.max(0, Math.min(1, ((x - RIDGE[0].x) * (RIDGE[1].x - RIDGE[0].x) + (z - RIDGE[0].z) * (RIDGE[1].z - RIDGE[0].z)) / RIDGE[0].distanceToSquared(RIDGE[1])));
+  const peak = 0.05 + 0.11 * Math.sin(Math.PI * Math.min(1, along * 1.15));
+  const ridge = peak * Math.exp(-(d * d) / (2 * 0.075 * 0.075));
+  const n = 0.006 * Math.sin(x * 23 + z * 7) + 0.005 * Math.cos(z * 19 - x * 5);
+  return ridge + n + 0.012;
+}
+const island = new THREE.Group(); island.name = 'Island_digital'; world.add(island);
+{
+  // top surface as polar grid
+  const RS = 26, AS = 72, pos = [], colr = [], idx = [];
+  const cTop = new THREE.Color();
+  for (let i = 0; i <= RS; i++) for (let j = 0; j < AS; j++) {
+    const r = IS.r * i / RS, a = j / AS * Math.PI * 2; const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const h = ih(x, z) * (1 - Math.pow(i / RS, 6)); pos.push(x, IS.y + h, z);
+    if (h > 0.15) cTop.set(C.snow); else if (h > 0.06) cTop.set(C.rock); else if (h > 0.04) cTop.set(0x7f9a5a); else cTop.set(C.grass).lerp(new THREE.Color(C.grass2), rnd() * 0.6);
+    colr.push(cTop.r, cTop.g, cTop.b);
+  }
+  for (let i = 0; i < RS; i++) for (let j = 0; j < AS; j++) { const a = i * AS + j, b = i * AS + (j + 1) % AS, c = (i + 1) * AS + j, d = (i + 1) * AS + (j + 1) % AS; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const top = mesh(g.toNonIndexed(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }), island, 'Island_Terrain'); top.geometry.computeVertexNormals();
+  // rocky underside (floating)
+  const under = mesh(new THREE.ConeGeometry(IS.r, 0.42, 18, 3), std(C.soil), island, 'Island_Underside'); under.rotation.x = Math.PI; under.position.y = IS.y - 0.21 - 0.004;
+  // digital rim glow
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(IS.r + 0.005, 0.004, 6, 120), new THREE.MeshBasicMaterial({ color: C.blue })); ring.rotation.x = Math.PI / 2; ring.position.y = IS.y; ring.name = 'Island_Rim'; island.add(ring);
+}
+const sy = (x, z) => IS.y + ih(x, z);
+// trees
+{
+  const tg = new THREE.ConeGeometry(0.018, 0.055, 6), tm = std(0x2f6b3a);
+  for (let i = 0, k = 0; i < 400 && k < 70; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (IS.r - 0.06); const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (ih(x, z) > 0.075 || Math.hypot(x - CAMP.x, z - CAMP.z) < 0.17 || Math.hypot(x - TOWER.x, z - TOWER.z) < 0.08 || Math.hypot(x, z - 0.38) < 0.17) continue;
+    const t = mesh(tg, tm, island); t.position.set(x, sy(x, z) + 0.026, z); t.scale.setScalar(0.8 + rnd() * 0.6); k++;
+  }
+}
+// blue tower + units (front), red camp (behind the ridge)
+{
+  const ty = sy(TOWER.x, TOWER.z);
+  mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.13, 8), std(0xb9bcc6), island, 'Blue_Tower').position.set(TOWER.x, ty + 0.065, TOWER.z);
+  mesh(new THREE.ConeGeometry(0.042, 0.05, 8), std(C.blueUnit), island).position.set(TOWER.x, ty + 0.155, TOWER.z);
+  const ug = new THREE.BoxGeometry(0.012, 0.03, 0.012);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = -0.06 + c * 0.03, z = 0.33 + r * 0.03; mesh(ug, std(C.blueUnit), island).position.set(x, sy(x, z) + 0.015, z); }
+  const camp = new THREE.Group(); camp.name = 'Enemy_Camp'; island.add(camp);
+  const tents = [[-0.05, -0.02], [0.05, -0.05], [0.0, 0.05], [0.08, 0.04], [-0.08, 0.06]];
+  for (const [dx, dz] of tents) { const x = CAMP.x + dx, z = CAMP.z + dz; const t = mesh(new THREE.ConeGeometry(0.022, 0.035, 4), std(C.red), camp); t.position.set(x, sy(x, z) + 0.017, z); t.rotation.y = rnd(); }
+  for (let i = 0; i < 16; i++) { const x = CAMP.x - 0.1 + (i % 8) * 0.026, z = CAMP.z + 0.1 + Math.floor(i / 8) * 0.03; mesh(ug, std(0xd8453a), camp).position.set(x, sy(x, z) + 0.015, z); }
+}
+// fog of war over the camp
+const fogM = new THREE.MeshStandardMaterial({ color: 0xeef1f8, emissive: 0x8f9ab8, emissiveIntensity: 0.3, transparent: true, opacity: 0.7, flatShading: true, depthWrite: false });
+const fog = new THREE.Group(); fog.name = 'Fog_of_war'; world.add(fog);
+for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07 + rnd() * 0.05, 1), fogM); m.position.set(CAMP.x + (rnd() - 0.5) * 0.3, IS.y + 0.06 + rnd() * 0.07, CAMP.z + (rnd() - 0.5) * 0.24); m.scale.y = 0.55; m.renderOrder = 2; fog.add(m); }
+
+// ---------- figures ----------
+const headsetM = std(0x2a2f3a, { roughness: 0.5 });
+function figure(lean, mat, name, side = 1) {
+  // side=1: player at +z facing -z. side=-1: opponent mirrored.
+  const g = new THREE.Group(); g.name = name; world.add(g);
+  const L = lean, zs = side;
+  const hip = V(0, 0.28 + 0.3 * L, 1.2 - 0.2 * L);
+  const a = THREE.MathUtils.degToRad(10 + 30 * L);
+  const neck = hip.clone().add(V(0, 0.38 * Math.cos(a), -0.38 * Math.sin(a)));
+  const head = neck.clone().add(V(0, 0.12 * Math.cos(a * 0.7), -0.12 * Math.sin(a * 0.7)));
+  const knee = (sx) => V(sx, 0.07, 0.98), foot = (sx) => V(sx, 0.05, 1.33);
+  for (const sx of [-0.1, 0.1]) { limb(foot(sx), knee(sx), 0.045, mat, g); limb(knee(sx), hip.clone().add(V(sx, 0, 0)), 0.055, mat, g); }
+  limb(hip, neck, 0.11, mat, g);
+  mesh(new THREE.IcosahedronGeometry(0.095, 2), mat, g).position.copy(head);
+  const hs = mesh(new THREE.BoxGeometry(0.17, 0.08, 0.09), headsetM, g); hs.position.copy(head).add(V(0, 0.01, -0.075)); hs.rotation.x = -a * 0.5;
+  for (const sx of [-1, 1]) {
+    const sh = neck.clone().add(V(sx * 0.17, -0.04, 0));
+    const hand = V(sx * (0.26 + 0.04 * L), IS.y + 0.03, 0.46 - 0.08 * L);
+    const elbow = sh.clone().lerp(hand, 0.5).add(V(sx * 0.06, -0.06, 0.04));
+    limb(sh, elbow, 0.04, mat, g); limb(elbow, hand, 0.035, mat, g);
+    mesh(new THREE.IcosahedronGeometry(0.04, 1), mat, g).position.copy(hand);
+  }
+  if (side < 0) { g.rotation.y = Math.PI; }
+  const eye = head.clone().add(V(0, 0.01, -0.06));
+  if (side < 0) eye.set(-eye.x, eye.y, -eye.z);
+  g.userData = { eye, head: side < 0 ? V(-head.x, head.y, -head.z) : head, lean };
+  return g;
+}
+let playerLean = figure(1, physM, 'Player_leaning');
+const playerKneel = figure(0, new THREE.MeshStandardMaterial({ color: C.phys, transparent: true, opacity: 0.22, flatShading: true, depthWrite: false }), 'Player_kneeling_ghost');
+playerKneel.traverse(o => { o.castShadow = false; });
+const oppM = glowM(C.red, 0.42);
+const opp = figure(0.35, oppM, 'Opponent_avatar_digital', -1); opp.traverse(o => { o.castShadow = false; });
+
+// ---------- sight lines ----------
+const EYE_K = playerKneel.userData.eye, EYE_L = playerLean.userData.eye;
+const campC = V(CAMP.x, IS.y + 0.03, CAMP.z);
+function blockPoint(eye, target) { for (let i = 1; i <= 200; i++) { const p = eye.clone().lerp(target, i / 200); if (p.y < sy(p.x, p.z)) return p; } return null; }
+const BLOCK = blockPoint(EYE_K, campC) || V(0.1, 0.65, -0.1);
+const lineK = dashed([EYE_K, BLOCK], 0x8aa6c8, 0.03, 0.025, 0.9); lineK.name = 'Sightline_kneeling_blocked';
+const xMark = new THREE.Group(); xMark.name = 'Blocked_X'; world.add(xMark);
+for (const r of [Math.PI / 4, -Math.PI / 4]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.008, 0.008), new THREE.MeshBasicMaterial({ color: C.red })); b.rotation.z = r; xMark.add(b); }
+xMark.position.copy(BLOCK);
+const lineL = dashed([EYE_L, campC], C.blue, 0.03, 0.02); lineL.name = 'Sightline_leaning_clear';
+const lineO = dashed([opp.userData.eye, EYE_L], C.red, 0.015, 0.03, 0.75); lineO.name = 'Opponent_sees_you_lean';
+
+// ---------- ghost hands (participant view only) ----------
+const handM = glowM(C.blue, 0.35);
+function ghostHand(sx) {
+  const g = new THREE.Group(); g.name = 'GhostHand';
+  mesh(new THREE.BoxGeometry(0.08, 0.025, 0.09), handM, g);
+  for (let f = 0; f < 4; f++) { const fz = mesh(new THREE.CapsuleGeometry(0.009, 0.05, 2, 6), handM, g); fz.rotation.x = Math.PI / 2; fz.position.set(-0.03 + f * 0.02, 0, -0.07); }
+  const th = mesh(new THREE.CapsuleGeometry(0.01, 0.04, 2, 6), handM, g); th.rotation.set(Math.PI / 2, 0, sx * 0.8); th.position.set(sx * 0.05, -0.005, -0.02);
+  scene.add(g); return g;
+}
+const hands = [ghostHand(-1), ghostHand(1)];
+hands[0].position.set(-0.3, IS.y + 0.04, 0.4); hands[1].position.set(0.3, IS.y + 0.04, 0.4);
+hands.forEach((h, i) => { h.rotation.set(0.25, i ? -0.2 : 0.2, 0); });
+
+// ---------- cameras ----------
+const aspect = W0 / H0;
+const persp = new THREE.PerspectiveCamera(42, aspect, 0.01, 50);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+let cam = persp;
+const controls = UI ? new OrbitControls(persp, renderer.domElement) : null;
+if (controls) { controls.enableDamping = true; controls.target.set(0, 0.45, 0.2); controls.maxDistance = 8; controls.minDistance = 0.3; }
+
+const VIEWS = {
+  external: { pos: V(2.1, 1.55, 1.95), tgt: V(-0.05, 0.42, 0.12), fov: 40 },
+  participant: { eye: 'lean', fov: 78 },
+  kneel: { eye: 'kneel', fov: 78 },
+  top: {},
+};
+let VIEW = Q.get('view') || 'external';
+let LEAN = VIEW === 'kneel' ? 0 : 1;
+
+function setView(v) {
+  VIEW = v;
+  const showBodies = v === 'external' || v === 'top';
+  playerLean.visible = showBodies; playerKneel.visible = showBodies; lineK.visible = xMark.visible = lineL.visible = showBodies; lineO.visible = showBodies;
+  hands.forEach(h => h.visible = !showBodies);
+  if (v === 'top') {
+    cam = ortho; const a = (UI ? innerWidth / innerHeight : aspect), half = Math.max(1.95, 1.85 / a);
+    Object.assign(ortho, { left: -half * a, right: half * a, top: half, bottom: -half }); ortho.position.set(0, 8, ROOM.cz); ortho.up.set(0, 0, -1); ortho.lookAt(0, 0, ROOM.cz); ortho.updateProjectionMatrix();
+    if (controls) controls.enabled = false;
+  } else if (v === 'external') {
+    cam = persp; persp.fov = VIEWS.external.fov; persp.position.copy(VIEWS.external.pos); persp.up.set(0, 1, 0); persp.lookAt(VIEWS.external.tgt); persp.updateProjectionMatrix();
+    if (controls) { controls.enabled = true; controls.target.copy(VIEWS.external.tgt); controls.update(); }
+  } else {
+    cam = persp; persp.fov = 78; persp.up.set(0, 1, 0); placeEye(); if (controls) controls.enabled = false;
+  }
+  applyLean();
+}
+function placeEye() {
+  const eye = EYE_K.clone().lerp(EYE_L, LEAN);
+  const look = V(0.05, IS.y + 0.02, -0.35).lerp(campC, LEAN);
+  persp.position.copy(eye); persp.lookAt(look); persp.updateProjectionMatrix(); persp.updateMatrixWorld(true);
+  // hands follow the body a little
+  hands[0].position.set(-0.27 - 0.03 * LEAN, IS.y + 0.04, 0.44 - 0.08 * LEAN); hands[1].position.set(0.27 + 0.03 * LEAN, IS.y + 0.04, 0.44 - 0.08 * LEAN);
+}
+// fog lifts only where the eye can see past the ridge
+function campVisible(eye) { return !blockPoint(eye, campC); }
+function rebuildPlayer() {
+  const vis = playerLean.visible; world.remove(playerLean); playerLean = figure(LEAN, physM, 'Player_leaning'); playerLean.visible = vis;
+  const e = playerLean.userData.eye, b = blockPoint(e, campC);
+  lineL.geometry.setFromPoints([e, b || campC]); lineL.computeLineDistances(); lineL.material.color.set(b ? 0x8aa6c8 : C.blue);
+  lineO.geometry.setFromPoints([opp.userData.eye, e]); lineO.computeLineDistances();
+}
+function applyLean() {
+  if (UI && playerLean.userData.lean !== LEAN && (VIEW === 'external' || VIEW === 'top')) { rebuildPlayer(); playerLean.userData.lean = LEAN; }
+  const eye = EYE_K.clone().lerp(EYE_L, LEAN);
+  // reveal when line of sight clears; smooth over the last part of the lean
+  let clear = 0; for (let i = 0; i <= 10; i++) { const e = EYE_K.clone().lerp(EYE_L, LEAN * i / 10); if (campVisible(e)) { clear = 1 - i / 10; break; } }
+  const reveal = campVisible(eye) ? Math.min(1, 0.35 + clear * 1.3) : 0;
+  fogM.opacity = 0.72 * (1 - reveal);
+  fog.visible = fogM.opacity > 0.01;
+  if (VIEW === 'participant' || VIEW === 'kneel' || VIEW === 'lean') placeEye();
+  state.reveal = reveal;
+}
+const state = { reveal: 1 };
+
+// ---------- labels ----------
+const labelsEl = document.getElementById('labels');
+const svgNS = 'http://www.w3.org/2000/svg';
+function proj(p) { const v = p.clone().project(cam); const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight; return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, ok: v.z < 1 && v.z > -1 }; }
+function L(p, text, cls = '', dx = 0, dy = 0) { const q = proj(p); if (!q.ok) return ''; return `<div class="lab ${cls}" style="left:${q.x + dx}px;top:${q.y + dy}px">${text}</div>`; }
+function dim(a, b, text, off = 0, cls = '') {
+  const A = proj(a), B = proj(b); const nx = -(B.y - A.y), ny = B.x - A.x, l = Math.hypot(nx, ny) || 1; const ox = nx / l * off, oy = ny / l * off;
+  const x1 = A.x + ox, y1 = A.y + oy, x2 = B.x + ox, y2 = B.y + oy;
+  return { svg: `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - ny / l * 0 + nx / l * 7}" y1="${y1 + ny / l * 7}" x2="${x1 - nx / l * 7}" y2="${y1 - ny / l * 7}"/><line x1="${x2 + nx / l * 7}" y1="${y2 + ny / l * 7}" x2="${x2 - nx / l * 7}" y2="${y2 - ny / l * 7}"/>`,
+    html: `<div class="lab dim ${cls}" style="left:${(x1 + x2) / 2 + ox * 0.9}px;top:${(y1 + y2) / 2 + oy * 0.9}px">${text}</div>` };
+}
+function drawLabels() {
+  if (!labelsEl) return;
+  let h = '', s = '';
+  if (VIEW === 'external') {
+    h += L(playerLean.userData.head.clone().add(V(0, 0.16, 0)), 'You, leaning over', 'phys');
+    h += L(V(0.62, 0.02, 1.25), 'Kneeling mat', 'phys');
+    h += L(V(0.78, 0.25, 0.4), 'Real low table (optional)', 'phys');
+    h += L(V(-0.7, 0.62, -0.25), 'Floating island · 1.6 m', 'dig');
+    h += L(opp.userData.head.clone().add(V(0, 0.17, 0)), 'Opponent avatar (remote)', 'red');
+    h += L(BLOCK.clone().add(V(-0.02, 0.07, 0)), 'Kneeling: ridge blocks the view', 'muted');
+    h += L(campC.clone().add(V(0.16, 0.12, 0)), state.reveal > 0.5 ? 'Enemy camp revealed' : 'Fog of war', state.reveal > 0.5 ? 'red' : 'muted');
+    if (UI) h = h.replace('You, leaning over', LEAN > 0.5 ? 'You, leaning over' : 'You, kneeling');
+  } else if (VIEW === 'top') {
+    const x = ROOM.w / 2, z0 = ROOM.cz - ROOM.d / 2, z1 = ROOM.cz + ROOM.d / 2;
+    const d1 = dim(V(-x, 0, z0), V(x, 0, z0), '3.0 m', -26), d2 = dim(V(x, 0, z0), V(x, 0, z1), '3.2 m', -30), d3 = dim(V(-0.8, 0, 0.0), V(0.8, 0, 0.0), '', 0), d4 = dim(V(-0.6, 0, 1.36), V(0.6, 0, 1.36), '1.2 × 0.35 m', 18);
+    s += d1.svg + d2.svg + d4.svg; h += d1.html + d2.html + d4.html;
+    h += L(V(-0.98, 0, -0.62), 'Island ⌀ 1.6 m', 'dig'); h += L(V(1.02, 0, 0.25), 'Table 1.6 × 0.9 m', 'phys');
+    h += L(V(0.95, 0, 1.12), 'Kneeling mat', 'phys'); h += L(V(-0.62, 0, 1.0), 'You', 'phys');
+    h += L(V(0, 0, -1.42), 'Opponent avatar · digital only', 'red');
+    h += L(CAMP.clone().add(V(0.18, 0, -0.12)), 'Enemy camp', 'red'); h += L(V(0.72, 0, -0.08), 'Ridge', 'muted'); h += L(TOWER.clone().add(V(-0.12, 0, 0.1)), 'Tower', 'dig');
+    h += L(V(0.78, 0, 0.72), 'Lean: head ≈ 30 cm forward, 20 cm up', 'act');
+    h += `<div class="north">N ↑</div>`;
+  } else {
+    h += `<div class="hud tl"><b>${LEAN > 0.5 ? 'LEANING OVER' : 'KNEELING'}</b>${LEAN > 0.5 ? 'Line of sight from your head' : 'The ridge blocks your view'}</div>`;
+    if (state.reveal > 0.5) { h += `<div class="hud tr red"><b>ENEMY CAMP SPOTTED</b>16 units · 5 tents</div>`; h += L(campC.clone().add(V(0, 0.09, 0)), 'Enemy camp', 'red chip'); }
+    else h += L(campC.clone().add(V(-0.05, 0.2, 0)), '? Behind the ridge: unknown', 'chip');
+    h += L(opp.userData.head.clone().add(V(0, 0.15, 0)), 'Opponent sees you lean', 'red chip');
+  }
+  labelsEl.innerHTML = `<svg class="dims" width="100%" height="100%">${s}</svg>` + h;
+}
+
+// ---------- loop ----------
+function render() { renderer.render(scene, cam); drawLabels(); }
+setView(VIEW);
+if (UI) {
+  window.addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); persp.aspect = innerWidth / innerHeight; persp.updateProjectionMatrix(); if (VIEW === 'top') setView('top'); });
+  renderer.setSize(innerWidth, innerHeight); persp.aspect = innerWidth / innerHeight; persp.updateProjectionMatrix(); setView(VIEW);
+  const loop = () => { if (controls && controls.enabled) controls.update(); render(); requestAnimationFrame(loop); }; loop();
+} else { render(); requestAnimationFrame(() => { window.__done = true; }); }
+
+// public hooks for the page UI
+window.OV = {
+  setView: (v) => { if (v === 'participant') LEAN = Math.max(LEAN, 0); setView(v); },
+  setLean: (x) => { LEAN = x; applyLean(); },
+  getLean: () => LEAN, view: () => VIEW,
+  scene, world, hands,
+};
+
+// ---------- page UI ----------
+const btns = [...document.querySelectorAll('.seg button')];
+const slider = document.getElementById('lean'), hint = document.getElementById('hint');
+function go(v) {
+  if (!['external', 'participant', 'top'].includes(v)) v = 'external';
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  window.OV.setView(v); window.OV.setLean(+slider.value);
+  hint.hidden = v !== 'external';
+}
+btns.forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.v; }));
+slider.addEventListener('input', () => window.OV.setLean(+slider.value));
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+go(location.hash.slice(1));
+</script>
+
+</body></html>
